@@ -1,9 +1,10 @@
-﻿# InterContinental New York Barclay — Public Spaces Existing Conditions 3D Report
+﻿# InterContinental New York Barclay — Public Spaces Existing Conditions 3D Report (v4)
 
-Interactive WebGL2 3D viewer and Existing Conditions Report covering the 1st Floor & Mezzanine public spaces (**Upgraded Model v3**, assembled with Sculta watertight parametric assets and Blender 5.3).
+Interactive WebGL2 3D viewer and Existing Conditions Report covering the 1st Floor & Mezzanine public spaces (**Upgraded Model v4**, built with Sculta watertight parametric assets and Blender 5.3).
 
-## Features
-- **Full Public Spaces 3D Model (112 meshes · 309,632 triangles · zero external 3D CDNs)**
-- **Upgraded v3 Architectural Details**: Fluted classical lobby & mezzanine pedestal columns, backlit coffered glass skylight dome, elliptical rotunda dome & empire crystal chandelier, wrought-iron oval-filigree balustrade with brass top rails & stair rods, 6 Grand Ballroom Murano chandeliers & stage drapery, Empire Ballroom LED cove-lit ceiling (no chandeliers), Concierge arched frosted-glass screens + backlit bookcase + orb chandelier, Barclay Salon rectangular crystal chandeliers, mirrored Pre-Function columns, and Meeting Suites chandeliers per `GA-230-04`.
-- **Interactive Controls**: Floor filters (`All Floors`, `1st Floor`, `Mezzanine`), `Ceilings`, `Explode`, `Hide BOH`, `X-Ray`, `Labels`, `Pins`, camera presets (`Iso`, `Top Plan`, `Lobby`, `Concierge`, `Rotunda`, `Ballrooms`, `Reset`).
-- **Existing Conditions Report**: All 17 zones from `GA-100-01` / `GA-200-01`, GC scope (Oct 15, 2026), Procore public-space photo observations (Dec 2026), Protect-in-Place checklists, persistent field note logger (`localStorage`), CSV export, and Markdown copy.
+## What's New in v4
+- **3D Element Picking & Surface-Pinned Notes:** Click any wall, floor, stair tread, spandrel, column, mirror, chandelier, or blue Concierge panel directly in 3D to highlight it with a glowing surface reticle, see its exact room & elevation, and save a note pinned to that 3D spot (6 real Procore findings pre-pinned).
+- **Collapsible Sidebar Accordions by Area:** All 17 public space zones grouped under `1st Floor` and `Mezzanine` with expand/collapse all, pinned-notes filter, search, and nested `GC Scope & Protect-in-Place` drawers.
+- **Rebuilt Monumental Grand Staircase:** Closed paneled cream spandrel, dark charcoal marble base plinth, 24 white marble treads/risers across a mid-flight landing, taupe carpet runner + brass stair rods w/ finials, plumb vertical-sheared oval-filigree wrought-iron balustrade w/ brass handrails, and wall-mounted North stairwell rail.
+- **Procedural Wall, Carpet & Marble Textures (zero texture download bloat):** Room-accurate paneled walls (Concierge slate-blue, Empire damask, Grand Ballroom chinoiserie floral, Meeting Suites woven grasscloth, classical cream), expanded Lobby marble checkerboard, 5 distinct patterned carpets, and brushed wood parquet.
+- **New Hero Assets:** Baby grand piano & bench, tufted black leather Chesterfield banquette, Concierge blue upholstered accent wall panels, molded Mezzanine Atrium fascia & marble coping cap, ballroom/salon 3D wainscot chair rail & baseboard trim, and glowing red EXIT signs.
