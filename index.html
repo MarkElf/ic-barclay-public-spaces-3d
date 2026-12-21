@@ -101,8 +101,9 @@
         <span class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] font-medium tabular-nums text-[var(--warning)]"><span id="kpiScope">13</span> GC Scope</span>
         <span class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] font-medium tabular-nums text-[var(--error)]"><span id="kpiConditions">0</span> Notes</span>
       </div>
-      <button id="btnExportCsv" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer whitespace-nowrap">Export CSV</button>
-      <button id="btnCopyMd" type="button" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer whitespace-nowrap">Copy Report</button>
+      <button id="btnExcelSync" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer whitespace-nowrap">Excel Sync</button>
+      <button id="btnExportCsv" type="button" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer whitespace-nowrap">Export CSV</button>
+      <button id="btnCopyMd" type="button" class="hidden md:inline-flex px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer whitespace-nowrap">Copy Report</button>
       <button id="btnTogglePanel" type="button" class="lg:hidden px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer whitespace-nowrap">Report</button>
     </div>
   </header>
@@ -144,10 +145,19 @@
       </div>
 
       <!-- Picked Element Floating Chip -->
-      <div id="pickChip" class="hidden absolute top-16 left-3 max-w-sm pointer-events-auto z-20 px-3 py-1.5 rounded-lg bg-[var(--card)]/95 backdrop-blur-panel border border-[var(--primary)] shadow-md flex items-center gap-2 text-xs">
+      <div id="pickChip" class="hidden absolute top-16 left-3 max-w-md pointer-events-auto z-20 px-3 py-1.5 rounded-lg bg-[var(--card)]/95 backdrop-blur-panel border border-[var(--primary)] shadow-md flex items-center gap-2 text-xs">
         <span class="w-2.5 h-2.5 rounded-full bg-[var(--primary)] shrink-0"></span>
         <span id="pickChipText" class="font-medium truncate"></span>
+        <button id="pickChipCopyLink" type="button" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer shrink-0 whitespace-nowrap" title="Copy deep link to this 3D element">Copy 3D Link</button>
         <button id="pickChipClear" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0 font-bold">×</button>
+      </div>
+
+      <!-- Drag-and-Drop Overlay for .xlsx / .csv -->
+      <div id="dropOverlay" class="hidden absolute inset-0 z-40 flex items-center justify-center bg-[var(--background)]/80 backdrop-blur-panel border-4 border-dashed border-[var(--primary)] pointer-events-none">
+        <div class="px-6 py-4 rounded-xl bg-[var(--card)] border border-[var(--primary)] shadow-lg text-center space-y-1">
+          <div class="text-sm font-semibold text-[var(--primary)]">Drop Excel (.xlsx) or CSV/TSV to Import Notes</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Public Space rows will be matched and pinned automatically</div>
+        </div>
       </div>
 
       <!-- Bottom Camera Presets & Legend -->
@@ -204,10 +214,63 @@
 
       <!-- Footer -->
       <div class="shrink-0 px-3 py-2 border-t border-[var(--border)] bg-[var(--background)]/40 flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-        <span id="modelStats" class="tabular-nums truncate">v5 GLB · Waiting…</span>
+        <span id="modelStats" class="tabular-nums truncate">v6 GLB · Waiting…</span>
         <button id="btnResetNotes" type="button" class="hover:text-[var(--foreground)] underline underline-offset-2 cursor-pointer shrink-0">Reset custom notes</button>
       </div>
     </aside>
+  </div>
+
+  <!-- Excel Sync Modal (Option 3: Zero-Sign-In .xlsx / .csv Sync + Deep Links) -->
+  <div id="excelSyncModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
+    <div class="w-full max-w-xl max-h-[90vh] overflow-y-auto custom-scroll rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold">Excel Sync (No Sign-In Required)</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Sync Public Space notes with your SharePoint workbook via .xlsx, .csv, or TSV paste + clickable 3D links.</p>
+        </div>
+        <button id="btnCloseExcelModal" type="button" class="px-2 py-1 rounded text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer">Close</button>
+      </div>
+
+      <!-- SharePoint Source Link -->
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--background)]/60 p-3 space-y-2 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-semibold">1. SharePoint Pre-Construction Conditions Workbook</span>
+          <a href="https://centralinteriors.sharepoint.com/:x:/r/sites/CentralInteriorsInc/_layouts/15/Doc.aspx?sourcedoc=%7BCA206000-AA25-4D1E-A822-D4B430A61E96%7D&amp;file=Intercontental%20Barclay%20Pre-Construction%20Conditions%20Report%20(2).xlsx&amp;action=default&amp;mobileredirect=true&amp;wdslf=spodoclib-c&amp;wdwpf=doclib-t" target="_blank" rel="noopener noreferrer" class="font-medium text-[var(--primary)] hover:underline whitespace-nowrap">Open SharePoint Workbook ↗</a>
+        </div>
+        <ol class="list-decimal list-inside space-y-0.5 text-[var(--muted-foreground)]">
+          <li>Download a copy as <code>.xlsx</code> (or <code>.csv</code>) from SharePoint.</li>
+          <li>Drop it below — Public Space rows import automatically (guestroom rows skipped).</li>
+          <li>Export back to <code>.xlsx</code> or copy TSV to paste straight into SharePoint with clickable <strong>Open in 3D</strong> links.</li>
+        </ol>
+      </div>
+
+      <!-- Import Zone -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-semibold">2. Import Workbook (.xlsx, .csv, .tsv)</span>
+          <div class="flex items-center gap-3 text-[var(--muted-foreground)]">
+            <label class="inline-flex items-center gap-1 cursor-pointer"><input type="radio" name="excelImportMode" value="merge" checked /> Merge</label>
+            <label class="inline-flex items-center gap-1 cursor-pointer"><input type="radio" name="excelImportMode" value="replace" /> Replace custom</label>
+          </div>
+        </div>
+        <div id="excelDropZone" class="rounded-lg border-2 border-dashed border-[var(--border)] hover:border-[var(--primary)] bg-[var(--background)]/40 p-5 text-center cursor-pointer transition space-y-1">
+          <div class="text-sm font-medium">Drop <code>.xlsx</code> / <code>.csv</code> / <code>.tsv</code> here, or click to browse</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Supports exported logs &amp; Central Interiors multi-column matrices (e.g., Water Damage?, Hairline crack(s)?, Note(s))</div>
+          <input id="excelFileInput" type="file" accept=".xlsx,.csv,.tsv" class="hidden" />
+        </div>
+        <div id="excelImportStatus" class="hidden rounded-md px-3 py-2 text-xs border border-[var(--border)] bg-[var(--background)]/60"></div>
+      </div>
+
+      <!-- Export Actions -->
+      <div class="space-y-2">
+        <div class="text-xs font-semibold">3. Export Back to SharePoint / Excel (with Clickable 3D Links)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button id="btnExportXlsx" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer text-center">Download .xlsx<br/><span class="opacity-80 font-normal">2 Tabs + Hyperlinks</span></button>
+          <button id="btnModalExportCsv" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer text-center">Download .csv<br/><span class="text-[var(--muted-foreground)] font-normal">Includes Open_in_3D</span></button>
+          <button id="btnCopyTsv" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer text-center">Copy TSV<br/><span class="text-[var(--muted-foreground)] font-normal">Paste in SharePoint</span></button>
+        </div>
+      </div>
+    </div>
   </div>
 
 <script>
@@ -218,6 +281,8 @@ const MODEL_PAYLOAD = {"scale":200,"totalRawBytes":2821896,"materials":[{"c":[0.
    ============================================================================ */
 const STORAGE_KEY = 'ic_barclay_ec_custom_notes_v2';
 const PROCORE_BASE = 'https://app.procore.com/webclients/host/companies/10998/projects/3409935/tools/photos/albums';
+const PUBLIC_VIEWER_URL = 'https://markelf.github.io/ic-barclay-public-spaces-3d/';
+const SHAREPOINT_XLSX_URL = 'https://centralinteriors.sharepoint.com/:x:/r/sites/CentralInteriorsInc/_layouts/15/Doc.aspx?sourcedoc=%7BCA206000-AA25-4D1E-A822-D4B430A61E96%7D&file=Intercontental%20Barclay%20Pre-Construction%20Conditions%20Report%20(2).xlsx&action=default&mobileredirect=true&wdslf=spodoclib-c&wdwpf=doclib-t';
 
 const ROOMS = [
   // ---------- 1ST FLOOR ----------
@@ -1658,6 +1723,7 @@ function renderAreaCard(r) {
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 ${Array.isArray(c.pin) ? `<button type="button" data-focus-note="${escapeHtml(c.id)}" title="Fly 3D camera to this pinned spot" class="text-[var(--link)] hover:underline cursor-pointer">3D Pin</button>` : ''}
+                <button type="button" data-copy-link="${escapeHtml(c.id)}" title="Copy shareable 3D link to paste into Excel/SharePoint" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:underline cursor-pointer whitespace-nowrap">3D Link</button>
                 <a href="${escapeHtml(getConditionProcoreUrl(c, r))}" target="_blank" rel="noopener noreferrer" title="Open Procore photos in a new tab" class="text-[var(--primary)] hover:underline whitespace-nowrap">Procore ↗</a>
                 ${c.custom ? `<button type="button" data-del-id="${escapeHtml(c.id)}" class="text-[var(--error)] hover:underline cursor-pointer">Del</button>` : ''}
               </div>
@@ -1747,6 +1813,12 @@ function renderPanel() {
     const c = allConditions().find(x => x.id === b.dataset.focusNote);
     if (c) focusNote(c);
   }));
+  body.querySelectorAll('[data-copy-link]').forEach(b => b.addEventListener('click', () => {
+    const c = allConditions().find(x => x.id === b.dataset.copyLink);
+    if (!c) return;
+    const r = ROOMS.find(x => x.id === c.roomId);
+    copyText(build3DDeepLink(c, r), '3D link copied — paste into SharePoint Excel');
+  }));
   body.querySelectorAll('[data-del-id]').forEach(b => b.addEventListener('click', () => {
     customConditions = customConditions.filter(c => c.id !== b.dataset.delId);
     saveCustomConditions(); rebuildSurfacePins(); renderPanel(); showToast('Note deleted');
@@ -1773,31 +1845,850 @@ function renderPanel() {
   }));
 }
 
-function exportCsv() {
-  const rows = [['Floor','Code','Room','Element','Elevation_m','Coords_XYZ','Category','Severity','Condition','Reference','Procore_URL']];
+function copyText(text, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(okMsg), () => fallbackCopy(text, okMsg));
+  } else {
+    fallbackCopy(text, okMsg);
+  }
+}
+function fallbackCopy(text, okMsg) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast(ok ? okMsg : 'Clipboard unavailable — use Download');
+  } catch (_) {
+    showToast('Clipboard unavailable — use Download');
+  }
+}
+
+/* ---------- Deep-Link Builder & Boot Navigation ---------- */
+function buildRoomDeepLink(r) {
+  if (!r) return PUBLIC_VIEWER_URL;
+  const p = new URLSearchParams();
+  p.set('room', r.id);
+  if (r.floor) p.set('fl', r.floor);
+  return `${PUBLIC_VIEWER_URL}?${p.toString()}`;
+}
+function build3DDeepLink(c, r) {
+  const p = new URLSearchParams();
+  const roomId = (r && r.id) || (c && c.roomId) || '';
+  if (roomId) p.set('room', roomId);
+  if (c && c.id) p.set('note', String(c.id).slice(0, 24));
+  if (c && Array.isArray(c.pin) && c.pin.length >= 3) {
+    p.set('xyz', c.pin.slice(0, 3).map(v => Number(v).toFixed(2)).join(','));
+    p.set('fl', c.floor || (r && r.floor) || '1F');
+    if (c.severity) p.set('sev', String(c.severity).slice(0, 12));
+    if (c.element) {
+      const elVal = String(c.element).slice(0, 48);
+      p.set('el', elVal);
+      if (`${PUBLIC_VIEWER_URL}?${p.toString()}`.length > 240) {
+        p.set('el', elVal.slice(0, 26));
+      }
+    }
+    if (c.desc) {
+      const baseLen = `${PUBLIC_VIEWER_URL}?${p.toString()}`.length;
+      const budget = 238 - baseLen - 5;
+      if (budget > 16) {
+        const msgVal = String(c.desc).replace(/\s+/g, ' ').trim().slice(0, Math.min(90, budget));
+        p.set('msg', msgVal);
+        while (`${PUBLIC_VIEWER_URL}?${p.toString()}`.length > 245 && p.get('msg').length > 10) {
+          p.set('msg', p.get('msg').slice(0, -10));
+        }
+        if (`${PUBLIC_VIEWER_URL}?${p.toString()}`.length > 245) p.delete('msg');
+      }
+    }
+  }
+  return `${PUBLIC_VIEWER_URL}?${p.toString()}`;
+}
+function buildPickDeepLink(pk) {
+  if (!pk) return PUBLIC_VIEWER_URL;
+  return build3DDeepLink({
+    roomId: pk.roomId,
+    element: pk.elementLabel,
+    pin: pk.point,
+    floor: pk.floor,
+    severity: 'VERIFY'
+  }, ROOMS.find(r => r.id === pk.roomId));
+}
+function applyUrlDeepLink() {
+  let raw = window.location.search || '';
+  if (!raw && window.location.hash && window.location.hash.includes('?')) {
+    raw = window.location.hash.slice(window.location.hash.indexOf('?'));
+  }
+  if (!raw) return;
+  const params = new URLSearchParams(raw);
+  const preset = params.get('preset');
+  const floor = params.get('floor') || params.get('fl');
+  const noteId = params.get('note');
+  const xyzRaw = params.get('xyz');
+  const roomId = params.get('room');
+
+  if (preset) {
+    applyPreset(preset);
+    showToast(`Opened view: ${preset}`);
+    return;
+  }
+  if (noteId) {
+    const found = allConditions().find(c => c.id === noteId);
+    if (found) {
+      focusNote(found);
+      showToast(`Opened pinned note: ${found.element || found.category}`);
+      return;
+    }
+  }
+  if (xyzRaw) {
+    const coords = xyzRaw.split(',').map(s => Number(s.trim()));
+    if (coords.length === 3 && coords.every(n => Number.isFinite(n))) {
+      const fl = (floor === 'MZ' || floor === '1F') ? floor : (coords[1] >= 4.7 ? 'MZ' : '1F');
+      const r = ROOMS.find(x => x.id === roomId) || ROOMS.find(x => x.code === roomId) || ROOMS[0];
+      const elLabel = params.get('el') || `${r.name} (Shared Link)`;
+      const msg = params.get('msg') || '';
+      const sev = params.get('sev') || 'INFO';
+      focusNote({
+        id: noteId || 'shared_link',
+        roomId: r.id,
+        element: elLabel,
+        category: 'Shared 3D Link',
+        severity: sev,
+        desc: msg,
+        pin: coords,
+        pinNormal: [0, 1, 0],
+        elevM: +Math.max(0, coords[1] - (fl === 'MZ' ? 4.8 : 0)).toFixed(2),
+        floor: fl
+      });
+      showToast(msg ? `${elLabel}: ${msg}` : `Jumped to ${elLabel}`);
+      return;
+    }
+  }
+  if (roomId) {
+    const r = ROOMS.find(x => x.id === roomId || x.code.toLowerCase() === roomId.toLowerCase());
+    if (r) {
+      focusRoom(r.id);
+      showToast(`Opened area: ${r.code} ${r.name}`);
+      return;
+    }
+  }
+  if (floor === '1F' || floor === 'MZ' || floor === 'ALL') {
+    setFloor(floor);
+  }
+}
+
+/* ---------- Pure-JS ZIP + OOXML (.xlsx) & CSV/TSV Codec ---------- */
+const _CRC32_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = _CRC32_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function buildStoreZip(files) {
+  const enc = new TextEncoder();
+  const now = new Date();
+  const dosTime = ((now.getHours() & 0x1F) << 11) | ((now.getMinutes() & 0x3F) << 5) | ((now.getSeconds() >> 1) & 0x1F);
+  const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7F) << 9) | (((now.getMonth() + 1) & 0x0F) << 5) | (now.getDate() & 0x1F);
+  const localParts = [];
+  const cdParts = [];
+  let offset = 0;
+
+  for (const f of files) {
+    const nameBytes = enc.encode(f.name);
+    const data = f.data instanceof Uint8Array ? f.data : enc.encode(String(f.data));
+    const crc = crc32(data);
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true); // UTF-8
+    lv.setUint16(8, 0, true);      // STORE
+    lv.setUint16(10, dosTime, true);
+    lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, data.length, true);
+    lv.setUint32(22, data.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    lh.set(nameBytes, 30);
+    localParts.push(lh, data);
+
+    const cd = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, dosTime, true);
+    cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, data.length, true);
+    cv.setUint32(24, data.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    cd.set(nameBytes, 46);
+    cdParts.push(cd);
+
+    offset += lh.length + data.length;
+  }
+
+  let cdSize = 0;
+  for (const p of cdParts) cdSize += p.length;
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  const total = offset + cdSize + eocd.length;
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (const p of localParts) { out.set(p, pos); pos += p.length; }
+  for (const p of cdParts) { out.set(p, pos); pos += p.length; }
+  out.set(eocd, pos);
+  return out;
+}
+async function parseZipEntries(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer);
+  const view = new DataView(arrayBuffer);
+  const dec = new TextDecoder('utf-8');
+  let eocdOff = -1;
+  const minOff = Math.max(0, bytes.length - 65558);
+  for (let i = bytes.length - 22; i >= minOff; i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocdOff = i; break; }
+  }
+  if (eocdOff < 0) throw new Error('Invalid .xlsx / ZIP archive (EOCD not found)');
+  const entryCount = view.getUint16(eocdOff + 10, true);
+  let cdOff = view.getUint32(eocdOff + 16, true);
+  const entries = new Map();
+
+  for (let i = 0; i < entryCount; i++) {
+    if (cdOff + 46 > bytes.length || view.getUint32(cdOff, true) !== 0x02014b50) break;
+    const method = view.getUint16(cdOff + 10, true);
+    const compSize = view.getUint32(cdOff + 20, true);
+    const nameLen = view.getUint16(cdOff + 28, true);
+    const extraLen = view.getUint16(cdOff + 30, true);
+    const commentLen = view.getUint16(cdOff + 32, true);
+    const localOff = view.getUint32(cdOff + 42, true);
+    const name = dec.decode(bytes.subarray(cdOff + 46, cdOff + 46 + nameLen)).replace(/\\/g, '/').toLowerCase();
+    cdOff += 46 + nameLen + extraLen + commentLen;
+
+    if (localOff + 30 > bytes.length || view.getUint32(localOff, true) !== 0x04034b50) continue;
+    const lNameLen = view.getUint16(localOff + 26, true);
+    const lExtraLen = view.getUint16(localOff + 28, true);
+    const dataStart = localOff + 30 + lNameLen + lExtraLen;
+    const compSlice = bytes.subarray(dataStart, dataStart + compSize);
+    if (method === 0) {
+      entries.set(name, compSlice);
+    } else if (method === 8) {
+      const ds = new DecompressionStream('deflate-raw');
+      const rawBuf = await new Response(new Blob([compSlice]).stream().pipeThrough(ds)).arrayBuffer();
+      entries.set(name, new Uint8Array(rawBuf));
+    }
+  }
+  return entries;
+}
+function xmlEsc(s) {
+  return String(s ?? '')
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+function colLetter(idx) {
+  let n = idx + 1, s = '';
+  while (n > 0) {
+    const r = (n - 1) % 26;
+    s = String.fromCharCode(65 + r) + s;
+    n = Math.floor((n - 1) / 26);
+  }
+  return s;
+}
+function colIndexFromRef(ref) {
+  const m = String(ref || '').match(/^([A-Za-z]+)/);
+  if (!m) return -1;
+  const letters = m[1].toUpperCase();
+  let idx = 0;
+  for (let i = 0; i < letters.length; i++) idx = idx * 26 + (letters.charCodeAt(i) - 64);
+  return idx - 1;
+}
+function xmlByLocal(node, localName) {
+  const out = [];
+  if (!node || !node.getElementsByTagName) return out;
+  const all = node.getElementsByTagName('*');
+  for (let i = 0; i < all.length; i++) {
+    if ((all[i].localName || all[i].tagName.replace(/^.*:/, '')) === localName) out.push(all[i]);
+  }
+  return out;
+}
+function xmlChildText(node, localName) {
+  const items = xmlByLocal(node, localName);
+  return items.length ? (items[0].textContent || '') : '';
+}
+async function parseXlsxWorkbook(arrayBuffer) {
+  const entries = await parseZipEntries(arrayBuffer);
+  const dec = new TextDecoder('utf-8');
+  const parser = new DOMParser();
+
+  const shared = [];
+  if (entries.has('xl/sharedstrings.xml')) {
+    const doc = parser.parseFromString(dec.decode(entries.get('xl/sharedstrings.xml')), 'application/xml');
+    for (const si of xmlByLocal(doc, 'si')) {
+      const parts = xmlByLocal(si, 't').map(t => t.textContent || '');
+      shared.push(parts.join(''));
+    }
+  }
+
+  const relMap = new Map();
+  if (entries.has('xl/_rels/workbook.xml.rels')) {
+    const rdoc = parser.parseFromString(dec.decode(entries.get('xl/_rels/workbook.xml.rels')), 'application/xml');
+    for (const rel of xmlByLocal(rdoc, 'Relationship')) {
+      const id = rel.getAttribute('Id');
+      let target = (rel.getAttribute('Target') || '').replace(/\\/g, '/').replace(/^\/+/, '');
+      if (target && !target.toLowerCase().startsWith('xl/')) target = 'xl/' + target;
+      if (id && target) relMap.set(id, target.toLowerCase());
+    }
+  }
+
+  const sheetTargets = [];
+  if (entries.has('xl/workbook.xml')) {
+    const wdoc = parser.parseFromString(dec.decode(entries.get('xl/workbook.xml')), 'application/xml');
+    for (const sh of xmlByLocal(wdoc, 'sheet')) {
+      const name = sh.getAttribute('name') || 'Sheet';
+      const rid = sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      const path = rid ? relMap.get(rid) : null;
+      if (path && entries.has(path)) sheetTargets.push({ sheetName: name, path });
+    }
+  }
+  if (!sheetTargets.length) {
+    for (const k of [...entries.keys()].sort()) {
+      if (/^xl\/worksheets\/sheet\d+\.xml$/.test(k)) {
+        sheetTargets.push({ sheetName: k.split('/').pop().replace(/\.xml$/i, ''), path: k });
+      }
+    }
+  }
+
+  const results = [];
+  for (const st of sheetTargets) {
+    const doc = parser.parseFromString(dec.decode(entries.get(st.path)), 'application/xml');
+    const rows = [];
+    for (const rowEl of xmlByLocal(doc, 'row')) {
+      const row = [];
+      let nextCol = 0;
+      for (const cEl of xmlByLocal(rowEl, 'c')) {
+        const ci = colIndexFromRef(cEl.getAttribute('r'));
+        const col = ci >= 0 ? ci : nextCol;
+        nextCol = col + 1;
+        const t = cEl.getAttribute('t') || '';
+        let val = '';
+        if (t === 's') {
+          const idx = parseInt(xmlChildText(cEl, 'v'), 10);
+          val = Number.isFinite(idx) && shared[idx] !== undefined ? shared[idx] : '';
+        } else if (t === 'inlineStr') {
+          val = xmlByLocal(cEl, 't').map(x => x.textContent || '').join('');
+        } else if (t === 'b') {
+          val = xmlChildText(cEl, 'v') === '1' ? 'TRUE' : 'FALSE';
+        } else {
+          val = xmlChildText(cEl, 'v');
+          if (!val) {
+            const fTxt = xmlChildText(cEl, 'f');
+            const hm = fTxt && fTxt.match(/^HYPERLINK\(\s*"((?:[^"]|"")*)"/i);
+            if (hm) val = hm[1].replace(/""/g, '"');
+          }
+        }
+        while (row.length < col) row.push('');
+        row[col] = val;
+      }
+      if (row.some(cell => String(cell).trim() !== '')) rows.push(row);
+    }
+    results.push({ sheetName: st.sheetName, rows });
+  }
+  return results;
+}
+function parseDelimitedText(text) {
+  const clean = String(text || '').replace(/^\uFEFF/, '');
+  const firstLine = clean.split(/\r?\n/, 1)[0] || '';
+  const delim = (firstLine.split('\t').length > firstLine.split(',').length) ? '\t' : ',';
+  const rows = [];
+  let row = [], cell = '', inQuotes = false;
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    if (inQuotes) {
+      if (ch === '"' && clean[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') inQuotes = false;
+      else cell += ch;
+    } else {
+      if (ch === '"') inQuotes = true;
+      else if (ch === delim) { row.push(cell); cell = ''; }
+      else if (ch === '\r' && clean[i + 1] === '\n') { row.push(cell); if (row.some(x => x.trim() !== '')) rows.push(row); row = []; cell = ''; i++; }
+      else if (ch === '\n' || ch === '\r') { row.push(cell); if (row.some(x => x.trim() !== '')) rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+  }
+  row.push(cell);
+  if (row.some(x => x.trim() !== '')) rows.push(row);
+  return rows;
+}
+function matchPublicRoom(rawLabel) {
+  const s = String(rawLabel || '').trim();
+  if (!s) return null;
+  const low = s.toLowerCase();
+  // Exact id / code match (case-insensitive)
+  for (const r of ROOMS) {
+    if (low === r.id.toLowerCase() || low === r.code.toLowerCase()) return r;
+  }
+  // Exact numeric code prefix like "130 Concierge" or "210 - Empire"
+  const numM = low.match(/^\s*(110|111|120|130|140|150|160|200|210|220|240)\b/);
+  if (numM) {
+    const found = ROOMS.find(r => r.code === numM[1]);
+    if (found) return found;
+  }
+  // Pure guestroom / non-public numbers (e.g., 336..1499) -> skip cleanly
+  if (/^\s*\d{3,4}[a-z]?\s*$/.test(low)) return null;
+  // Keyword / alias matching for Public Spaces
+  const aliases = [
+    ['111', ['lobby breakout', 'breakout']],
+    ['110', ['entry lobby', 'main lobby', 'elevator', 'lobby']],
+    ['120', ['reception', 'front desk', 'check-in', 'check in']],
+    ['130', ['concierge']],
+    ['140', ['parlour', 'parlor', 'lobby bar', ' bar']],
+    ['150', ['club lounge']],
+    ['160', ['barclay salon', 'salon']],
+    ['1F-WC', ['lobby restroom', 'unisex restroom', '1f restroom', '1f wc']],
+    ['STAIR', ['grand stair', 'staircase', 'stair']],
+    ['210', ['empire ballroom', 'empire']],
+    ['220', ['grand ballroom']],
+    ['230-M', ['morgan']],
+    ['230-R', ['rockefeller']],
+    ['230-V', ['vanderbilt']],
+    ['230-A', ['astor']],
+    ['240', ['mezzanine restroom', 'mz restroom', 'mezz restroom', 'restrooms', '240 ']],
+    ['200', ['pre-function', 'prefunction', 'pre function', 'atrium', 'rotunda', 'mezzanine']]
+  ];
+  for (const [id, keys] of aliases) {
+    if (keys.some(k => low.includes(k))) return ROOMS.find(r => r.id === id) || null;
+  }
+  // Standalone "bar" / "240"
+  if (/\bbar\b/.test(low)) return ROOMS.find(r => r.id === '140') || null;
+  return null;
+}
+function inferSeverity(text, explicitSev) {
+  const es = String(explicitSev || '').trim().toUpperCase();
+  if (['DEFECT', 'VERIFY', 'PROTECT', 'INFO'].includes(es)) return es;
+  const low = String(text || '').toLowerCase();
+  if (/water|stain|crack|dmg|damag|chip|dent|puncture|hole|scratch|loose|separat|melt|caved|scuff|broken/.test(low)) return 'DEFECT';
+  if (/protect|mask|salvage|retain|ram board/.test(low)) return 'PROTECT';
+  if (/\?|verify|confirm|check|tbd|walk|occupied/.test(low)) return 'VERIFY';
+  return 'INFO';
+}
+function importRowsToConditions(sheets, mode) {
+  const baseCustom = mode === 'replace' ? [] : customConditions.slice();
+  const seen = new Set();
+  const addSeenKey = c => {
+    if (c.id) seen.add('id:' + c.id);
+    seen.add(`sig:${c.roomId}|${(c.element || '').toLowerCase().trim()}|${(c.desc || '').toLowerCase().trim()}`);
+  };
+  INITIAL_CONDITIONS.forEach(addSeenKey);
+  baseCustom.forEach(addSeenKey);
+
+  let imported = 0, skippedRooms = 0, dupes = 0, sheetsUsed = 0;
+  const touchedRooms = new Set();
+
+  for (const sh of sheets) {
+    if (!sh.rows || sh.rows.length < 2) continue;
+    // Skip our Summary tab if user re-imports an exported .xlsx
+    if (/^summary\s+by\s+area$/i.test(sh.sheetName.trim())) continue;
+    const hdrIdx = sh.rows.findIndex(r => r.filter(x => String(x).trim()).length >= 2);
+    if (hdrIdx < 0) continue;
+    const hdr = sh.rows[hdrIdx].map(h => String(h || '').trim());
+    const hLow = hdr.map(h => h.toLowerCase());
+    const findCol = re => hLow.findIndex(h => re.test(h));
+
+    const isStructured = (findCol(/^(condition|description|desc)$/) >= 0) || (findCol(/^(coords_xyz|element|open_in_3d)$/) >= 0);
+    let sheetAdded = 0;
+
+    if (isStructured) {
+      const cId = findCol(/^id$/);
+      const cFloor = findCol(/^floor$/);
+      const cCode = findCol(/^(code|room_id|area_code)$/);
+      const cRoom = findCol(/^(room|area|location|space)$/);
+      const cEl = findCol(/^(element|surface|item)$/);
+      const cElev = findCol(/elevation/);
+      const cXyz = findCol(/coord|xyz/);
+      const cCat = findCol(/^category$/);
+      const cSev = findCol(/^(severity|status|priority)$/);
+      const cDesc = findCol(/^(condition|description|desc|note|notes)$/);
+      const cRef = findCol(/^(reference|ref|source)$/);
+      const cProcore = findCol(/procore/);
+      const cDeep = findCol(/open_in_3d|3d.?link|3d.?url/);
+
+      for (let r = hdrIdx + 1; r < sh.rows.length; r++) {
+        const row = sh.rows[r];
+        const roomLabel = (cCode >= 0 && row[cCode]) || (cRoom >= 0 && row[cRoom]) || '';
+        let room = matchPublicRoom(roomLabel);
+        const deepRaw = cDeep >= 0 ? String(row[cDeep] || '').trim() : '';
+        let pin = undefined;
+        let deepUrl = '';
+        if (deepRaw && /^https?:\/\//i.test(deepRaw)) deepUrl = deepRaw;
+        if (!room && deepUrl) {
+          try { const dp = new URL(deepUrl).searchParams; room = matchPublicRoom(dp.get('room') || ''); } catch (_) {}
+        }
+        if (!room) {
+          if (String(roomLabel).trim()) skippedRooms++;
+          continue;
+        }
+        const desc = (cDesc >= 0 ? String(row[cDesc] || '').trim() : '');
+        if (!desc) continue;
+        const rawXyz = cXyz >= 0 ? String(row[cXyz] || '').trim() : '';
+        if (rawXyz) {
+          const pts = rawXyz.split(/[,\s]+/).map(Number).filter(n => Number.isFinite(n));
+          if (pts.length >= 3) pin = [pts[0], pts[1], pts[2]];
+        }
+        if (!pin && deepUrl) {
+          try {
+            const xq = new URL(deepUrl).searchParams.get('xyz');
+            if (xq) {
+              const pts = xq.split(',').map(Number);
+              if (pts.length === 3 && pts.every(Number.isFinite)) pin = pts;
+            }
+          } catch (_) {}
+        }
+        const idRaw = cId >= 0 ? String(row[cId] || '').trim() : '';
+        const elRaw = cEl >= 0 ? String(row[cEl] || '').trim() : 'General';
+        const catRaw = cCat >= 0 ? String(row[cCat] || '').trim() : 'Field Note';
+        const sevRaw = inferSeverity(desc, cSev >= 0 ? row[cSev] : '');
+        const refRaw = cRef >= 0 ? String(row[cRef] || '').trim() : `Imported: ${sh.sheetName}`;
+        const elevRaw = cElev >= 0 ? parseFloat(row[cElev]) : NaN;
+        const procoreRaw = cProcore >= 0 ? String(row[cProcore] || '').trim() : '';
+        const flRaw = cFloor >= 0 ? String(row[cFloor] || '').trim() : room.floor;
+
+        const sig = `sig:${room.id}|${elRaw.toLowerCase().trim()}|${desc.toLowerCase().trim()}`;
+        if ((idRaw && seen.has('id:' + idRaw)) || seen.has(sig)) { dupes++; continue; }
+
+        const item = {
+          id: idRaw && !seen.has('id:' + idRaw) ? idRaw : `xl_${Date.now()}_${imported}`,
+          roomId: room.id,
+          element: elRaw || 'General',
+          category: catRaw || 'Field Note',
+          severity: sevRaw,
+          desc,
+          ref: refRaw || `Imported: ${sh.sheetName}`,
+          pin,
+          pinNormal: pin ? [0, 1, 0] : undefined,
+          elevM: Number.isFinite(elevRaw) ? elevRaw : (pin ? +Math.max(0, pin[1] - (flRaw === 'MZ' ? 4.8 : 0)).toFixed(2) : undefined),
+          floor: flRaw === 'MZ' ? 'MZ' : room.floor,
+          procoreUrl: /^https?:\/\//i.test(procoreRaw) ? procoreRaw : undefined,
+          custom: true
+        };
+        addSeenKey(item);
+        baseCustom.push(item);
+        touchedRooms.add(room.id);
+        imported++; sheetAdded++;
+      }
+    } else {
+      // Format B: Central Interiors Multi-Column Pre-Construction Matrix
+      // Col 0 (or Room/Area header) = Room/Space; Cols 1+ = Defect Categories (Water Damage?, Hairline crack(s)?, Note(s), ...)
+      let cRoom = findCol(/room|area|space|location|floor/);
+      if (cRoom < 0) cRoom = 0;
+      for (let r = hdrIdx + 1; r < sh.rows.length; r++) {
+        const row = sh.rows[r];
+        const roomLabel = String(row[cRoom] || '').trim();
+        if (!roomLabel) continue;
+        const room = matchPublicRoom(roomLabel);
+        if (!room) { skippedRooms++; continue; }
+        for (let col = 0; col < row.length; col++) {
+          if (col === cRoom) continue;
+          const cellTxt = String(row[col] || '').trim();
+          if (!cellTxt) continue;
+          const catHeader = hdr[col] || `Column ${col + 1}`;
+          const lines = cellTxt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          for (const line of lines) {
+            const sig = `sig:${room.id}|${catHeader.toLowerCase().trim()}|${line.toLowerCase().trim()}`;
+            if (seen.has(sig)) { dupes++; continue; }
+            const item = {
+              id: `xl_${Date.now()}_${imported}`,
+              roomId: room.id,
+              element: catHeader,
+              category: catHeader,
+              severity: inferSeverity(`${catHeader} ${line}`, ''),
+              desc: line,
+              ref: `Imported: ${sh.sheetName} (${roomLabel})`,
+              floor: room.floor,
+              custom: true
+            };
+            addSeenKey(item);
+            baseCustom.push(item);
+            touchedRooms.add(room.id);
+            imported++; sheetAdded++;
+          }
+        }
+      }
+    }
+    if (sheetAdded > 0) sheetsUsed++;
+  }
+
+  customConditions = baseCustom;
+  saveCustomConditions();
+  touchedRooms.forEach(id => state.expandedRooms.add(id));
+  rebuildSurfacePins();
+  renderPanel();
+  const statusMsg = `Imported ${imported} Public Space note${imported === 1 ? '' : 's'} from ${sheetsUsed} sheet${sheetsUsed === 1 ? '' : 's'}` +
+    (dupes ? ` · ${dupes} duplicate${dupes === 1 ? '' : 's'} skipped` : '') +
+    (skippedRooms ? ` · ${skippedRooms} guestroom/unmatched row${skippedRooms === 1 ? '' : 's'} skipped` : '') + '.';
+  const stEl = document.getElementById('excelImportStatus');
+  if (stEl) { stEl.textContent = statusMsg; stEl.classList.remove('hidden'); }
+  showToast(statusMsg);
+  return { imported, dupes, skippedRooms, sheetsUsed };
+}
+
+function buildXlsxBlob() {
+  const enc = new TextEncoder();
+  const all = allConditions();
+
+  function buildCell(ref, val, style) {
+    const sAttr = style ? ` s="${style}"` : '';
+    if (typeof val === 'number' && Number.isFinite(val)) {
+      return `<c r="${ref}"${sAttr}><v>${val}</v></c>`;
+    }
+    return `<c r="${ref}" t="inlineStr"${sAttr}><is><t xml:space="preserve">${xmlEsc(val)}</t></is></c>`;
+  }
+  function buildHyperlinkCell(ref, url, label, style) {
+    const safeUrl = String(url || '').replace(/"/g, '""');
+    const safeLabel = String(label || 'Open').replace(/"/g, '""');
+    const f = `HYPERLINK("${safeUrl}","${safeLabel}")`;
+    return `<c r="${ref}" s="${style}" t="str"><f>${xmlEsc(f)}</f><v>${xmlEsc(label)}</v></c>`;
+  }
+
+  // Sheet 1: Public Spaces Log
+  const s1Cols = [10, 7, 9, 22, 30, 12, 18, 22, 11, 52, 28, 15, 14];
+  const s1Headers = ['ID','Floor','Code','Room','Element','Elevation_m','Coords_XYZ','Category','Severity','Condition','Reference','Procore_URL','Open_in_3D'];
+  let s1RowsXml = `<row r="1" ht="24" customHeight="1">${s1Headers.map((h, i) => buildCell(`${colLetter(i)}1`, h, 1)).join('')}</row>`;
+  all.forEach((c, idx) => {
+    const r = ROOMS.find(x => x.id === c.roomId) || {};
+    const rn = idx + 2;
+    const xyz = Array.isArray(c.pin) ? c.pin.map(v => Number(v).toFixed(2)).join(', ') : '';
+    const sevStyle = c.severity === 'DEFECT' ? 3 : c.severity === 'VERIFY' ? 4 : c.severity === 'PROTECT' ? 5 : 0;
+    const pUrl = getConditionProcoreUrl(c, r);
+    const dUrl = build3DDeepLink(c, r);
+    s1RowsXml += `<row r="${rn}">` +
+      buildCell(`A${rn}`, c.id || '', 0) +
+      buildCell(`B${rn}`, c.floor || r.floor || '', 0) +
+      buildCell(`C${rn}`, r.code || c.roomId || '', 0) +
+      buildCell(`D${rn}`, r.name || '', 0) +
+      buildCell(`E${rn}`, c.element || '', 0) +
+      (c.elevM !== undefined && c.elevM !== null && c.elevM !== '' ? buildCell(`F${rn}`, Number(c.elevM), 0) : buildCell(`F${rn}`, '', 0)) +
+      buildCell(`G${rn}`, xyz, 0) +
+      buildCell(`H${rn}`, c.category || '', 0) +
+      buildCell(`I${rn}`, c.severity || 'INFO', sevStyle) +
+      buildCell(`J${rn}`, c.desc || '', 0) +
+      buildCell(`K${rn}`, c.ref || '', 0) +
+      buildHyperlinkCell(`L${rn}`, pUrl, 'Open Procore', 2) +
+      buildHyperlinkCell(`M${rn}`, dUrl, 'Open in 3D', 2) +
+      `</row>`;
+  });
+  const s1Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+    `<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` +
+    `<cols>${s1Cols.map((w, i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols>` +
+    `<sheetData>${s1RowsXml}</sheetData>` +
+    `<autoFilter ref="A1:M${all.length + 1}"/>` +
+    `</worksheet>`;
+
+  // Sheet 2: Summary by Area
+  const s2Cols = [9, 24, 7, 10, 20, 11, 10, 28, 28, 26, 26, 26, 28, 14];
+  const s2Headers = ['Code','Area','Floor','Sq Ft','GC Scope','Note Count','Pinned 3D','Water / Stain','Cracks / Wall','Flooring / Carpet','Millwork / Doors','Ceiling / Lighting','Protection / Notes','Open_in_3D'];
+  let s2RowsXml = `<row r="1" ht="24" customHeight="1">${s2Headers.map((h, i) => buildCell(`${colLetter(i)}1`, h, 1)).join('')}</row>`;
+  ROOMS.forEach((r, idx) => {
+    const rn = idx + 2;
+    const rc = all.filter(c => c.roomId === r.id);
+    const joinMatch = re => rc.filter(c => re.test(`${c.category} ${c.element || ''} ${c.desc}`)).map(c => c.desc).join('\n');
+    const water = joinMatch(/water|stain|mural/i);
+    const wall = joinMatch(/crack|wall|puncture|hole|paint|wainscot/i);
+    const floorC = joinMatch(/floor|carpet|tile|parquet|marble/i);
+    const mill = joinMatch(/door|millwork|desk|wood|screen|bookcase|stair rod/i);
+    const ceil = joinMatch(/ceiling|light|chandelier|soffit|cove/i);
+    const prot = rc.filter(c => /protect|info|gap|markup|asset/i.test(`${c.severity} ${c.category}`)).map(c => c.desc).join('\n');
+    s2RowsXml += `<row r="${rn}">` +
+      buildCell(`A${rn}`, r.code, 0) +
+      buildCell(`B${rn}`, r.name, 0) +
+      buildCell(`C${rn}`, r.floor, 0) +
+      (r.sqft ? buildCell(`D${rn}`, r.sqft, 0) : buildCell(`D${rn}`, '', 0)) +
+      buildCell(`E${rn}`, r.scopeLabel, r.scopeStatus === 'GC' ? 4 : 5) +
+      buildCell(`F${rn}`, rc.length, 0) +
+      buildCell(`G${rn}`, rc.filter(c => Array.isArray(c.pin)).length, 0) +
+      buildCell(`H${rn}`, water, 0) +
+      buildCell(`I${rn}`, wall, 0) +
+      buildCell(`J${rn}`, floorC, 0) +
+      buildCell(`K${rn}`, mill, 0) +
+      buildCell(`L${rn}`, ceil, 0) +
+      buildCell(`M${rn}`, prot, 0) +
+      buildHyperlinkCell(`N${rn}`, buildRoomDeepLink(r), 'Open in 3D', 2) +
+      `</row>`;
+  });
+  const s2Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+    `<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` +
+    `<cols>${s2Cols.map((w, i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols>` +
+    `<sheetData>${s2RowsXml}</sheetData>` +
+    `<autoFilter ref="A1:N${ROOMS.length + 1}"/>` +
+    `</worksheet>`;
+
+  const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+    `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+    `<Default Extension="xml" ContentType="application/xml"/>` +
+    `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
+    `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
+    `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>` +
+    `<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>` +
+    `</Types>`;
+  const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>` +
+    `</Relationships>`;
+  const workbook = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+    `<sheets>` +
+    `<sheet name="Public Spaces Log" sheetId="1" r:id="rId1"/>` +
+    `<sheet name="Summary by Area" sheetId="2" r:id="rId2"/>` +
+    `</sheets>` +
+    `</workbook>`;
+  const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>` +
+    `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>` +
+    `<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+    `</Relationships>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+    `<fonts count="3">` +
+      `<font><sz val="10"/><name val="Calibri"/></font>` +
+      `<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>` +
+      `<font><u/><sz val="10"/><color rgb="FF0563C1"/><name val="Calibri"/></font>` +
+    `</fonts>` +
+    `<fills count="6">` +
+      `<fill><patternFill patternType="none"/></fill>` +
+      `<fill><patternFill patternType="gray125"/></fill>` +
+      `<fill><patternFill patternType="solid"><fgColor rgb="FF1E293B"/></patternFill></fill>` +
+      `<fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/></patternFill></fill>` +
+      `<fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/></patternFill></fill>` +
+      `<fill><patternFill patternType="solid"><fgColor rgb="FFDCFCE7"/></patternFill></fill>` +
+    `</fills>` +
+    `<borders count="2">` +
+      `<border><left/><right/><top/><bottom/><diagonal/></border>` +
+      `<border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border>` +
+    `</borders>` +
+    `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
+    `<cellXfs count="6">` +
+      `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>` +
+      `<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf>` +
+      `<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf>` +
+      `<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>` +
+      `<xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>` +
+      `<xf numFmtId="0" fontId="0" fillId="5" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>` +
+    `</cellXfs>` +
+    `</styleSheet>`;
+
+  const zipBytes = buildStoreZip([
+    { name: '[Content_Types].xml', data: enc.encode(contentTypes) },
+    { name: '_rels/.rels', data: enc.encode(rootRels) },
+    { name: 'xl/workbook.xml', data: enc.encode(workbook) },
+    { name: 'xl/_rels/workbook.xml.rels', data: enc.encode(wbRels) },
+    { name: 'xl/styles.xml', data: enc.encode(styles) },
+    { name: 'xl/worksheets/sheet1.xml', data: enc.encode(s1Xml) },
+    { name: 'xl/worksheets/sheet2.xml', data: enc.encode(s2Xml) }
+  ]);
+  return new Blob([zipBytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function exportXlsx() {
+  const blob = buildXlsxBlob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'IC-Barclay-Public-Spaces-Pre-Construction-Conditions-v6.xlsx';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Excel (.xlsx) downloaded — 2 tabs + clickable 3D links');
+}
+function buildExportRows() {
+  const rows = [['ID','Floor','Code','Room','Element','Elevation_m','Coords_XYZ','Category','Severity','Condition','Reference','Procore_URL','Open_in_3D']];
   for (const c of allConditions()) {
     const r = ROOMS.find(x => x.id === c.roomId) || {};
-    const xyz = Array.isArray(c.pin) ? c.pin.map(v => v.toFixed(2)).join(', ') : '';
-    rows.push([r.floor || '', r.code || c.roomId, r.name || '', c.element || '', c.elevM ?? '', xyz, c.category, c.severity, c.desc, c.ref || '', getConditionProcoreUrl(c, r)]);
+    const xyz = Array.isArray(c.pin) ? c.pin.map(v => Number(v).toFixed(2)).join(', ') : '';
+    rows.push([c.id || '', c.floor || r.floor || '', r.code || c.roomId, r.name || '', c.element || '', c.elevM ?? '', xyz, c.category, c.severity, c.desc, c.ref || '', getConditionProcoreUrl(c, r), build3DDeepLink(c, r)]);
   }
+  return rows;
+}
+function exportCsv() {
+  const rows = buildExportRows();
   const csv = rows.map(row => row.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
   a.download = 'IC-Barclay-Public-Spaces-Existing-Conditions-v6.csv';
-  a.click(); URL.revokeObjectURL(a.href); showToast('CSV exported');
+  a.click(); URL.revokeObjectURL(a.href); showToast('CSV exported with Open_in_3D links');
+}
+function copyTsv() {
+  const rows = buildExportRows();
+  const tsv = rows.map(row => row.map(v => String(v).replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\n');
+  copyText(tsv, 'TSV copied — press Ctrl+V in SharePoint Excel');
 }
 function copyMarkdown() {
   const lines = ['# InterContinental New York Barclay — Public Spaces Existing Conditions Report (v6)', ''];
   for (const r of ROOMS) {
     lines.push(`## ${r.code} ${r.name} (${r.floor === '1F' ? '1st Floor' : 'Mezzanine'}${r.sqft ? `, ${r.sqft.toLocaleString()} sq ft` : ''})`);
-    lines.push(`- **Scope:** ${r.scopeLabel} | **Sheets:** ${r.sheet}`);
+    lines.push(`- **Scope:** ${r.scopeLabel} | **Sheets:** ${r.sheet} | [Open Area in 3D](${buildRoomDeepLink(r)})`);
     getRoomConditions(r.id).forEach(c => {
       const elStr = c.element ? ` (${c.element}${c.elevM ? `, +${c.elevM}m` : ''})` : '';
-      lines.push(`- **[${c.severity}] ${c.category}${elStr}:** ${c.desc} _(${c.ref || 'field note'})_ · [Procore](${getConditionProcoreUrl(c, r)})`);
+      lines.push(`- **[${c.severity}] ${c.category}${elStr}:** ${c.desc} _(${c.ref || 'field note'})_ · [3D](${build3DDeepLink(c, r)}) · [Procore](${getConditionProcoreUrl(c, r)})`);
     });
     lines.push('');
   }
-  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('Markdown report copied'), () => showToast('Clipboard unavailable — use Export CSV'));
+  copyText(lines.join('\n'), 'Markdown report copied');
+}
+async function handleExcelFile(file) {
+  if (!file) return;
+  const modeEl = document.querySelector('input[name="excelImportMode"]:checked');
+  const mode = modeEl ? modeEl.value : 'merge';
+  const stEl = document.getElementById('excelImportStatus');
+  try {
+    if (/\.xlsx$/i.test(file.name)) {
+      const buf = await file.arrayBuffer();
+      const sheets = await parseXlsxWorkbook(buf);
+      importRowsToConditions(sheets, mode);
+    } else if (/\.(csv|tsv|txt)$/i.test(file.name)) {
+      const txt = await file.text();
+      const rows = parseDelimitedText(txt);
+      importRowsToConditions([{ sheetName: file.name, rows }], mode);
+    } else {
+      throw new Error('Please choose a .xlsx, .csv, or .tsv file.');
+    }
+  } catch (err) {
+    const msg = `Import error: ${err.message || err}`;
+    if (stEl) { stEl.textContent = msg; stEl.classList.remove('hidden'); }
+    showToast(msg);
+  }
 }
 
 /* ============================================================================
@@ -1819,7 +2710,38 @@ document.getElementById('tglHideBoh').addEventListener('click', e => { state.hid
 document.getElementById('tglXray').addEventListener('click', e => { state.xray = !state.xray; syncToggleStyle(e.currentTarget, state.xray); });
 document.getElementById('tglLabels').addEventListener('click', e => { state.showLabels = !state.showLabels; syncToggleStyle(e.currentTarget, state.showLabels); });
 document.getElementById('tglPins').addEventListener('click', e => { state.showPins = !state.showPins; syncToggleStyle(e.currentTarget, state.showPins); });
+document.getElementById('pickChipCopyLink').addEventListener('click', () => {
+  if (!state.pickedElement) return;
+  copyText(buildPickDeepLink(state.pickedElement), '3D element link copied — paste into Excel');
+});
 document.getElementById('pickChipClear').addEventListener('click', () => { state.pickedElement = null; updatePickChip(); renderPanel(); });
+const excelModal = document.getElementById('excelSyncModal');
+const excelDropZone = document.getElementById('excelDropZone');
+const excelFileInput = document.getElementById('excelFileInput');
+document.getElementById('btnExcelSync').addEventListener('click', () => excelModal.classList.remove('hidden'));
+document.getElementById('btnCloseExcelModal').addEventListener('click', () => excelModal.classList.add('hidden'));
+excelModal.addEventListener('click', e => { if (e.target === excelModal) excelModal.classList.add('hidden'); });
+excelDropZone.addEventListener('click', () => excelFileInput.click());
+excelFileInput.addEventListener('change', e => { if (e.target.files && e.target.files[0]) handleExcelFile(e.target.files[0]); e.target.value = ''; });
+['dragover','dragenter'].forEach(ev => excelDropZone.addEventListener(ev, e => { e.preventDefault(); excelDropZone.classList.add('border-[var(--primary)]'); }));
+['dragleave','drop'].forEach(ev => excelDropZone.addEventListener(ev, e => { e.preventDefault(); excelDropZone.classList.remove('border-[var(--primary)]'); }));
+excelDropZone.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files[0]) handleExcelFile(e.dataTransfer.files[0]); });
+const mainEl = canvas.parentElement;
+const dropOverlay = document.getElementById('dropOverlay');
+let dragDepth = 0;
+mainEl.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; dropOverlay.classList.remove('hidden'); });
+mainEl.addEventListener('dragover', e => { e.preventDefault(); });
+mainEl.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (dragDepth === 0) dropOverlay.classList.add('hidden'); });
+mainEl.addEventListener('drop', e => {
+  e.preventDefault(); dragDepth = 0; dropOverlay.classList.add('hidden');
+  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+    excelModal.classList.remove('hidden');
+    handleExcelFile(e.dataTransfer.files[0]);
+  }
+});
+document.getElementById('btnExportXlsx').addEventListener('click', exportXlsx);
+document.getElementById('btnModalExportCsv').addEventListener('click', exportCsv);
+document.getElementById('btnCopyTsv').addEventListener('click', copyTsv);
 document.getElementById('btnExpandAll').addEventListener('click', () => { ROOMS.forEach(r => state.expandedRooms.add(r.id)); renderPanel(); });
 document.getElementById('btnCollapseAll').addEventListener('click', () => { state.expandedRooms.clear(); renderPanel(); });
 document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; renderPanel(); });
@@ -1861,6 +2783,7 @@ document.getElementById('btnTogglePanel').addEventListener('click', () => {
     initShaders(); initHelpers(); resizeCanvas(); window.addEventListener('resize', resizeCanvas);
     await decodePayload();
     document.getElementById('loadingOverlay').style.display = 'none';
+    applyUrlDeepLink();
     requestAnimationFrame(render);
   } catch (err) {
     document.getElementById('loadingSpinner').style.display = 'none';
