@@ -107,7 +107,7 @@
       <button id="btnExcelSync" type="button" class="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer whitespace-nowrap lg:bg-[var(--primary)] lg:text-[var(--primary-foreground)] lg:border-transparent">Excel<span class="hidden sm:inline"> Sync</span></button>
       <button id="btnExportCsv" type="button" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer whitespace-nowrap">Export CSV</button>
       <button id="btnCopyMd" type="button" class="hidden md:inline-flex px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer whitespace-nowrap">Copy Report</button>
-      <button id="btnTogglePanel" type="button" class="lg:hidden px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer whitespace-nowrap">Report</button>
+      <button id="btnTogglePanel" type="button" class="lg:hidden px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer whitespace-nowrap">Hide</button>
     </div>
   </header>
 
@@ -191,36 +191,42 @@
       <div id="toast" class="absolute bottom-12 sm:bottom-14 left-1/2 -translate-x-1/2 max-w-[92vw] px-3 py-1.5 rounded-md bg-[var(--card)] border border-[var(--border)] shadow-lg text-xs font-medium opacity-0 pointer-events-none transition-opacity z-50"></div>
     </main>
 
-    <!-- Right Collapsible Area Report Sidebar (bottom-sheet drawer on mobile) -->
-    <aside id="reportPanel" class="hidden lg:flex fixed inset-x-0 bottom-0 h-[64dvh] max-h-[78dvh] rounded-t-2xl shadow-2xl lg:static lg:inset-auto lg:w-[440px] xl:w-[470px] lg:h-full lg:max-h-none lg:rounded-none lg:shadow-none shrink-0 border-t lg:border-t-0 lg:border-l border-[var(--border)] bg-[var(--card)] flex-col min-h-0 z-30 lg:z-20">
+    <!-- Right Collapsible Area Report Sidebar (visible bottom-third split on mobile) -->
+    <aside id="reportPanel" class="flex w-full lg:w-[440px] xl:w-[470px] shrink-0 h-[34dvh] min-h-[210px] lg:h-full lg:min-h-0 border-t lg:border-t-0 lg:border-l border-[var(--border)] bg-[var(--card)] flex-col z-20">
 
       <!-- Search + Filters + Accordion Controls -->
-      <div class="shrink-0 px-3 py-2.5 border-b border-[var(--border)] space-y-2 bg-[var(--background)]/40">
+      <div class="shrink-0 px-2.5 sm:px-3 py-1.5 sm:py-2.5 border-b border-[var(--border)] space-y-1.5 sm:space-y-2 bg-[var(--background)]/40">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Existing Conditions by Area</span>
-          <div class="flex items-center gap-1.5 text-xs">
-            <button id="btnExpandAll" type="button" class="text-[var(--link)] hover:underline cursor-pointer">Expand all</button>
-            <span class="text-[var(--border)]">|</span>
-            <button id="btnCollapseAll" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Collapse all</button>
-            <button id="btnClosePanelMobile" type="button" class="lg:hidden ml-1.5 px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium cursor-pointer">Hide</button>
+          <span class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)] truncate"><span class="sm:hidden">Conditions</span><span class="hidden sm:inline">Existing Conditions by Area</span></span>
+          <div class="flex items-center gap-1.5 text-xs shrink-0">
+            <span class="hidden sm:inline-flex items-center gap-1.5">
+              <button id="btnExpandAll" type="button" class="text-[var(--link)] hover:underline cursor-pointer">Expand all</button>
+              <span class="text-[var(--border)]">|</span>
+              <button id="btnCollapseAll" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Collapse all</button>
+            </span>
+            <button id="btnMobileFilters" type="button" class="lg:hidden px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] font-medium cursor-pointer">Filter</button>
+            <button id="btnResizePanelMobile" type="button" class="lg:hidden px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] font-medium cursor-pointer">Tall</button>
+            <button id="btnClosePanelMobile" type="button" class="lg:hidden px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium cursor-pointer">Hide</button>
           </div>
         </div>
-        <input id="searchInput" type="search" placeholder="Search area, element, wall, finish, Procore note…"
-          class="w-full px-2.5 py-1.5 text-xs rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
-        <div class="flex flex-wrap items-center gap-1 text-xs">
-          <button data-scope="ALL" class="scope-btn px-2 py-0.5 rounded-full font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">All</button>
-          <button data-scope="GC" class="scope-btn px-2 py-0.5 rounded-full font-medium cursor-pointer bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">GC Scope</button>
-          <button data-scope="PROTECT" class="scope-btn px-2 py-0.5 rounded-full font-medium cursor-pointer bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Protect</button>
-          <button data-scope="DEFECT" class="scope-btn px-2 py-0.5 rounded-full font-medium cursor-pointer bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Defects</button>
-          <button id="btnNotesOnly" type="button" class="px-2 py-0.5 rounded-full font-medium cursor-pointer bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Pinned Only</button>
+        <div id="panelFilterWrap" class="hidden lg:block space-y-2">
+          <input id="searchInput" type="search" placeholder="Search area, element, wall, finish, Procore note…"
+            class="w-full px-2.5 py-1.5 text-xs rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+          <div class="flex flex-wrap items-center gap-1 text-xs">
+            <button data-scope="ALL" class="scope-btn px-2 py-0.5 rounded-full font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">All</button>
+            <button data-scope="GC" class="scope-btn px-2 py-0.5 rounded-full font-medium cursor-pointer bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">GC Scope</button>
+            <button data-scope="PROTECT" class="scope-btn px-2 py-0.5 rounded-full font-medium cursor-pointer bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Protect</button>
+            <button data-scope="DEFECT" class="scope-btn px-2 py-0.5 rounded-full font-medium cursor-pointer bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Defects</button>
+            <button id="btnNotesOnly" type="button" class="px-2 py-0.5 rounded-full font-medium cursor-pointer bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Pinned Only</button>
+          </div>
         </div>
       </div>
 
       <!-- Scrollable Collapsible Accordions -->
-      <div id="panelBody" class="flex-1 min-h-0 overflow-y-auto custom-scroll p-2.5 space-y-2"></div>
+      <div id="panelBody" class="flex-1 min-h-0 overflow-y-auto custom-scroll p-2 sm:p-2.5 space-y-2"></div>
 
       <!-- Footer -->
-      <div class="shrink-0 px-3 py-2 border-t border-[var(--border)] bg-[var(--background)]/40 flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+      <div class="hidden sm:flex shrink-0 px-3 py-1.5 sm:py-2 border-t border-[var(--border)] bg-[var(--background)]/40 items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
         <span id="modelStats" class="tabular-nums truncate">v6 GLB · Waiting…</span>
         <button id="btnResetNotes" type="button" class="hover:text-[var(--foreground)] underline underline-offset-2 cursor-pointer shrink-0">Reset custom notes</button>
       </div>
@@ -1355,11 +1361,15 @@ function handleElementPick(hit) {
   state.selectedRoomId = info.room.id;
   state.activeNoteId = null;
   state.expandedRooms.add(info.room.id);
+  if (window.innerWidth < 1024 && document.getElementById('reportPanel').classList.contains('hidden')) {
+    setMobilePanelOpen(true);
+  }
   updatePickChip();
   renderPanel();
   setTimeout(() => {
-    const el = document.getElementById(`acc-${info.room.id}`);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const formEl = document.querySelector(`[data-note-form="${info.room.id}"]`);
+    const el = formEl || document.getElementById(`acc-${info.room.id}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, 40);
   showToast(`Picked: ${info.room.code} · ${info.elementLabel} (+${info.elevM}m)`);
 }
@@ -1801,7 +1811,6 @@ function renderPanel() {
   }));
   body.querySelectorAll('[data-fly-room]').forEach(b => b.addEventListener('click', e => {
     e.stopPropagation(); focusRoom(b.dataset.flyRoom);
-    if (window.innerWidth < 1024) setMobilePanelOpen(false);
   }));
   body.querySelectorAll('[data-toggle-scope]').forEach(b => b.addEventListener('click', () => {
     const id = b.dataset.toggleScope;
@@ -1819,7 +1828,7 @@ function renderPanel() {
   }));
   body.querySelectorAll('[data-focus-note]').forEach(b => b.addEventListener('click', () => {
     const c = allConditions().find(x => x.id === b.dataset.focusNote);
-    if (c) { focusNote(c); if (window.innerWidth < 1024) setMobilePanelOpen(false); }
+    if (c) focusNote(c);
   }));
   body.querySelectorAll('[data-copy-link]').forEach(b => b.addEventListener('click', () => {
     const c = allConditions().find(x => x.id === b.dataset.copyLink);
@@ -2773,6 +2782,7 @@ document.getElementById('btnCopyMd').addEventListener('click', copyMarkdown);
 document.getElementById('btnResetNotes').addEventListener('click', () => {
   customConditions = []; saveCustomConditions(); rebuildSurfacePins(); renderPanel(); showToast('Custom notes cleared');
 });
+let mobilePanelTall = false;
 function setMobilePanelOpen(open) {
   const panel = document.getElementById('reportPanel');
   const btn = document.getElementById('btnTogglePanel');
@@ -2785,7 +2795,7 @@ function setMobilePanelOpen(open) {
   if (open) {
     panel.classList.remove('hidden');
     panel.classList.add('flex');
-    if (btn) btn.textContent = 'Close';
+    if (btn) btn.textContent = 'Hide';
   } else {
     panel.classList.add('hidden');
     panel.classList.remove('flex');
@@ -2798,14 +2808,32 @@ document.getElementById('btnTogglePanel').addEventListener('click', () => {
   setMobilePanelOpen(panel.classList.contains('hidden'));
 });
 document.getElementById('btnClosePanelMobile').addEventListener('click', () => setMobilePanelOpen(false));
+document.getElementById('btnMobileFilters').addEventListener('click', e => {
+  const fw = document.getElementById('panelFilterWrap');
+  const opening = fw.classList.contains('hidden');
+  fw.classList.toggle('hidden', !opening);
+  fw.classList.toggle('block', opening);
+  e.currentTarget.className = 'lg:hidden px-2 py-0.5 rounded border font-medium cursor-pointer ' +
+    (opening ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]');
+});
+document.getElementById('btnResizePanelMobile').addEventListener('click', e => {
+  const panel = document.getElementById('reportPanel');
+  mobilePanelTall = !mobilePanelTall;
+  panel.classList.toggle('h-[34dvh]', !mobilePanelTall);
+  panel.classList.toggle('h-[60dvh]', mobilePanelTall);
+  e.currentTarget.textContent = mobilePanelTall ? '1/3' : 'Tall';
+  setTimeout(resizeCanvas, 20);
+});
 document.getElementById('pickChipOpenNote').addEventListener('click', () => {
   if (!state.pickedElement) return;
-  state.expandedRooms.add(state.pickedElement.roomId);
+  const rid = state.pickedElement.roomId;
+  state.expandedRooms.add(rid);
   renderPanel();
   setMobilePanelOpen(true);
   setTimeout(() => {
-    const el = document.getElementById(`acc-${state.pickedElement.roomId}`);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const formEl = document.querySelector(`[data-note-form="${rid}"]`);
+    const el = formEl || document.getElementById(`acc-${rid}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, 40);
 });
 document.getElementById('btnMobileViewMenu').addEventListener('click', e => {
