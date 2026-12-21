@@ -1375,7 +1375,7 @@ function handleElementPick(hit) {
     const el = formEl || document.getElementById(`acc-${info.room.id}`);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, 40);
-  showToast(`Picked: ${info.room.code} · ${info.elementLabel} (+${info.elevM}m)`);
+  showToast(`Picked: ${info.room.code} · ${info.elementLabel} (+${fmtElevFt(info.elevM)})`);
 }
 
 function updatePickChip() {
@@ -1383,7 +1383,7 @@ function updatePickChip() {
   if (!state.pickedElement) { chip.classList.add('hidden'); return; }
   const r = ROOMS.find(x => x.id === state.pickedElement.roomId);
   document.getElementById('pickChipText').textContent =
-    `${r ? r.code : ''} ${state.pickedElement.elementLabel} (+${state.pickedElement.elevM}m)`;
+    `${r ? r.code : ''} ${state.pickedElement.elementLabel} (+${fmtElevFt(state.pickedElement.elevM)})`;
   chip.classList.remove('hidden');
 }
 
@@ -1710,7 +1710,7 @@ function renderAreaCard(r) {
       ${pk ? `
       <form data-note-form="${escapeHtml(r.id)}" class="rounded-md border border-[var(--primary)] bg-[var(--primary)]/10 p-2 space-y-1.5">
         <div class="flex items-center justify-between gap-2 text-xs">
-          <span class="font-semibold text-[var(--primary)] truncate">Selected: ${escapeHtml(pk.elementLabel)} (+${pk.elevM}m)</span>
+          <span class="font-semibold text-[var(--primary)] truncate">Selected: ${escapeHtml(pk.elementLabel)} (+${fmtElevFt(pk.elevM)})</span>
           <button type="button" data-clear-pick="1" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0">Clear</button>
         </div>
         <div class="grid grid-cols-2 gap-1.5">
@@ -1750,7 +1750,7 @@ function renderAreaCard(r) {
               </div>
             </div>
             <p class="leading-relaxed">${escapeHtml(c.desc)}</p>
-            <p class="text-[var(--muted-foreground)]">${escapeHtml(c.category)} · ${escapeHtml(c.ref || 'Field note')}${c.elevM ? ` · +${c.elevM}m` : ''}</p>
+            <p class="text-[var(--muted-foreground)]">${escapeHtml(c.category)} · ${escapeHtml(c.ref || 'Field note')}${c.elevM ? ` · +${fmtElevFt(c.elevM)}` : ''}</p>
           </div>`).join('') : `<div class="text-xs text-[var(--muted-foreground)] italic px-1">No matching notes in this area.</div>`}
       </div>
 
@@ -1890,6 +1890,16 @@ function fallbackCopy(text, okMsg) {
 }
 
 /* ---------- Deep-Link Builder & Boot Navigation ---------- */
+const M_TO_FT = 3.28084;
+function fmtElevFt(elevM) {
+  const totalIn = Math.max(0, Math.round(Number(elevM || 0) * M_TO_FT * 12));
+  return `${Math.floor(totalIn / 12)}'-${totalIn % 12}"`;
+}
+function elevToFtNum(elevM) {
+  if (elevM === undefined || elevM === null || elevM === '') return '';
+  const n = Number(elevM);
+  return Number.isFinite(n) ? +(n * M_TO_FT).toFixed(1) : '';
+}
 function buildRoomDeepLink(r) {
   if (!r) return PUBLIC_VIEWER_URL;
   const p = new URLSearchParams();
@@ -2403,6 +2413,7 @@ function importRowsToConditions(sheets, mode) {
         const sevRaw = inferSeverity(desc, cSev >= 0 ? row[cSev] : '');
         const refRaw = cRef >= 0 ? String(row[cRef] || '').trim() : `Imported: ${sh.sheetName}`;
         const elevRaw = cElev >= 0 ? parseFloat(row[cElev]) : NaN;
+        const elevIsFt = cElev >= 0 && /ft|feet/i.test(hdr[cElev] || '');
         const procoreRaw = cProcore >= 0 ? String(row[cProcore] || '').trim() : '';
         const flRaw = cFloor >= 0 ? String(row[cFloor] || '').trim() : room.floor;
 
@@ -2419,7 +2430,7 @@ function importRowsToConditions(sheets, mode) {
           ref: refRaw || `Imported: ${sh.sheetName}`,
           pin,
           pinNormal: pin ? [0, 1, 0] : undefined,
-          elevM: Number.isFinite(elevRaw) ? elevRaw : (pin ? +Math.max(0, pin[1] - (flRaw === 'MZ' ? 4.8 : 0)).toFixed(2) : undefined),
+          elevM: Number.isFinite(elevRaw) ? +(elevIsFt ? (elevRaw / M_TO_FT) : elevRaw).toFixed(2) : (pin ? +Math.max(0, pin[1] - (flRaw === 'MZ' ? 4.8 : 0)).toFixed(2) : undefined),
           floor: flRaw === 'MZ' ? 'MZ' : room.floor,
           procoreUrl: /^https?:\/\//i.test(procoreRaw) ? procoreRaw : undefined,
           custom: true
@@ -2505,7 +2516,7 @@ function buildXlsxBlob() {
 
   // Sheet 1: Public Spaces Log
   const s1Cols = [10, 7, 9, 22, 30, 12, 18, 22, 11, 52, 28, 15, 14];
-  const s1Headers = ['ID','Floor','Code','Room','Element','Elevation_m','Coords_XYZ','Category','Severity','Condition','Reference','Procore_URL','Open_in_3D'];
+  const s1Headers = ['ID','Floor','Code','Room','Element','Elevation_ft','Coords_XYZ','Category','Severity','Condition','Reference','Procore_URL','Open_in_3D'];
   let s1RowsXml = `<row r="1" ht="24" customHeight="1">${s1Headers.map((h, i) => buildCell(`${colLetter(i)}1`, h, 1)).join('')}</row>`;
   all.forEach((c, idx) => {
     const r = ROOMS.find(x => x.id === c.roomId) || {};
@@ -2514,13 +2525,14 @@ function buildXlsxBlob() {
     const sevStyle = c.severity === 'DEFECT' ? 3 : c.severity === 'VERIFY' ? 4 : c.severity === 'PROTECT' ? 5 : 0;
     const pUrl = getConditionProcoreUrl(c, r);
     const dUrl = build3DDeepLink(c, r);
+    const eFt = elevToFtNum(c.elevM);
     s1RowsXml += `<row r="${rn}">` +
       buildCell(`A${rn}`, c.id || '', 0) +
       buildCell(`B${rn}`, c.floor || r.floor || '', 0) +
       buildCell(`C${rn}`, r.code || c.roomId || '', 0) +
       buildCell(`D${rn}`, r.name || '', 0) +
       buildCell(`E${rn}`, c.element || '', 0) +
-      (c.elevM !== undefined && c.elevM !== null && c.elevM !== '' ? buildCell(`F${rn}`, Number(c.elevM), 0) : buildCell(`F${rn}`, '', 0)) +
+      (eFt !== '' ? buildCell(`F${rn}`, eFt, 0) : buildCell(`F${rn}`, '', 0)) +
       buildCell(`G${rn}`, xyz, 0) +
       buildCell(`H${rn}`, c.category || '', 0) +
       buildCell(`I${rn}`, c.severity || 'INFO', sevStyle) +
@@ -2654,11 +2666,11 @@ function exportXlsx() {
   showToast('Excel (.xlsx) downloaded — 2 tabs + clickable 3D links');
 }
 function buildExportRows() {
-  const rows = [['ID','Floor','Code','Room','Element','Elevation_m','Coords_XYZ','Category','Severity','Condition','Reference','Procore_URL','Open_in_3D']];
+  const rows = [['ID','Floor','Code','Room','Element','Elevation_ft','Coords_XYZ','Category','Severity','Condition','Reference','Procore_URL','Open_in_3D']];
   for (const c of allConditions()) {
     const r = ROOMS.find(x => x.id === c.roomId) || {};
     const xyz = Array.isArray(c.pin) ? c.pin.map(v => Number(v).toFixed(2)).join(', ') : '';
-    rows.push([c.id || '', c.floor || r.floor || '', r.code || c.roomId, r.name || '', c.element || '', c.elevM ?? '', xyz, c.category, c.severity, c.desc, c.ref || '', getConditionProcoreUrl(c, r), build3DDeepLink(c, r)]);
+    rows.push([c.id || '', c.floor || r.floor || '', r.code || c.roomId, r.name || '', c.element || '', elevToFtNum(c.elevM), xyz, c.category, c.severity, c.desc, c.ref || '', getConditionProcoreUrl(c, r), build3DDeepLink(c, r)]);
   }
   return rows;
 }
@@ -2681,7 +2693,7 @@ function copyMarkdown() {
     lines.push(`## ${r.code} ${r.name} (${r.floor === '1F' ? '1st Floor' : 'Mezzanine'}${r.sqft ? `, ${r.sqft.toLocaleString()} sq ft` : ''})`);
     lines.push(`- **Scope:** ${r.scopeLabel} | **Sheets:** ${r.sheet} | [Open Area in 3D](${buildRoomDeepLink(r)})`);
     getRoomConditions(r.id).forEach(c => {
-      const elStr = c.element ? ` (${c.element}${c.elevM ? `, +${c.elevM}m` : ''})` : '';
+      const elStr = c.element ? ` (${c.element}${c.elevM ? `, +${fmtElevFt(c.elevM)}` : ''})` : '';
       lines.push(`- **[${c.severity}] ${c.category}${elStr}:** ${c.desc} _(${c.ref || 'field note'})_ · [3D](${build3DDeepLink(c, r)}) · [Procore](${getConditionProcoreUrl(c, r)})`);
     });
     lines.push('');
