@@ -216,6 +216,7 @@ const MODEL_PAYLOAD = {"scale":200,"totalRawBytes":2854488,"materials":[{"c":[0.
    1. PROJECT DATA: Rooms + Bounding Boxes (for 3D ray picking) + Seeded Pins
    ============================================================================ */
 const STORAGE_KEY = 'ic_barclay_ec_custom_notes_v2';
+const PROCORE_BASE = 'https://app.procore.com/webclients/host/companies/10998/projects/3409935/tools/photos/albums';
 
 const ROOMS = [
   // ---------- 1ST FLOOR ----------
@@ -223,6 +224,7 @@ const ROOMS = [
     id: '110', code: '110', name: 'Entry Lobby', floor: '1F', sqft: 1860,
     sheet: 'GA-100-01 / GA-110-01', scopeStatus: 'PROTECT', scopeLabel: 'No GC Scope (Protect)',
     procoreAlbum: 'Existing Conditions - Lobby (12 photos, Dec 14, 2026)',
+    procoreUrl: `${PROCORE_BASE}/22491471`,
     anchor: [0.5, 2.2, 14.5], bounds: [-6.5, 7.0, 5.5, 23.0],
     cam: { yaw: 0.42, pitch: 0.14, dist: 15, target: [0.2, 1.8, 12.0] },
     meshMatch: ['1F_Rugs', '1F_Arch_Lobby_Marble_Inlay__Dark', '1F_Ceiling_Lobby_Skylight__Glow'],
@@ -239,6 +241,7 @@ const ROOMS = [
     id: '111', code: '111', name: 'Lobby Breakout', floor: '1F', sqft: 1600,
     sheet: 'GA-100-01 / GA-110-01', scopeStatus: 'PROTECT', scopeLabel: 'No GC Scope (Protect)',
     procoreAlbum: 'Existing Conditions - Lobby (12 photos, Dec 14, 2026)',
+    procoreUrl: `${PROCORE_BASE}/22491471`,
     anchor: [4.2, 2.2, -1.2], bounds: [-6.5, 12.8, -6.5, 5.5],
     cam: { yaw: -0.35, pitch: 0.25, dist: 16, target: [4.5, 1.4, -0.5] },
     meshMatch: ['1F_Arch_Lobby_Piano__Piano_Black', '1F_Arch_Lobby_Banquette__Leather_Black'],
@@ -253,6 +256,7 @@ const ROOMS = [
     id: '120', code: '120', name: 'Reception', floor: '1F', sqft: 890,
     sheet: 'GA-100-01 / GA-110-01', scopeStatus: 'PROTECT', scopeLabel: 'No GC Scope (Protect)',
     procoreAlbum: 'Existing Conditions - Lobby (12 photos, Dec 14, 2026)',
+    procoreUrl: `${PROCORE_BASE}/22491471`,
     anchor: [10.8, 2.2, 11.5], bounds: [7.0, 13.0, 5.5, 19.5],
     cam: { yaw: 0.95, pitch: 0.38, dist: 16, target: [10.5, 1.4, 10.5] },
     meshMatch: ['1F_Millwork_Desks__Stone_Countertop', '1F_Millwork_Desks__Wood_Walnut'],
@@ -267,6 +271,7 @@ const ROOMS = [
     id: '130', code: '130', name: 'Concierge', floor: '1F', sqft: 645,
     sheet: 'GA-100-01 / GA-130-01 / GA-130-04', scopeStatus: 'GC', scopeLabel: 'Active GC Scope',
     procoreAlbum: 'Concierge (3 photos, Dec 14, 2026) + Andrew Walkthrough (Dec 12, 2025)',
+    procoreUrl: `${PROCORE_BASE}/22491529`,
     anchor: [15.9, 2.4, 3.5], bounds: [12.9, 19.0, -3.0, 9.9],
     cam: { yaw: 0.50, pitch: 0.16, dist: 9.2, target: [15.5, 1.8, 3.2] },
     meshMatch: ['1F_Floor_130_Concierge', '1F_Concierge_Wainscot', '1F_Arch_Concierge_Blue_Panels'],
@@ -290,6 +295,7 @@ const ROOMS = [
     id: '140', code: '140', name: 'Parlour – Bar', floor: '1F', sqft: 2630,
     sheet: 'GA-100-01', scopeStatus: 'GC', scopeLabel: 'Active GC Scope',
     procoreAlbum: 'Referenced in Lobby/Walkthrough (no standalone album)',
+    procoreUrl: `${PROCORE_BASE}/19727105`,
     anchor: [-9.6, 2.3, 12.0], bounds: [-16.5, -6.5, 4.5, 22.0],
     cam: { yaw: -1.10, pitch: 0.36, dist: 19, target: [-9.6, 1.5, 12.0] },
     meshMatch: ['1F_Millwork_Bar__Stone_Countertop', '1F_Millwork_Bar__Wood_Walnut', '1F_Arch_Parlour_Bar_Canopy__Wood'],
@@ -304,6 +310,7 @@ const ROOMS = [
     id: '150', code: '150', name: 'Club Lounge', floor: '1F', sqft: 2430,
     sheet: 'GA-100-01 / GA-150-04', scopeStatus: 'PROTECT', scopeLabel: 'Lounge: No Scope · WC: GC Scope',
     procoreAlbum: 'No standalone album (check Unclassified if needed)',
+    procoreUrl: PROCORE_BASE,
     anchor: [-23.7, 2.3, 19.0], bounds: [-31.5, -16.2, 5.0, 31.0],
     cam: { yaw: -1.8, pitch: 0.48, dist: 25, target: [-23.7, 1.3, 17.5] },
     meshMatch: ['1F_Floor_150_Club_Lounge__Carpet_Existing_ClubLounge', '1F_Floor_150_Club_Lounge__Stone_Travertine_Floor'],
@@ -318,6 +325,7 @@ const ROOMS = [
     id: '160', code: '160', name: 'Barclay Salon', floor: '1F', sqft: 2055,
     sheet: 'GA-100-01 / GA-160-01 / GA-160-03', scopeStatus: 'GC', scopeLabel: 'Active GC Scope',
     procoreAlbum: 'Barclay Salon (19 photos, Dec 14, 2026)',
+    procoreUrl: `${PROCORE_BASE}/22491331`,
     anchor: [2.7, 2.3, -21.6], bounds: [-4.6, 10.0, -30.8, -12.4],
     cam: { yaw: -0.25, pitch: 0.42, dist: 22, target: [2.7, 1.5, -21.6] },
     meshMatch: ['1F_Floor_160_Barclay_Salon', '1F_Arch_Salon_Trim'],
@@ -331,6 +339,7 @@ const ROOMS = [
     id: '1F-WC', code: '1F-WC', name: 'Lobby Unisex Restroom', floor: '1F', sqft: null,
     sheet: 'GA-100-01', scopeStatus: 'GC', scopeLabel: 'Active GC Scope',
     procoreAlbum: 'No standalone album',
+    procoreUrl: PROCORE_BASE,
     anchor: [13.0, 2.0, 21.5], bounds: [9.5, 16.5, 19.5, 25.0],
     cam: { yaw: 0.9, pitch: 0.48, dist: 14, target: [13.0, 1.2, 21.5] },
     meshMatch: [],
@@ -345,6 +354,7 @@ const ROOMS = [
     id: 'STAIR', code: 'STAIR', name: 'Grand Stair (1F → MZ)', floor: '1F', sqft: null,
     sheet: 'GA-100-01 / GA-200-01', scopeStatus: 'GC', scopeLabel: 'Active GC Scope',
     procoreAlbum: 'Lobby - Grand Staircase (48 photos, Dec 14 & Dec 16, 2026)',
+    procoreUrl: `${PROCORE_BASE}/22491384`,
     anchor: [1.4, 3.2, -7.8], bounds: [-3.5, 6.0, -9.8, -6.2],
     cam: { yaw: 0.25, pitch: 0.16, dist: 11.5, target: [1.4, 2.4, -7.6] },
     meshMatch: ['1F_Arch_Grand_Stair_Spandrel__Cream', '1F_Arch_Grand_Stair_Marble', '1F_Arch_Grand_Stair_Runner__Carpet'],
@@ -366,6 +376,7 @@ const ROOMS = [
     id: '200', code: '200', name: 'Pre-Function & Atrium', floor: 'MZ', sqft: null,
     sheet: 'GA-200-01', scopeStatus: 'GC', scopeLabel: 'Active GC Scope',
     procoreAlbum: 'Lobby - Grand Staircase (48 photos, incl. 360° & mirrored columns)',
+    procoreUrl: `${PROCORE_BASE}/22491384`,
     anchor: [7.5, 6.9, -5.5], bounds: [-16.0, 16.5, -14.2, 16.0],
     cam: { yaw: 0.55, pitch: 0.12, dist: 11.5, target: [0.2, 6.2, -6.0] },
     meshMatch: ['MZ_Arch_Atrium_Fascia__Cream', 'MZ_Arch_Mirrored_Columns__Glass'],
@@ -386,6 +397,7 @@ const ROOMS = [
     id: '210', code: '210', name: 'Empire Ballroom (N)', floor: 'MZ', sqft: 3546,
     sheet: 'GA-200-01 / GA-210-01 / GA-210-03', scopeStatus: 'GC', scopeLabel: 'Active GC Scope',
     procoreAlbum: 'Existing Conditions - Empire ballroom (39 photos, Dec 14, 2026)',
+    procoreUrl: `${PROCORE_BASE}/22491754`,
     anchor: [-0.1, 6.9, -20.7], bounds: [-13.5, 13.5, -27.5, -14.0],
     cam: { yaw: 0.25, pitch: 0.45, dist: 24, target: [-0.1, 5.8, -20.7] },
     meshMatch: ['MZ_Floor_210_Empire_Ballroom__Carpet_CA-200-01_Lighter', 'MZ_Floor_210_Empire_Ballroom__Carpet_CA-210-01_Darker'],
@@ -405,6 +417,7 @@ const ROOMS = [
     id: '220', code: '220', name: 'Grand Ballroom (S)', floor: 'MZ', sqft: 4895,
     sheet: 'GA-200-01 / GA-220-01 / GA-220-03', scopeStatus: 'GC', scopeLabel: 'Active GC Scope',
     procoreAlbum: 'Existing Conditions - Grand Ballroom (37 photos, incl. 360°, Dec 14, 2026)',
+    procoreUrl: `${PROCORE_BASE}/22492258`,
     anchor: [-0.9, 6.9, 12.3], bounds: [-13.8, 12.0, 0.4, 24.4],
     cam: { yaw: -0.32, pitch: 0.42, dist: 26, target: [-0.9, 5.9, 12.3] },
     meshMatch: ['MZ_Floor_220_Grand_Ballroom__Carpet_CA-200-01_Lighter', 'MZ_Floor_220_Grand_Ballroom__Carpet_CA-210-01_Darker'],
@@ -424,6 +437,7 @@ const ROOMS = [
     id: '230-R', code: '230', name: 'Rockefeller Suite', floor: 'MZ', sqft: 909,
     sheet: 'GA-200-01 / GA-230-01 / GA-230-04', scopeStatus: 'GC', scopeLabel: 'Active GC Scope',
     procoreAlbum: 'No standalone album (see Suites 230 / Morgan ref)',
+    procoreUrl: PROCORE_BASE,
     anchor: [27.1, 6.9, -23.6], bounds: [23.3, 31.2, -30.6, -16.8],
     cam: { yaw: 1.05, pitch: 0.48, dist: 18, target: [27.1, 5.7, -23.6] },
     meshMatch: ['MZ_Floor_230_Rockefeller_Suite'],
@@ -438,6 +452,7 @@ const ROOMS = [
     id: '230-M', code: '230', name: 'Morgan Suite', floor: 'MZ', sqft: 827,
     sheet: 'GA-200-01 / GA-230-01 / GA-230-04', scopeStatus: 'GC', scopeLabel: 'Active GC Scope',
     procoreAlbum: 'Morgan Suite (6 photos, Dec 14, 2026)',
+    procoreUrl: `${PROCORE_BASE}/22492489`,
     anchor: [21.3, 6.9, 12.3], bounds: [17.0, 24.0, 5.6, 19.0],
     cam: { yaw: 1.35, pitch: 0.48, dist: 17, target: [21.3, 5.7, 12.3] },
     meshMatch: ['MZ_Floor_230_Morgan_Suite'],
@@ -452,6 +467,7 @@ const ROOMS = [
     id: '230-V', code: '230', name: 'Vanderbilt Suite', floor: 'MZ', sqft: 838,
     sheet: 'GA-200-01 / GA-230-01 / GA-230-04', scopeStatus: 'GC', scopeLabel: 'Active GC Scope',
     procoreAlbum: 'No standalone album (see Suites 230 / Morgan ref)',
+    procoreUrl: PROCORE_BASE,
     anchor: [27.6, 6.9, 10.7], bounds: [24.0, 31.6, 1.8, 19.8],
     cam: { yaw: 1.45, pitch: 0.48, dist: 19, target: [27.6, 5.7, 10.7] },
     meshMatch: ['MZ_Floor_230_Vanderbilt_Suite'],
@@ -466,6 +482,7 @@ const ROOMS = [
     id: '230-A', code: '230', name: 'Astor Suite', floor: 'MZ', sqft: 1000,
     sheet: 'GA-200-01 / GA-230-01 / GA-230-04', scopeStatus: 'GC', scopeLabel: 'Active GC Scope',
     procoreAlbum: 'No standalone album (see Suites 230 / Morgan ref)',
+    procoreUrl: PROCORE_BASE,
     anchor: [23.5, 6.9, 26.2], bounds: [16.2, 31.2, 21.4, 31.0],
     cam: { yaw: 0.72, pitch: 0.48, dist: 18, target: [23.5, 5.7, 26.2] },
     meshMatch: ['MZ_Floor_230_Astor_Suite'],
@@ -480,6 +497,7 @@ const ROOMS = [
     id: '240', code: '240', name: 'Mezzanine Restrooms', floor: 'MZ', sqft: 1074,
     sheet: 'GA-200-01 / GA-240-01', scopeStatus: 'GC', scopeLabel: 'Doors & Frames Only',
     procoreAlbum: 'No standalone album (W: 490 sf / M: 475 sf)',
+    procoreUrl: PROCORE_BASE,
     anchor: [26.7, 6.9, -7.6], bounds: [22.5, 31.0, -17.2, 2.0],
     cam: { yaw: 1.5, pitch: 0.50, dist: 18, target: [26.7, 5.8, -7.6] },
     meshMatch: ['MZ_Floor_240_Restrooms', 'MZ_Floor_240_Restrooms_W'],
@@ -497,7 +515,7 @@ const INITIAL_CONDITIONS = [
   { id: 'c2', roomId: '111', element: 'Lobby Breakout — Baby Grand Piano', category: 'Protection', severity: 'PROTECT', desc: 'High-traffic zone with baby grand piano & Chesterfield banquette adjacent to Grand Stair staging.', ref: 'Existing Conditions - Lobby #4/#11', pin: [4.6, 0.96, 3.6], pinNormal: [0, 1, 0], elevM: 1.0, floor: '1F' },
   { id: 'c3', roomId: '120', element: 'Reception — Front Desk Pods', category: 'Protection', severity: 'PROTECT', desc: 'Active front desk pods w/ floor mats; protect stone counters & guest queue during Concierge zip-wall install.', ref: 'Existing Conditions - Lobby #4' },
   { id: 'c4', roomId: '130', element: 'East Wall — Blue Upholstered Panel', category: 'Wallcovering / Paint', severity: 'VERIFY', desc: 'Remove blue upholstered panels on N/E/S walls & install Maya Romanoff MR-CZ-3105-D (Mink/Dusk). Keep west upper-cab removal south wall painted only.', ref: 'GC Scope 10/15 + Concierge #2', pin: [18.18, 2.5, 4.0], pinNormal: [-1, 0, 0], elevM: 2.5, floor: '1F' },
-  { id: 'c5', roomId: '130', element: 'Concierge — Orb Chandelier', category: 'Ceiling / Lighting', severity: 'VERIFY', desc: 'Black-iron armillary/orb chandelier to be removed & replaced per GA-130-04; retain recessed downlights & picture lights.', ref: 'GA-130-04 + Walkthrough Dec 12, 2025' },
+  { id: 'c5', roomId: '130', element: 'Concierge — Orb Chandelier', category: 'Ceiling / Lighting', severity: 'VERIFY', desc: 'Black-iron armillary/orb chandelier to be removed & replaced per GA-130-04; retain recessed downlights & picture lights.', ref: 'GA-130-04 + Walkthrough Dec 12, 2025', procoreUrl: `${PROCORE_BASE}/19727105` },
   { id: 'c6', roomId: '130', element: 'Ceiling & Soffit', category: 'Finish Spec', severity: 'INFO', desc: 'Ceiling & soffit SW 6075 Garret Gray (Semi-gloss); finishes intact pre-demo.', ref: 'Concierge wall treatment.pdf (Jun 23, 2026)' },
   { id: 'c7', roomId: '140', element: 'South Dining Wall', category: 'Wallcovering / Paint', severity: 'VERIFY', desc: 'Confirm exact dining room paint stop/start termination points with Interior Designer.', ref: 'Concierge wall treatment.pdf + GC Scope' },
   { id: 'c8', roomId: '150', element: 'Picture Lamps / Lighting', category: 'Wallcovering / Paint', severity: 'VERIFY', desc: 'No standalone Procore album found for Club Lounge; walk room & verify two lower picture lamps to remove per GA-150-04.', ref: 'GA-150-04 RCP' },
@@ -515,7 +533,7 @@ const INITIAL_CONDITIONS = [
   { id: 'c20', roomId: '230-V', element: 'Procore Photo Gap', category: 'Procore Gap', severity: 'VERIFY', desc: 'No standalone Procore album — capture baseline photos before wallcovering removal.', ref: 'Album Audit (Dec 21, 2026)' },
   { id: 'c21', roomId: '230-A', element: 'Procore Photo Gap', category: 'Procore Gap', severity: 'VERIFY', desc: 'No standalone Procore album — capture baseline photos before wallcovering removal.', ref: 'Album Audit (Dec 21, 2026)' },
   { id: 'c22', roomId: '240', element: 'Restroom Entry Doors & Frames', category: 'Doors / Millwork', severity: 'INFO', desc: 'Scope limited strictly to prep/paint entry doors & frames (both sides) for Women\'s (490 sf) & Men\'s (475 sf).', ref: 'GC Scope 10/15 + GA-240-01' },
-  { id: 'c23', roomId: '110', element: 'Passenger Elevator Cabs', category: 'Adjacent Asset', severity: 'DEFECT', desc: 'Cabs show Ram Board/blue-tape protection with minor scuffs on lower wood wall panels & sill (Apr 1, 2026).', ref: 'Existing conditions passenger elevator (14 photos)' }
+  { id: 'c23', roomId: '110', element: 'Passenger Elevator Cabs', category: 'Adjacent Asset', severity: 'DEFECT', desc: 'Cabs show Ram Board/blue-tape protection with minor scuffs on lower wood wall panels & sill (Apr 1, 2026).', ref: 'Existing conditions passenger elevator (14 photos)', procoreUrl: `${PROCORE_BASE}/20317925` }
 ];
 
 /* ============================================================================
@@ -1491,6 +1509,12 @@ function render(now) {
 /* ============================================================================
    8. COLLAPSIBLE PER-AREA SIDEBAR ACCORDIONS + ELEMENT NOTE COMPOSER
    ============================================================================ */
+function getConditionProcoreUrl(c, r) {
+  if (c && c.procoreUrl) return c.procoreUrl;
+  const m = String((c && c.ref) || '').match(/https?:\/\/\S+/);
+  if (m) return m[0];
+  return (r && r.procoreUrl) ? r.procoreUrl : PROCORE_BASE;
+}
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
 }
@@ -1579,9 +1603,13 @@ function renderAreaCard(r) {
 
     ${isOpen ? `
     <div class="px-2.5 pb-2.5 pt-1 border-t border-[var(--border)]/70 space-y-2 bg-[var(--card)]/40">
-      <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+      <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
         <span class="truncate">${r.sqft ? r.sqft.toLocaleString() + ' sf · ' : ''}${escapeHtml(r.sheet)}</span>
         <span class="shrink-0 font-medium ${r.scopeStatus === 'GC' ? 'text-[var(--warning)]' : 'text-[var(--success)]'}">${escapeHtml(r.scopeLabel)}</span>
+      </div>
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <span class="text-[var(--muted-foreground)] truncate">${escapeHtml(r.procoreAlbum)}</span>
+        <a href="${escapeHtml(r.procoreUrl || PROCORE_BASE)}" target="_blank" rel="noopener noreferrer" class="shrink-0 font-medium text-[var(--link)] hover:underline whitespace-nowrap">Open Procore Album ↗</a>
       </div>
 
       ${pk ? `
@@ -1602,7 +1630,7 @@ function renderAreaCard(r) {
         </div>
         <textarea name="desc" rows="2" required placeholder="Condition note pinned directly to this 3D element…"
           class="w-full px-2 py-1 text-xs rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)]"></textarea>
-        <input name="ref" type="text" placeholder="Procore photo / sheet ref (optional)"
+        <input name="ref" type="text" placeholder="Procore photo URL (https://...) or label (optional)"
           class="w-full px-2 py-1 text-xs rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)]" />
         <button type="submit" class="w-full py-1 rounded text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">Save Note on Element</button>
       </form>` : `
@@ -1620,7 +1648,8 @@ function renderAreaCard(r) {
                 ${c.element ? `<span class="px-1.5 py-0 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium truncate max-w-[180px]">${Array.isArray(c.pin) ? '● ' : ''}${escapeHtml(c.element)}</span>` : ''}
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                ${Array.isArray(c.pin) ? `<button type="button" data-focus-note="${escapeHtml(c.id)}" class="text-[var(--link)] hover:underline cursor-pointer">View</button>` : ''}
+                ${Array.isArray(c.pin) ? `<button type="button" data-focus-note="${escapeHtml(c.id)}" title="Fly 3D camera to this pinned spot" class="text-[var(--link)] hover:underline cursor-pointer">3D Pin</button>` : ''}
+                <a href="${escapeHtml(getConditionProcoreUrl(c, r))}" target="_blank" rel="noopener noreferrer" title="Open Procore photos in a new tab" class="text-[var(--primary)] hover:underline whitespace-nowrap">Procore ↗</a>
                 ${c.custom ? `<button type="button" data-del-id="${escapeHtml(c.id)}" class="text-[var(--error)] hover:underline cursor-pointer">Del</button>` : ''}
               </div>
             </div>
@@ -1645,7 +1674,7 @@ function renderAreaCard(r) {
             <div class="font-semibold text-[var(--success)]">Protect In Place</div>
             ${r.protectItems.map(i => `<div class="flex gap-1.5"><span>✓</span><span>${escapeHtml(i)}</span></div>`).join('')}
           </div>
-          <div class="text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]/60">Procore: ${escapeHtml(r.procoreAlbum)}</div>
+          <div class="text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]/60">Procore: <a href="${escapeHtml(r.procoreUrl || PROCORE_BASE)}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">${escapeHtml(r.procoreAlbum)} ↗</a></div>
         </div>` : ''}
       </div>
     </div>` : ''}
@@ -1736,11 +1765,11 @@ function renderPanel() {
 }
 
 function exportCsv() {
-  const rows = [['Floor','Code','Room','Element','Elevation_m','Coords_XYZ','Category','Severity','Condition','Reference']];
+  const rows = [['Floor','Code','Room','Element','Elevation_m','Coords_XYZ','Category','Severity','Condition','Reference','Procore_URL']];
   for (const c of allConditions()) {
     const r = ROOMS.find(x => x.id === c.roomId) || {};
     const xyz = Array.isArray(c.pin) ? c.pin.map(v => v.toFixed(2)).join(', ') : '';
-    rows.push([r.floor || '', r.code || c.roomId, r.name || '', c.element || '', c.elevM ?? '', xyz, c.category, c.severity, c.desc, c.ref || '']);
+    rows.push([r.floor || '', r.code || c.roomId, r.name || '', c.element || '', c.elevM ?? '', xyz, c.category, c.severity, c.desc, c.ref || '', getConditionProcoreUrl(c, r)]);
   }
   const csv = rows.map(row => row.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
   const a = document.createElement('a');
@@ -1755,7 +1784,7 @@ function copyMarkdown() {
     lines.push(`- **Scope:** ${r.scopeLabel} | **Sheets:** ${r.sheet}`);
     getRoomConditions(r.id).forEach(c => {
       const elStr = c.element ? ` (${c.element}${c.elevM ? `, +${c.elevM}m` : ''})` : '';
-      lines.push(`- **[${c.severity}] ${c.category}${elStr}:** ${c.desc} _(${c.ref || 'field note'})_`);
+      lines.push(`- **[${c.severity}] ${c.category}${elStr}:** ${c.desc} _(${c.ref || 'field note'})_ · [Procore](${getConditionProcoreUrl(c, r)})`);
     });
     lines.push('');
   }
