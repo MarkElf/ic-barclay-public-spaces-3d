@@ -47,6 +47,9 @@
     }
 
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+    .app-shell { height: 100vh; height: 100dvh; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     canvas { display: block; touch-action: none; cursor: crosshair; }
     canvas.dragging { cursor: grabbing; }
     .room-pill {
@@ -76,12 +79,12 @@
     .accordion-open .accordion-chevron { transform: rotate(90deg); }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased h-screen w-screen overflow-hidden flex flex-col">
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased app-shell w-screen overflow-hidden flex flex-col">
 
   <!-- Top Header -->
-  <header class="shrink-0 h-14 px-3 sm:px-4 border-b border-[var(--border)] bg-[var(--card)] flex items-center justify-between gap-3 z-30">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-xs shrink-0 tracking-tight">IC</div>
+  <header class="shrink-0 h-11 sm:h-14 px-2.5 sm:px-4 border-b border-[var(--border)] bg-[var(--card)] flex items-center justify-between gap-2 sm:gap-3 z-30">
+    <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+      <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-xs shrink-0 tracking-tight">IC</div>
       <div class="min-w-0">
         <div class="flex items-center gap-2 min-w-0">
           <h1 class="text-sm sm:text-base font-semibold truncate">InterContinental Barclay — Public Spaces</h1>
@@ -89,22 +92,22 @@
             Upgraded v6 · Sculta + Blender
           </span>
         </div>
-        <p class="text-xs text-[var(--muted-foreground)] truncate">
+        <p class="hidden sm:block text-xs text-[var(--muted-foreground)] truncate">
           Click any wall, floor, stair, or fixture in 3D to pin a note · Collapsible report by area
         </p>
       </div>
     </div>
 
-    <div class="flex items-center gap-2 shrink-0">
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
       <div class="hidden md:flex items-center gap-1.5 text-xs">
         <span class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] font-medium tabular-nums"><span id="kpiZones">17</span> Zones</span>
         <span class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] font-medium tabular-nums text-[var(--warning)]"><span id="kpiScope">13</span> GC Scope</span>
         <span class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] font-medium tabular-nums text-[var(--error)]"><span id="kpiConditions">0</span> Notes</span>
       </div>
-      <button id="btnExcelSync" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer whitespace-nowrap">Excel Sync</button>
+      <button id="btnExcelSync" type="button" class="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer whitespace-nowrap lg:bg-[var(--primary)] lg:text-[var(--primary-foreground)] lg:border-transparent">Excel<span class="hidden sm:inline"> Sync</span></button>
       <button id="btnExportCsv" type="button" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer whitespace-nowrap">Export CSV</button>
       <button id="btnCopyMd" type="button" class="hidden md:inline-flex px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer whitespace-nowrap">Copy Report</button>
-      <button id="btnTogglePanel" type="button" class="lg:hidden px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer whitespace-nowrap">Report</button>
+      <button id="btnTogglePanel" type="button" class="lg:hidden px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer whitespace-nowrap">Report</button>
     </div>
   </header>
 
@@ -112,7 +115,7 @@
   <div class="flex-1 min-h-0 flex flex-col lg:flex-row relative overflow-hidden">
 
     <!-- 3D Viewport -->
-    <main class="relative flex-1 min-w-0 min-h-[45vh] lg:min-h-0 overflow-hidden bg-[var(--background)]">
+    <main class="relative flex-1 min-w-0 min-h-0 overflow-hidden bg-[var(--background)]">
       <canvas id="glCanvas" class="w-full h-full"></canvas>
       <div id="overlayLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
 
@@ -126,14 +129,16 @@
       </div>
 
       <!-- Top Floating Controls -->
-      <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-20">
-        <div class="pointer-events-auto inline-flex items-center p-1 rounded-lg bg-[var(--card)]/90 backdrop-blur-panel border border-[var(--border)] shadow-sm gap-0.5 text-xs">
-          <button data-floor="ALL" class="floor-btn px-2.5 py-1 rounded-md font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">All Floors</button>
-          <button data-floor="1F" class="floor-btn px-2.5 py-1 rounded-md font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">1st Floor</button>
-          <button data-floor="MZ" class="floor-btn px-2.5 py-1 rounded-md font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Mezzanine</button>
+      <div class="absolute top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 pointer-events-none z-20">
+        <div class="pointer-events-auto inline-flex items-center p-0.5 sm:p-1 rounded-lg bg-[var(--card)]/90 backdrop-blur-panel border border-[var(--border)] shadow-sm gap-0.5 text-xs">
+          <button data-floor="ALL" class="floor-btn px-2 sm:px-2.5 py-1 rounded-md font-medium cursor-pointer whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)]">All<span class="hidden sm:inline"> Floors</span></button>
+          <button data-floor="1F" class="floor-btn px-2 sm:px-2.5 py-1 rounded-md font-medium cursor-pointer whitespace-nowrap text-[var(--muted-foreground)] hover:text-[var(--foreground)]">1st<span class="hidden sm:inline"> Floor</span></button>
+          <button data-floor="MZ" class="floor-btn px-2 sm:px-2.5 py-1 rounded-md font-medium cursor-pointer whitespace-nowrap text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Mezz<span class="hidden sm:inline">anine</span></button>
         </div>
 
-        <div class="pointer-events-auto flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[var(--card)]/90 backdrop-blur-panel border border-[var(--border)] shadow-sm text-xs">
+        <button id="btnMobileViewMenu" type="button" class="lg:hidden pointer-events-auto px-2.5 py-1.5 rounded-lg bg-[var(--card)]/90 backdrop-blur-panel border border-[var(--border)] shadow-sm text-xs font-medium text-[var(--foreground)] cursor-pointer whitespace-nowrap">View ▾</button>
+
+        <div id="viewTogglesGroup" class="hidden lg:flex pointer-events-auto flex-wrap items-center gap-1 p-1 rounded-lg bg-[var(--card)]/90 backdrop-blur-panel border border-[var(--border)] shadow-sm text-xs w-full lg:w-auto">
           <button id="tglTextures" type="button" class="tgl-btn px-2 py-1 rounded-md font-medium cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]" title="Toggle procedural wall molding, wallpaper &amp; carpet/marble textures">Textures</button>
           <button id="tglCeilings" type="button" class="tgl-btn px-2 py-1 rounded-md font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Toggle coffered ceilings, skylight dome &amp; rotunda">Ceilings</button>
           <button id="tglExplode" type="button" class="tgl-btn px-2 py-1 rounded-md font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Separate Mezzanine vertically above 1st Floor">Explode</button>
@@ -145,10 +150,11 @@
       </div>
 
       <!-- Picked Element Floating Chip -->
-      <div id="pickChip" class="hidden absolute top-16 left-3 max-w-md pointer-events-auto z-20 px-3 py-1.5 rounded-lg bg-[var(--card)]/95 backdrop-blur-panel border border-[var(--primary)] shadow-md flex items-center gap-2 text-xs">
+      <div id="pickChip" class="hidden absolute top-12 left-2 right-2 sm:top-16 sm:left-3 sm:right-auto max-w-md pointer-events-auto z-20 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[var(--card)]/95 backdrop-blur-panel border border-[var(--primary)] shadow-md flex items-center gap-2 text-xs">
         <span class="w-2.5 h-2.5 rounded-full bg-[var(--primary)] shrink-0"></span>
-        <span id="pickChipText" class="font-medium truncate"></span>
-        <button id="pickChipCopyLink" type="button" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer shrink-0 whitespace-nowrap" title="Copy deep link to this 3D element">Copy 3D Link</button>
+        <span id="pickChipText" class="font-medium truncate flex-1 min-w-0"></span>
+        <button id="pickChipOpenNote" type="button" class="lg:hidden px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer shrink-0 whitespace-nowrap">+ Note</button>
+        <button id="pickChipCopyLink" type="button" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer shrink-0 whitespace-nowrap" title="Copy deep link to this 3D element">Link</button>
         <button id="pickChipClear" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0 font-bold">×</button>
       </div>
 
@@ -161,17 +167,17 @@
       </div>
 
       <!-- Bottom Camera Presets & Legend -->
-      <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-end justify-between gap-2 pointer-events-none z-20">
-        <div class="pointer-events-auto flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[var(--card)]/90 backdrop-blur-panel border border-[var(--border)] shadow-sm text-xs">
-          <button data-preset="iso" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer">Iso</button>
-          <button data-preset="top" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer">Top Plan</button>
-          <button data-preset="lobby" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer">Lobby</button>
-          <button data-preset="stair" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer">Grand Stair</button>
-          <button data-preset="top_stair" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer">Top of Stair</button>
-          <button data-preset="concierge" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer">Concierge</button>
-          <button data-preset="rotunda" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer">Rotunda</button>
-          <button data-preset="ballrooms" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer">Ballrooms</button>
-          <button data-preset="reset" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer border-l border-[var(--border)] pl-2">Reset</button>
+      <div class="absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 flex flex-wrap items-end justify-between gap-2 pointer-events-none z-20">
+        <div class="pointer-events-auto flex flex-nowrap overflow-x-auto no-scrollbar max-w-full lg:flex-wrap lg:overflow-visible items-center gap-1 p-1 rounded-lg bg-[var(--card)]/90 backdrop-blur-panel border border-[var(--border)] shadow-sm text-xs">
+          <button data-preset="iso" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap shrink-0">Iso</button>
+          <button data-preset="top" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap shrink-0">Top Plan</button>
+          <button data-preset="lobby" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap shrink-0">Lobby</button>
+          <button data-preset="stair" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap shrink-0">Grand Stair</button>
+          <button data-preset="top_stair" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap shrink-0">Top of Stair</button>
+          <button data-preset="concierge" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap shrink-0">Concierge</button>
+          <button data-preset="rotunda" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap shrink-0">Rotunda</button>
+          <button data-preset="ballrooms" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap shrink-0">Ballrooms</button>
+          <button data-preset="reset" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer border-l border-[var(--border)] pl-2 whitespace-nowrap shrink-0">Reset</button>
         </div>
 
         <div class="hidden xl:flex pointer-events-auto items-center gap-3 px-2.5 py-1.5 rounded-lg bg-[var(--card)]/90 backdrop-blur-panel border border-[var(--border)] shadow-sm text-xs text-[var(--muted-foreground)]">
@@ -182,11 +188,11 @@
         </div>
       </div>
 
-      <div id="toast" class="absolute bottom-14 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-md bg-[var(--card)] border border-[var(--border)] shadow-lg text-xs font-medium opacity-0 pointer-events-none transition-opacity z-50"></div>
+      <div id="toast" class="absolute bottom-12 sm:bottom-14 left-1/2 -translate-x-1/2 max-w-[92vw] px-3 py-1.5 rounded-md bg-[var(--card)] border border-[var(--border)] shadow-lg text-xs font-medium opacity-0 pointer-events-none transition-opacity z-50"></div>
     </main>
 
-    <!-- Right Collapsible Area Report Sidebar -->
-    <aside id="reportPanel" class="w-full lg:w-[440px] xl:w-[470px] shrink-0 h-[50vh] lg:h-full border-t lg:border-t-0 lg:border-l border-[var(--border)] bg-[var(--card)] flex flex-col min-h-0 z-20">
+    <!-- Right Collapsible Area Report Sidebar (bottom-sheet drawer on mobile) -->
+    <aside id="reportPanel" class="hidden lg:flex fixed inset-x-0 bottom-0 h-[64dvh] max-h-[78dvh] rounded-t-2xl shadow-2xl lg:static lg:inset-auto lg:w-[440px] xl:w-[470px] lg:h-full lg:max-h-none lg:rounded-none lg:shadow-none shrink-0 border-t lg:border-t-0 lg:border-l border-[var(--border)] bg-[var(--card)] flex-col min-h-0 z-30 lg:z-20">
 
       <!-- Search + Filters + Accordion Controls -->
       <div class="shrink-0 px-3 py-2.5 border-b border-[var(--border)] space-y-2 bg-[var(--background)]/40">
@@ -196,6 +202,7 @@
             <button id="btnExpandAll" type="button" class="text-[var(--link)] hover:underline cursor-pointer">Expand all</button>
             <span class="text-[var(--border)]">|</span>
             <button id="btnCollapseAll" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Collapse all</button>
+            <button id="btnClosePanelMobile" type="button" class="lg:hidden ml-1.5 px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium cursor-pointer">Hide</button>
           </div>
         </div>
         <input id="searchInput" type="search" placeholder="Search area, element, wall, finish, Procore note…"
@@ -1794,6 +1801,7 @@ function renderPanel() {
   }));
   body.querySelectorAll('[data-fly-room]').forEach(b => b.addEventListener('click', e => {
     e.stopPropagation(); focusRoom(b.dataset.flyRoom);
+    if (window.innerWidth < 1024) setMobilePanelOpen(false);
   }));
   body.querySelectorAll('[data-toggle-scope]').forEach(b => b.addEventListener('click', () => {
     const id = b.dataset.toggleScope;
@@ -1811,7 +1819,7 @@ function renderPanel() {
   }));
   body.querySelectorAll('[data-focus-note]').forEach(b => b.addEventListener('click', () => {
     const c = allConditions().find(x => x.id === b.dataset.focusNote);
-    if (c) focusNote(c);
+    if (c) { focusNote(c); if (window.innerWidth < 1024) setMobilePanelOpen(false); }
   }));
   body.querySelectorAll('[data-copy-link]').forEach(b => b.addEventListener('click', () => {
     const c = allConditions().find(x => x.id === b.dataset.copyLink);
@@ -2765,8 +2773,47 @@ document.getElementById('btnCopyMd').addEventListener('click', copyMarkdown);
 document.getElementById('btnResetNotes').addEventListener('click', () => {
   customConditions = []; saveCustomConditions(); rebuildSurfacePins(); renderPanel(); showToast('Custom notes cleared');
 });
+function setMobilePanelOpen(open) {
+  const panel = document.getElementById('reportPanel');
+  const btn = document.getElementById('btnTogglePanel');
+  if (window.innerWidth >= 1024) {
+    panel.classList.remove('hidden');
+    panel.classList.add('flex');
+    if (btn) btn.textContent = 'Report';
+    return;
+  }
+  if (open) {
+    panel.classList.remove('hidden');
+    panel.classList.add('flex');
+    if (btn) btn.textContent = 'Close';
+  } else {
+    panel.classList.add('hidden');
+    panel.classList.remove('flex');
+    if (btn) btn.textContent = 'Report';
+  }
+  setTimeout(resizeCanvas, 20);
+}
 document.getElementById('btnTogglePanel').addEventListener('click', () => {
-  document.getElementById('reportPanel').classList.toggle('hidden'); setTimeout(resizeCanvas, 20);
+  const panel = document.getElementById('reportPanel');
+  setMobilePanelOpen(panel.classList.contains('hidden'));
+});
+document.getElementById('btnClosePanelMobile').addEventListener('click', () => setMobilePanelOpen(false));
+document.getElementById('pickChipOpenNote').addEventListener('click', () => {
+  if (!state.pickedElement) return;
+  state.expandedRooms.add(state.pickedElement.roomId);
+  renderPanel();
+  setMobilePanelOpen(true);
+  setTimeout(() => {
+    const el = document.getElementById(`acc-${state.pickedElement.roomId}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 40);
+});
+document.getElementById('btnMobileViewMenu').addEventListener('click', e => {
+  const grp = document.getElementById('viewTogglesGroup');
+  const opening = grp.classList.contains('hidden');
+  grp.classList.toggle('hidden', !opening);
+  grp.classList.toggle('flex', opening);
+  e.currentTarget.textContent = opening ? 'View ▴' : 'View ▾';
 });
 
 (async function boot() {
@@ -2780,7 +2827,17 @@ document.getElementById('btnTogglePanel').addEventListener('click', () => {
     return;
   }
   try {
-    initShaders(); initHelpers(); resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+    initShaders(); initHelpers(); resizeCanvas();
+    const onResize = () => {
+      if (window.innerWidth >= 1024) {
+        const panel = document.getElementById('reportPanel');
+        panel.classList.remove('hidden'); panel.classList.add('flex');
+      }
+      resizeCanvas();
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', () => setTimeout(onResize, 120));
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
     await decodePayload();
     document.getElementById('loadingOverlay').style.display = 'none';
     applyUrlDeepLink();
