@@ -1,6 +1,6 @@
-"""Build v8 from the v7 GLB: writes the v8 GLB and swaps MODEL_PAYLOAD in index.html.
+"""Build v9 from the v7 GLB: writes the v9 GLB and swaps MODEL_PAYLOAD in index.html.
 
-  python tools/build_v8.py <v7.glb> <v8.glb> index.html
+  python tools/build_v9.py <v7.glb> <v9.glb> index.html
 Units are metres, x east, y up, z south. Needs numpy only.
 """
 import base64, json, os, re, struct, subprocess, sys, zlib
@@ -80,6 +80,92 @@ def tray(gf, gc, r, lo, hi, cove=True):
     gf.ring(r, .02, lo, hi); gf.flat(x0, x1, z0, z1, hi)
     if cove: gc.ring((x0 + .03, x1 - .03, z0 + .03, z1 - .03), .16, hi - .09, hi - .05)
     gf.ring((x0 + .55, x1 - .55, z0 + .55, z1 - .55), .05, hi - .03, hi)
+
+# ---------- walls, doors and elevators from the general arrangement plans ----------
+# plan_geometry.json holds footprints traced from GA-200-01 (mezzanine) and the v7 walls
+# checked against GA-100-01 (first floor). v7 lost every wall that formed a closed loop.
+def load(f): return json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f)))
+PLAN = load('plan_geometry.json'); TOP = {'MZ': 8.80, '1F': 4.50}; BASE = {'MZ': MZ, '1F': 0.0}
+def prism(g, polys, y0, y1):
+    for p in polys:
+        q = np.array(p['v']).reshape(-1, 2); n_ = len(q); t = np.array(p['t']).reshape(-1, 3)
+        a, b, c = q[t[:, 0]], q[t[:, 1]], q[t[:, 2]]; flip = ((b - a)[:, 0] * (c - a)[:, 1] - (b - a)[:, 1] * (c - a)[:, 0]) > 0
+        t[flip] = t[flip][:, ::-1]                                   # caps face up
+        g.add([(x, y1, z) for x, z in q], t)
+        if y0 is None: continue
+        g.add([(x, y0, z) for x, z in q], t[:, ::-1]); k = 0
+        for m, cnt in enumerate(p['r']):
+            o = q[k:k + cnt]; k += cnt; e = np.roll(o, -1, 0); ccw = (o[:, 0] * e[:, 1] - e[:, 0] * o[:, 1]).sum() > 0
+            for (x, z), (u, w) in zip(o, e):
+                if ccw != (m == 0): (x, z), (u, w) = (u, w), (x, z)
+                g.quad((x, y0, z), (x, y1, z), (u, y1, w), (u, y0, w))
+for fl, pl in PLAN.items():
+    y0, y1 = BASE[fl], TOP[fl]
+    hd, leaf, trim, lift, frame, cars = G(), G(), G(), G(), G(), G()
+    for tag, key in (('Public', 'public'), ('BOH', 'boh')):
+        g = G(); prism(g, pl[key], y0, y1); n_ = f'{fl}_Walls_Interior_{tag}'
+        if tag == 'Public':                                          # wall over each elevator opening
+            for x0, x1, z0, z1, _ in pl['lifts']: g.box(x0, x1, y0 + 2.34, y1, z0, z1)
+        put(n_, g, n_)
+    for x0, x1, z0, z1, s in pl['lifts']:
+        zm = (z0 + z1) / 2; m_ = (x0 + x1) / 2
+        lift.box(x0, m_ - .006, y0 + .01, y0 + 2.30, zm - .02, zm + .02); lift.box(m_ + .006, x1, y0 + .01, y0 + 2.30, zm - .02, zm + .02)
+        a, b_ = z0 - .015, z1 + .015
+        frame.box(x0, x0 + .05, y0, y0 + 2.34, a, b_); frame.box(x1 - .05, x1, y0, y0 + 2.34, a, b_); frame.box(x0 + .05, x1 - .05, y0 + 2.29, y0 + 2.34, a, b_)
+        c0, c1 = (z0 - 1.55, z0 - .12) if s > 0 else (z1 + .12, z1 + 1.55); cars.box(m_ - .84, m_ + .84, y0 + .02, y0 + 2.45, c0, c1)
+    for d in pl['doors']:
+        ax, a = d['ax'], d['a']; lo, hi = sorted((d['h'][ax], d['k'][ax]))
+        def b(g, u0, u1, v0, v1, p, q): g.box(u0, u1, p, q, v0, v1) if ax == 0 else g.box(v0, v1, p, q, u0, u1)
+        b(hd, lo, hi, *a, 7.40, 8.80); b(trim, lo, hi, a[0] - .015, a[1] + .015, 7.34, 7.40)
+        b(trim, lo, lo + .04, a[0] - .015, a[1] + .015, MZ, 7.34); b(trim, hi - .04, hi, a[0] - .015, a[1] + .015, MZ, 7.34)
+        L_ = (hi - lo) / (2 if d['dbl'] else 1) - .05; face = a[1] if d['s'] > 0 else a[0]
+        for hinge, sg in ((d['h'][ax], np.sign(d['k'][ax] - d['h'][ax])),) + (((d['k'][ax], np.sign(d['h'][ax] - d['k'][ax])),) if d['dbl'] else ()):
+            u0, u1 = sorted((hinge + sg * .04, hinge + sg * .085)); v0, v1 = sorted((face, face + d['s'] * L_)); b(leaf, u0, u1, v0, v1, 4.815, 7.33)
+    if pl['doors']: put('MZ_Door_Headers', hd, 'MZ_Door_Headers'); put('MZ_Doors__Wood_Door', leaf, 'MZ_Doors__Wood_Door'); put('MZ_Doors__Bronze', trim, 'MZ_Doors__Bronze')
+    if fl == '1F':                                                   # single car beside the Concierge
+        v = M['1F_Elevators']['v']; x = v[(v[:, 0] > 18.8) & (v[:, 2] > -3)]; cars.box(x[:, 0].min(), x[:, 0].max(), .02, 2.45, x[:, 2].min(), x[:, 2].max())
+    put(f'{fl}_Elevators', cars, f'{fl}_Elevators'); g = G(); prism(g, pl['shaft'], None, y0 + .012); put(f'{fl}_Elevators__Pit', g, c=(.16, .16, .17))
+    put(f'{fl}_Elevators__Doors', lift, c=(.50, .47, .42), m=.6, r=.4); put(f'{fl}_Elevators__Frames', frame, 'MZ_Doors__Bronze')
+drop('MZ_Arch_Grand_Ballroom_SE_Wall')                               # was a solid 1 m block; now a wall face with storage behind
+
+# ---------- v7 "furniture" that was really door leaves, door swings, window frames or stair treads ----------
+def parts(v, i):
+    q, inv = np.unique(np.round(v, 3), axis=0, return_inverse=True); t = inv.reshape(-1)[i]; l = np.arange(len(q))
+    while True:                                                      # label = lowest vertex id in each connected piece
+        m = l.copy(); lo = l[t].min(1)
+        for k in range(3): np.minimum.at(m, t[:, k], lo)
+        if (m == l).all(): return q, t, l
+        l = m
+REAL = [(-13.0, -27.2, 12.7, -14.5), (-13.0, 2.3, 8.8, 23.8), (23.9, -30.3, 30.6, -17.4), (18.8, 6.3, 25.4, 18.4), (25.4, 2.5, 30.6, 18.5), (18.9, 21.6, 30.6, 30.3)]  # rooms with loose furniture, mezzanine
+SWING = [(-4.3, -15.8, -2.4, -14.8), (-2.2, -15.8, -.8, -14.6), (-18.5, -4.4, -17.4, -3.4), (22.3, -6.2, 23.95, -3.0), (-6.25, 21.9, -4.1, 23.0), (4.1, 21.9, 6.25, 23.0), (-6.0, 25.8, -4.4, 27.2), (4.4, 25.8, 6.0, 27.2)]
+BOH1 = [(18.7, -31, 32, -7.6), (18.8, -2.6, 32, 31)]
+cut = 0
+for n_ in [k for k in M if '_Furniture_' in k or '_Restroom_' in k]:
+    q, t, l = parts(M[n_]['v'], M[n_]['i']); keep = np.ones(len(t), bool)
+    for c in np.unique(l):
+        p = q[l == c]; lo, hi = p.min(0), p.max(0); (x, _, z), (dx, dy, dz) = (lo + hi) / 2, hi - lo
+        s, L_ = sorted((dx, dz)); inside = lambda rs: any(a < x < c_ and b < z < d for a, b, c_, d in rs)
+        bad = x > 30.65 or x < -30.25 or abs(z) > 29.4 and n_[:2] == '1F'
+        if '_Furniture_' in n_: bad |= (s < .13 and L_ > .7 and .4 < dy < .9) or s > 3 or (not inside(REAL) if n_[:2] == 'MZ' else inside(SWING + BOH1))
+        if bad: keep[l[t[:, 0]] == c] = False; cut += 1
+    M[n_]['v'], M[n_]['i'] = q, t[keep]
+    if not keep.any(): drop(n_)
+print('misread furniture removed', cut)
+# doors with no public room on either side go with the back-of-house walls, so Hide BOH hides them too
+def on_public(fl, x, z):
+    for n_, polys in PLAN[fl]['floors'].items():
+        if 'BackOf' in n_: continue
+        for p in polys:
+            t = np.array(p['v']).reshape(-1, 2)[np.array(p['t']).reshape(-1, 3)]; e = np.roll(t, -1, 1) - t; d = np.array([x, z]) - t
+            c = e[..., 0] * d[..., 1] - e[..., 1] * d[..., 0]
+            if ((c >= 0).all(1) | (c <= 0).all(1)).any(): return True
+    return False
+for n_ in ('MZ_Door_Headers', 'MZ_Doors__Wood_Door', 'MZ_Doors__Bronze', '1F_Door_Headers', '1F_Doors__Wood_Door', '1F_Doors__Bronze'):
+    q, t, l = parts(M[n_]['v'], M[n_]['i']); hid = np.zeros(len(t), bool)
+    for c in np.unique(l):
+        p = q[l == c]; x, _, z = (p.min(0) + p.max(0)) / 2; r_ = .45 if 'Headers' in n_ else .75
+        if not any(on_public(n_[:2], x + a, z + b) for a, b in ((0, 0), (r_, 0), (-r_, 0), (0, r_), (0, -r_))): hid[l[t[:, 0]] == c] = True
+    g = G(); g.add(q, t[hid]); put(n_ + '_BOH', g, n_, isBOH=True); M[n_]['v'], M[n_]['i'] = q, t[~hid]
 
 # ---------- ceilings: bay count from GA-210-02, GA-220-01, GA-230-04 ----------
 CREAM, COVE = 'MZ_Ceiling_Empire_Ballroom__Frame', 'MZ_Ceiling_Empire_Ballroom__Cove'
@@ -224,6 +310,8 @@ drop('MZ_Arch_Empire_Ballroom_Details__Parquet'); drop('MZ_Arch_Grand_Ballroom_D
 for a in ('210_Empire', '220_Grand'):
     lo, hi = f'MZ_Floor_{a}_Ballroom__Carpet_CA-200-01_Lighter', f'MZ_Floor_{a}_Ballroom__Carpet_CA-210-01_Darker'
     g = G(); g.add(M[lo]['v'], M[lo]['i']); g.add(M[hi]['v'], M[hi]['i']); put(f'MZ_Floor_{a}_Ballroom__Carpet', g, lo, texType=4); drop(lo); drop(hi)
+for fl, pl in PLAN.items():
+    for n_, polys in pl['floors'].items(): g = G(); prism(g, polys, None, BASE[fl] + .01); put(n_, g, n_)   # straight edges at wall and door lines
 FLOORS = {'MZ_Floor_210_Empire_Ballroom__Carpet': (.66, .58, .48), 'MZ_Floor_220_Grand_Ballroom__Carpet': (.66, .58, .48),
           '1F_Floor_160_Barclay_Salon': (.66, .58, .48), '1F_Floor_130_Concierge': (.72, .62, .47), 'MZ_Floor_230_Morgan_Suite': (.55, .46, .38),
           'MZ_Floor_230_Rockefeller_Suite': (.62, .62, .62), 'MZ_Floor_230_Vanderbilt_Suite': (.62, .62, .62), 'MZ_Floor_230_Astor_Suite': (.62, .62, .62),
@@ -235,7 +323,7 @@ M['1F_Arch_Concierge_Blue_Panels']['meta']['texType'] = 11
 M['1F_Arch_Concierge_Blue_Panels']['mat']['c'][:3] = srgb((.27, .28, .45))
 
 # ---------- new-carpet layer (hidden until the toggle is on) ----------
-SEAMS = json.load(open(re.sub(r'build_v8\.py$', 'carpet_seams.json', __file__.replace('\\', '/'))))
+SEAMS = load('carpet_seams.json')
 g = G()
 for a, b_, c, d in SEAMS:
     if b_ - a < d - c: m_ = (a + b_) / 2; g.box(m_ - .02, m_ + .02, MZ + .008, MZ + .02, c, d)
@@ -284,7 +372,7 @@ def gmat(k, m):
     return o
 # the new-carpet layer sits under its own parent so it can be hidden in Blender
 new = [k for k, x in enumerate(nodes) if M[x['name']]['meta'].get('layer')]; nodes.append(dict(name='NEW_CARPET_CUK14811', children=new))
-js = json.dumps(dict(asset=dict(version='2.0', generator='build_v8.py'), scene=0, scenes=[dict(nodes=[k for k in range(len(nodes)) if k not in new])], nodes=nodes,
+js = json.dumps(dict(asset=dict(version='2.0', generator='build_v9.py'), scene=0, scenes=[dict(nodes=[k for k in range(len(nodes)) if k not in new])], nodes=nodes,
      meshes=gm, materials=[gmat(k, m) for k, m in enumerate(mats)], accessors=acs, bufferViews=bvs, buffers=[dict(byteLength=len(gb))]), separators=(',', ':')).encode()
 js += b' ' * (-len(js) % 4)
 open(DST, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(gb)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(gb), 0x004E4942) + gb)
