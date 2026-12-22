@@ -1,7 +1,14 @@
-# InterContinental New York Barclay — Public Spaces Existing Conditions 3D Report (v10)
+# InterContinental New York Barclay — Public Spaces Existing Conditions 3D Report (v11)
 
 Self-contained WebGL2 viewer and existing-conditions report for the 1st floor and mezzanine public spaces.
 Live: https://markelf.github.io/ic-barclay-public-spaces-3d/
+
+## What changed in v11
+- **First-floor levels.** Lobby is 0. The Parlour, the vestibule beside it and the Club Lounge are up 15 in. (0.38 m), the corridor behind the Club is up 30 in. (0.76 m) and the west elevator hall is up 5 ft 3 in. (1.60 m), level with the grand stair landing.
+- **Steps, ramps and rails.** Two curved flights of three dark marble risers with iron and brass rails, the guard rail along the Parlour edge, both 15 ft ramps, the two-riser curved step into the Club Lounge and the service stair off the west elevator hall. The curved steps had been modelled as sofas.
+- **Everything on those floors moved with them:** furniture, millwork, doors, the west elevators and the wall panelling.
+- **Picked heights** read from the floor of the room you click in, not from the lobby.
+- **Lobby.** The long striped sofa against the Parlour edge replaces a row of tables, with drink tables in front.
 
 ## What changed in v10
 - **Concierge rebuilt from the Dec 14, 2026 photos and GA-100-01.** Damask panels sit flat on the wall between brass strips. The lit bookcase moved to the east wall, where the plan and lobby photo 03 show it. One arched screen line in two halves replaces the two free-standing screens. Desks, leather chairs, credenza, wood pilasters, wainscot and framed pieces added.
@@ -34,7 +41,8 @@ Live: https://markelf.github.io/ic-barclay-public-spaces-3d/
 - **Notes** c24–c32 added; c2, c5, c12, c14, c15, c16 and c18 corrected.
 
 ## Known limits
-- The 1st floor is modelled flat. The steps and ramps up to the Parlour and Club Lounge are not modelled.
+- **First-floor heights are derived, not measured.** No drawing gives a level. The 15 in. Parlour height comes from three risers in the lobby photos and a 15 ft ramp taken at 1:12; allow about 3 in. either way. The Club Lounge and the corridor behind it are inferred from the plan (second ramp and two-riser step). The west elevator hall follows the stair photos and the modelled landing height. Measure the lobby risers and both ramps on site before relying on these.
+- Back-of-house rooms on the 1st floor stay at lobby level, except the corridor by the Club Lounge.
 - Concierge furniture sizes, panel seams and artwork are read from photos and the plan, not measured.
 - Walls come from the schematic-design plans, not a survey. Elevator door and frame finishes are neutral placeholders; they were not photographed.
 - The Club Lounge partitions follow GA-100-01 and are not confirmed in the field.
@@ -44,8 +52,8 @@ Live: https://markelf.github.io/ic-barclay-public-spaces-3d/
 - Not for dimensional take-off. Verify in the field.
 
 ## Rebuild
-`tools/build_v10.py` regenerates the v10 GLB and the embedded model from the v7 GLB (Python 3 and numpy):
+`tools/build_v11.py` regenerates the v11 GLB and the embedded model from the v7 GLB (Python 3 and numpy):
 
 ```
-python tools/build_v10.py <v7.glb> <v10.glb> index.html
+python tools/build_v11.py <v7.glb> <v11.glb> index.html
 ```

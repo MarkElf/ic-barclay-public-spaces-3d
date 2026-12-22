@@ -1,6 +1,6 @@
-"""Build v9 from the v7 GLB: writes the v9 GLB and swaps MODEL_PAYLOAD in index.html.
+"""Build v11 from the v7 GLB: writes the v11 GLB and swaps MODEL_PAYLOAD in index.html.
 
-  python tools/build_v10.py <v7.glb> <v10.glb> index.html
+  python tools/build_v11.py <v7.glb> <v11.glb> index.html
 Units are metres, x east, y up, z south. Needs numpy only.
 """
 import base64, json, os, re, struct, subprocess, sys, zlib
@@ -85,6 +85,7 @@ def tray(gf, gc, r, lo, hi, cove=True):
 # plan_geometry.json holds footprints traced from GA-200-01 (mezzanine) and the v7 walls
 # checked against GA-100-01 (first floor). v7 lost every wall that formed a closed loop.
 def load(f): return json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f)))
+up = lambda fl, x, z: 1.6 if fl == '1F' and x < -13 and z > -9 else 0.0   # the west elevator hall is at the stair landing level
 PLAN = load('plan_geometry.json'); TOP = {'MZ': 8.80, '1F': 4.50}; BASE = {'MZ': MZ, '1F': 0.0}
 def prism(g, polys, y0, y1):
     for p in polys:
@@ -105,14 +106,15 @@ for fl, pl in PLAN.items():
     for tag, key in (('Public', 'public'), ('BOH', 'boh')):
         g = G(); prism(g, pl[key], y0, y1); n_ = f'{fl}_Walls_Interior_{tag}'
         if tag == 'Public':                                          # wall over each elevator opening
-            for x0, x1, z0, z1, _ in pl['lifts']: g.box(x0, x1, y0 + 2.34, y1, z0, z1)
+            for x0, x1, z0, z1, _ in pl['lifts']: g.box(x0, x1, y0 + 2.34 + up(fl, x0, z0), y1, z0, z1)
         put(n_, g, n_)
     for x0, x1, z0, z1, s in pl['lifts']:
+        ye = y0 + up(fl, x0, z0)
         zm = (z0 + z1) / 2; m_ = (x0 + x1) / 2
-        lift.box(x0, m_ - .006, y0 + .01, y0 + 2.30, zm - .02, zm + .02); lift.box(m_ + .006, x1, y0 + .01, y0 + 2.30, zm - .02, zm + .02)
+        lift.box(x0, m_ - .006, ye + .01, ye + 2.30, zm - .02, zm + .02); lift.box(m_ + .006, x1, ye + .01, ye + 2.30, zm - .02, zm + .02)
         a, b_ = z0 - .015, z1 + .015
-        frame.box(x0, x0 + .05, y0, y0 + 2.34, a, b_); frame.box(x1 - .05, x1, y0, y0 + 2.34, a, b_); frame.box(x0 + .05, x1 - .05, y0 + 2.29, y0 + 2.34, a, b_)
-        c0, c1 = (z0 - 1.55, z0 - .12) if s > 0 else (z1 + .12, z1 + 1.55); cars.box(m_ - .84, m_ + .84, y0 + .02, y0 + 2.45, c0, c1)
+        frame.box(x0, x0 + .05, ye, ye + 2.34, a, b_); frame.box(x1 - .05, x1, ye, ye + 2.34, a, b_); frame.box(x0 + .05, x1 - .05, ye + 2.29, ye + 2.34, a, b_)
+        c0, c1 = (z0 - 1.55, z0 - .12) if s > 0 else (z1 + .12, z1 + 1.55); cars.box(m_ - .84, m_ + .84, ye + .02, ye + 2.45, c0, c1)
     for d in pl['doors']:
         ax, a = d['ax'], d['a']; lo, hi = sorted((d['h'][ax], d['k'][ax]))
         def b(g, u0, u1, v0, v1, p, q): g.box(u0, u1, p, q, v0, v1) if ax == 0 else g.box(v0, v1, p, q, u0, u1)
@@ -441,13 +443,94 @@ put('1F_Arch_Concierge_Artwork__Frame', af, c=(.16, .12, .08)); put('1F_Arch_Con
 put('1F_Furniture_Seating__Cognac_Leather', cog, c=(.52, .27, .14), r=.5); put('1F_Furniture_Seating__Task_Black', blk, c=(.10, .10, .11)); put('1F_Furniture_Seating__Chair_Legs', legs, c=(.20, .11, .07))
 for n_, g in ((TAB, wood), (BAK, uph), ('1F_Millwork_Desks__Stone_Countertop', stone)): g.add(M[n_]['v'], M[n_]['i']); put(n_, g, n_)
 
+# ---------- first-floor levels ----------
+# Lobby = 0. Three risers and a 15 ft ramp lead up to the Parlour; at 1:12 the ramp gives 15 in. The Club Lounge sits
+# at Parlour level; a second 15 ft ramp and a two-riser step put the corridor behind it 15 in. higher. The west
+# elevator hall is level with the grand stair landing (photos 08-10). Heights are derived, not surveyed.
+P1 = PLAN['1F']
+def in_polys(polys, x, z):
+    for p in polys:
+        t = np.array(p['v']).reshape(-1, 2)[np.array(p['t']).reshape(-1, 3)]; e = np.roll(t, -1, 1) - t; d = np.array([x, z]) - t
+        c = e[..., 0] * d[..., 1] - e[..., 1] * d[..., 0]
+        if ((c >= 0).all(1) | (c <= 0).all(1)).any(): return True
+    return False
+def level(x, z): return next((r_['y'] for r_ in P1['zones'] if in_polys(r_['polys'], x, z)), 0.0)
+def around(x, z, r_=.5): return max(level(x + a, z + b) for a, b in ((0, 0), (r_, 0), (-r_, 0), (0, r_), (0, -r_)))
+def ride(n_, lev, low=False):                                        # move each connected piece to its floor level
+    q, t, l = parts(np.round(M[n_]['v'] * 200) / 200, M[n_]['i'])
+    for c in np.unique(l[t[:, 0]]):
+        k = l == c; lo, hi = q[k].min(0), q[k].max(0); y = lev((lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2)
+        if y: q[k & (q[:, 1] < 4.4), 1] += y                         # door headers keep their top at the slab
+    M[n_]['v'], M[n_]['i'] = q, t
+# steps that had been read as curved sofas, and the striped sofa between them that had been read as a table
+CURVE = lambda x, z, s, L_: -5.6 < x < -4.0 and (5.0 < z < 8.25 or 15.75 < z < 19.0) and L_ > 1.0
+assert len(take(FAB, CURVE)) >= 6
+SOFA = lambda x, z, s, L_: (-5.12 < x < -4.0 and 8.25 < z < 15.75 and (s < .36 or L_ > 1.5))
+for n_ in (TAB, BAK, FAB): take(n_, SOFA)
+take(BAK, within((-4.75, -3.2, 7.9, 16.1)))
+drinks = [p for p in take(FAB, within((-4.35, -3.2, 8.2, 15.8))) if np.ptp(p[:, 0]) > .35 and np.ptp(p[:, 2]) > .35]; print('drink tables', len(drinks))
+if drinks: g = G(); g.add(M[TAB]['v'], M[TAB]['i']); [table(g, outline(p), .55) for p in drinks]; put(TAB, g, TAB)
+heads = []
+for n_ in ('1F_Door_Headers', '1F_Door_Headers_BOH'):
+    q, t, l = parts(M[n_]['v'], M[n_]['i'])
+    for c in np.unique(l[t[:, 0]]): p = q[l == c]; m_ = (p.min(0) + p.max(0)) / 2; heads.append((m_[0], m_[2], around(m_[0], m_[2])))
+def by_header(x, z): h = min(heads, key=lambda h: (h[0] - x) ** 2 + (h[1] - z) ** 2); return h[2] if (h[0] - x) ** 2 + (h[1] - z) ** 2 < 2.2 else around(x, z)
+for n_ in [k for k in M if k.startswith('1F_') and ('_Furniture_' in k or '_Millwork_' in k)]: ride(n_, level)
+for n_ in [k for k in M if k.startswith(('1F_Door_Headers', '1F_Doors__'))]: ride(n_, by_header)
+def along(c, n_):                                                    # resample a polyline to n_ points
+    c = np.array(c, float); s = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]; u = np.linspace(0, s[-1], n_); return np.c_[np.interp(u, s, c[:, 0]), np.interp(u, s, c[:, 1])]
+def band(g, A, B, y0, y1):                                           # solid strip between two curves
+    for a, b, c, d in zip(A, A[1:], B[1:], B):
+        g.quad((a[0], y1, a[1]), (b[0], y1, b[1]), (c[0], y1, c[1]), (d[0], y1, d[1]))
+        g.quad((a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], y1, b[1]), (a[0], y1, a[1])); g.quad((d[0], y0, d[1]), (d[0], y1, d[1]), (c[0], y1, c[1]), (c[0], y0, c[1]))
+    for a, d in ((A[0], B[0]), (A[-1], B[-1])): g.quad((a[0], y0, a[1]), (a[0], y1, a[1]), (d[0], y1, d[1]), (d[0], y0, d[1]))
+RISE = .381; st = G(); C3 = [along(P1['steps'][k], 22) for k in ('outer', 'middle', 'inner')]
+for f_ in (lambda c: c, lambda c: np.c_[c[:, 0], 24 - c[:, 1]]):
+    o, m_, i_ = (f_(c) for c in C3)
+    band(st, o, m_, 0, RISE / 3); band(st, m_, i_, 0, 2 * RISE / 3); band(st, i_ + [.012, 0], i_ - [.16, 0], .26, RISE + .012)
+put('1F_Arch_Parlour_Steps__Marble_Dark', st, c=(.24, .27, .28), r=.3)
+# iron rails with a brass cap, as in lobby photos 05-07
+ir, bc = G(), G()
+def beam(g, p, q, w, h):
+    p, q = np.array(p, float), np.array(q, float); u = q - p; s = np.array([-u[2], 0, u[0]]) / max(np.hypot(u[0], u[2]), 1e-6) * w / 2; k = np.array([0, h / 2, 0])
+    a = [p - s - k, p + s - k, p + s + k, p - s + k]; b = [v + u for v in a]
+    for i in range(4): j = (i + 1) % 4; g.quad(*(tuple(v) for v in (a[i], a[j], b[j], b[i])))
+    g.quad(*map(tuple, a[::-1])); g.quad(*map(tuple, b))
+def rail(pts, h=.95):                                                # pts: (x, floor y, z)
+    pts = np.array(pts, float)
+    for p, q in zip(pts, pts[1:]):
+        L_ = np.hypot(q[0] - p[0], q[2] - p[2]); n_ = max(1, round(L_ / .13)); up = np.array([0, h, 0])
+        beam(bc, p + up, q + up, .055, .035); beam(ir, p + up - [0, .10, 0], q + up - [0, .10, 0], .02, .02); beam(ir, p + [0, .09, 0], q + [0, .09, 0], .02, .02)
+        for k in range(n_): x, y, z = p + (q - p) * k / n_; w = .022 if k == 0 else .008; ir.box(x - w, x + w, y, y + h - .02, z - w, z + w)
+    x, y, z = pts[-1]; ir.box(x - .022, x + .022, y, y + h - .02, z - .022, z + .022)
+back = lambda z: -4.72 - .23 * ((z - 12) / 3.65) ** 2
+for m_ in (lambda z: z, lambda z: 24 - z): rail([(-5.44, RISE, m_(6.30)), (-4.43, 0, m_(5.94))]); rail([(-5.02, RISE, m_(8.33)), (-3.95, 0, m_(8.05))])
+rail([(back(z) - .06, RISE, z) for z in np.linspace(8.4, 15.6, 9)]); rail([(-5.78, RISE, 2.55), (-5.78, RISE, 5.55)]); rail([(-5.78, RISE, 18.5), (-5.78, RISE, 19.84), (-11.8, RISE, 19.84)])
+put('1F_Arch_Parlour_Rail__Iron', ir, '1F_Arch_Grand_Stair_Filigree__Wrought_Iron.002'); put('1F_Arch_Parlour_Rail__Brass', bc, '1F_Arch_Grand_Stair_Filigree__Brass_Handrail.001')
+so = G(); Z = np.linspace(8.55, 15.45, 17); B0, B1, B2 = (np.c_[back(Z) + k, Z] for k in (.03, .22, .92)); band(so, B1, B0, 0, 1.18); band(so, B2, B1, 0, .45)
+for a, b in ((0, 1), (-2, -1)): band(so, np.array([B2[a], B2[b]]) + [.02, 0], np.array([B0[a], B0[b]]), .45, .68)
+put('1F_Furniture_Seating__Striped_Sofa', so, c=(.74, .52, .33))
+# two ramps
+RAMP = G()
+for r_ in P1['ramps']:
+    g = G(); prism(g, r_['polys'], 0, 1)
+    v_ = np.array(g.v); y = r_['y0'] + (r_['y1'] - r_['y0']) * (v_[:, 0] - r_['x0']) / (r_['x1'] - r_['x0']); v_[:, 1] *= np.maximum(y, .012); RAMP.add(v_, g.i)
+
 # ---------- floors: one existing finish per room; "parquet" was woven carpet ----------
 drop('MZ_Arch_Empire_Ballroom_Details__Parquet'); drop('MZ_Arch_Grand_Ballroom_Details__Parquet')
 for a in ('210_Empire', '220_Grand'):
     lo, hi = f'MZ_Floor_{a}_Ballroom__Carpet_CA-200-01_Lighter', f'MZ_Floor_{a}_Ballroom__Carpet_CA-210-01_Darker'
     g = G(); g.add(M[lo]['v'], M[lo]['i']); g.add(M[hi]['v'], M[hi]['i']); put(f'MZ_Floor_{a}_Ballroom__Carpet', g, lo, texType=4); drop(lo); drop(hi)
 for fl, pl in PLAN.items():
-    for n_, polys in pl['floors'].items(): g = G(); prism(g, polys, None, BASE[fl] + .01); put(n_, g, n_)   # straight edges at wall and door lines
+    for n_, polys in pl['floors'].items():                          # straight edges at wall and door lines
+        g = G(); prism(g, polys, None, BASE[fl] + .01)
+        for r_ in pl.get('raised', []):
+            if r_['name'] == n_ and r_['y'] < 1.5: prism(g, r_['polys'], 0, r_['y'])
+        if n_ == '1F_Floor_Public_General': g.add(RAMP.v, RAMP.i)
+        if n_ == '1F_Floor_BackOfHouse':                            # service stair down from the west elevator hall (cut at lobby level)
+            g.box(-18.42, -16.68, 0, 1.60, -3.21, -2.0)
+            for k in range(7): g.box(-18.42, -16.68, 0, 1.60 - .178 * (k + 1), -2.0 + .24 * k, -2.0 + .24 * (k + 1))
+        put(n_, g, n_)
 FLOORS = {'MZ_Floor_210_Empire_Ballroom__Carpet': (.66, .58, .48), 'MZ_Floor_220_Grand_Ballroom__Carpet': (.66, .58, .48),
           '1F_Floor_160_Barclay_Salon': (.66, .58, .48), '1F_Floor_130_Concierge': (.72, .62, .47), 'MZ_Floor_230_Morgan_Suite': (.55, .46, .38),
           'MZ_Floor_230_Rockefeller_Suite': (.62, .62, .62), 'MZ_Floor_230_Vanderbilt_Suite': (.62, .62, .62), 'MZ_Floor_230_Astor_Suite': (.62, .62, .62),
@@ -481,6 +564,11 @@ for y in sorted(lv):
     else: continue
     steps += 1
 put('1F_New_Carpet__Stair_Nose_Strips', g, c=(.36, .35, .34), layer='new'); print('stair strips', steps)
+# west elevator hall: same carpet as the stair landing it runs into
+g = G(); g.add(M['1F_Arch_Grand_Stair_Runner__Carpet']['v'], M['1F_Arch_Grand_Stair_Runner__Carpet']['i'])
+for r_ in P1['raised']:
+    if r_['y'] > 1.5: prism(g, r_['polys'], 0, 1.612)
+put('1F_Arch_Grand_Stair_Runner__Carpet', g, '1F_Arch_Grand_Stair_Runner__Carpet')
 
 # ---------- write ----------
 def weld(v, i):
@@ -508,7 +596,7 @@ def gmat(k, m):
     return o
 # the new-carpet layer sits under its own parent so it can be hidden in Blender
 new = [k for k, x in enumerate(nodes) if M[x['name']]['meta'].get('layer')]; nodes.append(dict(name='NEW_CARPET_CUK14811', children=new))
-js = json.dumps(dict(asset=dict(version='2.0', generator='build_v10.py'), scene=0, scenes=[dict(nodes=[k for k in range(len(nodes)) if k not in new])], nodes=nodes,
+js = json.dumps(dict(asset=dict(version='2.0', generator='build_v11.py'), scene=0, scenes=[dict(nodes=[k for k in range(len(nodes)) if k not in new])], nodes=nodes,
      meshes=gm, materials=[gmat(k, m) for k, m in enumerate(mats)], accessors=acs, bufferViews=bvs, buffers=[dict(byteLength=len(gb))]), separators=(',', ':')).encode()
 js += b' ' * (-len(js) % 4)
 open(DST, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(gb)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(gb), 0x004E4942) + gb)
