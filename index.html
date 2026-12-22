@@ -454,8 +454,8 @@ const ROOMS = [
   {
     id: '200', code: '200', name: 'Pre-Function & Atrium', floor: 'MZ', sqft: null,
     sheet: 'GA-200-01', scopeStatus: 'GC', scopeLabel: 'Active GC Scope',
-    procoreAlbum: 'Lobby - Grand Staircase (104 photos, Dec 14 - Dec 22, 2026)',
-    procoreUrl: `${PROCORE_BASE}/22491384`,
+    procoreAlbum: 'Pre-Function (40 photos, Dec 22, 2026) + Lobby - Grand Staircase (104 photos)',
+    procoreUrl: `${PROCORE_BASE}/22543271`,
     anchor: [7.5, 6.9, -5.5], bounds: [-16.0, 16.5, -14.2, 16.0],
     cam: { yaw: 0.55, pitch: 0.12, dist: 11.5, target: [0.2, 6.2, -6.0] },
     meshMatch: ['MZ_Arch_Atrium_Fascia__Cream', 'MZ_Arch_Mirrored_Columns__Glass'],
@@ -635,7 +635,7 @@ const INITIAL_CONDITIONS = [
   { id: 'c43', roomId: '230-V', element: "Vanderbilt — Scratched Ceiling Access Panel", category: 'Pre-Existing Defect', severity: 'DEFECT', desc: "Ceiling access panel in front of the TV wall is scratched, with small paint marks around it. Pin is approximate.", ref: "Vanderbilt album 22554090, photos 12 & 13", pin: [28.1, 8.5, 2.85], pinNormal: [0, -1, 0], elevM: 3.7, floor: 'MZ' },
   { id: 'c44', roomId: '230-V', element: "Vanderbilt — Panel Cut in Wallcovering", category: 'Pre-Existing Defect', severity: 'VERIFY', desc: "Access panel is cut through the grasscloth high on the wall near the exit doors, with the cut edges visible. Confirm it stays and how the new wallcovering wraps it. Pin is approximate.", ref: "Vanderbilt album 22554090, photo 26", pin: [26.8, 7.6, 13.64], pinNormal: [0, 0, -1], elevM: 2.8, floor: 'MZ' },
   { id: 'c45', roomId: '230-V', element: "Vanderbilt — Cracks in Gilt Picture Frame", category: 'Pre-Existing Defect', severity: 'DEFECT', desc: "Hairline cracks across the gilt frame of a landscape painting, top and bottom rails. Record before the painting is taken down. Pin is approximate.", ref: "Vanderbilt album 22554090, photos 14-16", pin: [25.54, 6.92, 8.45], pinNormal: [1, 0, 0], elevM: 2.1, floor: 'MZ' },
-  { id: 'c46', roomId: '230-V', element: "Vanderbilt — Crack in Drapery Pocket", category: 'Pre-Existing Defect', severity: 'DEFECT', desc: "Short hairline crack inside the drapery pocket at the sheer track. Window not identified; pin is approximate.", ref: "Vanderbilt album 22554090, photo 24", pin: [30.45, 8.5, 4.1], pinNormal: [0, -1, 0], elevM: 3.7, floor: 'MZ' }
+  { id: 'c46', roomId: '230-V', element: "Vanderbilt — Crack in Drapery Pocket", category: 'Pre-Existing Defect', severity: 'DEFECT', desc: "Short hairline crack inside the drapery pocket at the sheer track. Window not identified; pin is approximate.", ref: "Vanderbilt album 22554090, photo 24", pin: [30.25, 8.5, 4.1], pinNormal: [0, -1, 0], elevM: 3.7, floor: 'MZ' }
 ];
 
 /* ============================================================================
@@ -1490,7 +1490,7 @@ canvas.addEventListener('pointermove', e => {
   if (activePointers.size === 2) {
     const pts = [...activePointers.values()];
     const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-    if (lastPinchDist !== null) cam.tDist = Math.max(5, Math.min(150, cam.tDist * (lastPinchDist / Math.max(1, d))));
+    if (lastPinchDist !== null) cam.tDist = Math.max(1.5, Math.min(150, cam.tDist * (lastPinchDist / Math.max(1, d))));
     lastPinchDist = d; return;
   }
   if (!isDragging) return;
@@ -1500,7 +1500,7 @@ canvas.addEventListener('pointermove', e => {
   lastX = e.clientX; lastY = e.clientY;
   if (dragMode === 'orbit') {
     cam.tYaw -= dx * 0.0068;
-    cam.tPitch = Math.max(0.05, Math.min(1.52, cam.tPitch + dy * 0.0062));
+    cam.tPitch = Math.max(state.showCeilings ? -1.2 : 0.05, Math.min(1.52, cam.tPitch + dy * 0.0062));
   } else {
     const ps = cam.tDist * 0.0014;
     const rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
@@ -1523,7 +1523,7 @@ canvas.addEventListener('pointerup', endPtr);
 canvas.addEventListener('pointercancel', endPtr);
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
-  cam.tDist = Math.max(5, Math.min(150, cam.tDist * Math.exp(e.deltaY * 0.0012)));
+  cam.tDist = Math.max(1.5, Math.min(150, cam.tDist * Math.exp(e.deltaY * 0.0012)));
 }, { passive: false });
 
 function handleElementPick(hit) {
@@ -1864,7 +1864,7 @@ function focusNote(c) {
     cam.tDist = near ? 2.3 : 7.2;
     if (near && n[1] < -0.7 && !state.showCeilings) setCeilings(true);
     cam.tYaw = Math.atan2(n[0], n[2] || 0.001);
-    if (Math.abs(n[1]) > 0.7) { cam.tYaw = 0.45; cam.tPitch = n[1] > 0 ? 0.55 : near ? -0.6 : 0.08; }
+    if (Math.abs(n[1]) > 0.7) { cam.tYaw = c.id === 'c32' ? -2.2 : c.roomId === '230-V' ? -0.45 : 0.45; cam.tPitch = n[1] > 0 ? 0.55 : near ? -0.6 : 0.08; }
     else cam.tPitch = 0.14;
   } else if (r) {
     focusRoom(r.id); return;
