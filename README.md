@@ -1,7 +1,13 @@
-# InterContinental New York Barclay — Public Spaces Existing Conditions 3D Report (v9)
+# InterContinental New York Barclay — Public Spaces Existing Conditions 3D Report (v10)
 
 Self-contained WebGL2 viewer and existing-conditions report for the 1st floor and mezzanine public spaces.
 Live: https://markelf.github.io/ic-barclay-public-spaces-3d/
+
+## What changed in v10
+- **Concierge rebuilt from the Dec 14, 2026 photos and GA-100-01.** Damask panels sit flat on the wall between brass strips. The lit bookcase moved to the east wall, where the plan and lobby photo 03 show it. One arched screen line in two halves replaces the two free-standing screens. Desks, leather chairs, credenza, wood pilasters, wainscot and framed pieces added.
+- **Lobby.** The tufted banquette is now the back-to-back oval in the photos, centred on its rug. The east wall console and wing chairs are modelled. The marble checkerboard continues into the east elevator hall.
+- **Misread furniture corrected.** 35 tables had been modelled as seat cushions, three wall banquettes as tables and two ramps as benches.
+- **Textures are always on.** The toggle is gone.
 
 ## What changed in v9
 - **Elevators rebuilt.** The solid blocks are now shafts with doors, frames and cars: 9 openings per floor, laid out from GA-200-01 and GA-100-01.
@@ -28,6 +34,8 @@ Live: https://markelf.github.io/ic-barclay-public-spaces-3d/
 - **Notes** c24–c32 added; c2, c5, c12, c14, c15, c16 and c18 corrected.
 
 ## Known limits
+- The 1st floor is modelled flat. The steps and ramps up to the Parlour and Club Lounge are not modelled.
+- Concierge furniture sizes, panel seams and artwork are read from photos and the plan, not measured.
 - Walls come from the schematic-design plans, not a survey. Elevator door and frame finishes are neutral placeholders; they were not photographed.
 - The Club Lounge partitions follow GA-100-01 and are not confirmed in the field.
 - Rockefeller, Vanderbilt and Astor floors are **hatched** because no photo of their existing carpet exists yet.
@@ -36,8 +44,8 @@ Live: https://markelf.github.io/ic-barclay-public-spaces-3d/
 - Not for dimensional take-off. Verify in the field.
 
 ## Rebuild
-`tools/build_v9.py` regenerates the v9 GLB and the embedded model from the v7 GLB (Python 3 and numpy):
+`tools/build_v10.py` regenerates the v10 GLB and the embedded model from the v7 GLB (Python 3 and numpy):
 
 ```
-python tools/build_v9.py <v7.glb> <v9.glb> index.html
+python tools/build_v10.py <v7.glb> <v10.glb> index.html
 ```

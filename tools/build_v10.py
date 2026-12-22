@@ -1,6 +1,6 @@
 """Build v9 from the v7 GLB: writes the v9 GLB and swaps MODEL_PAYLOAD in index.html.
 
-  python tools/build_v9.py <v7.glb> <v9.glb> index.html
+  python tools/build_v10.py <v7.glb> <v10.glb> index.html
 Units are metres, x east, y up, z south. Needs numpy only.
 """
 import base64, json, os, re, struct, subprocess, sys, zlib
@@ -305,6 +305,142 @@ for a in (.68, .76, .84): k.box(x + a - .02, x + a + .02, .06, .08, z + .40, z +
 R = '1F_Arch_Lobby_Piano__'
 put(R + 'Piano_Black.001', p, R + 'Piano_Black.001'); put(R + 'Brass_Handrail.002', k, R + 'Brass_Handrail.002'); put(R + 'Plaster_Cream.003', w, R + 'Plaster_Cream.003')
 
+# ---------- first-floor furniture: plan GA-100-01 plus the Dec 14, 2026 lobby and Concierge photos ----------
+def take(n_, pred):
+    """Remove the connected pieces of a mesh that match pred(cx, cz, short, long); return their points."""
+    q, t, l = parts(np.round(M[n_]['v'] * 200) / 200, M[n_]['i']); keep = np.ones(len(t), bool); out = []   # same 5 mm grid as the viewer
+    for c in np.unique(l):
+        p = q[l == c]; lo, hi = p.min(0), p.max(0); s, L_ = sorted((hi[0] - lo[0], hi[2] - lo[2]))
+        if pred((lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2, s, L_): keep[l[t[:, 0]] == c] = False; out.append(p)
+    M[n_]['v'], M[n_]['i'] = q, t[keep]
+    if not keep.any(): drop(n_)
+    return out
+def outline(p):                                                      # convex outline of a piece in plan
+    p = sorted({(round(a, 3), round(b, 3)) for a, _, b in p}); h = []
+    for seq in (p, p[::-1]):
+        k = []
+        for w in seq:
+            while len(k) > 1 and (k[-1][0] - k[-2][0]) * (w[1] - k[-2][1]) - (k[-1][1] - k[-2][1]) * (w[0] - k[-2][0]) <= 0: k.pop()
+            k.append(w)
+        h += k[:-1]
+    return h
+def solid(g, h, y0, y1):                                             # convex outline -> closed prism
+    n_ = len(h)
+    for (a, b), (c, d) in zip(h, h[1:] + h[:1]): g.quad((a, y0, b), (a, y1, b), (c, y1, d), (c, y0, d))
+    g.add([(a, y1, b) for a, b in h], [[0, k + 1, k] for k in range(1, n_ - 1)]); g.add([(a, y0, b) for a, b in h], [[0, k, k + 1] for k in range(1, n_ - 1)])
+def table(g, h, top):
+    x, z = np.mean(h, 0); solid(g, h, top - .04, top); g.box(x - .04, x + .04, .03, top - .04, z - .04, z + .04); g.box(x - .2, x + .2, 0, .03, z - .2, z + .2)
+def chair(seat, leg, x, z, face, sh=.47, w=.56, bh=1.02):           # face = direction the sitter looks: n, s, e, w
+    def b(g, a0, a1, y0, y1, d0, d1):                                # a = across, d = depth (front positive)
+        k = -1 if face in 'nw' else 1; d0, d1 = sorted((k * d0, k * d1))
+        g.box(x + a0, x + a1, y0, y1, z + d0, z + d1) if face in 'ns' else g.box(x + d0, x + d1, y0, y1, z + a0, z + a1)
+    h = w / 2; b(seat, -h, h, sh - .12, sh, -.26, .28); b(seat, -h, h, sh, bh, -.33, -.22)
+    for a in (-h, h - .06): b(seat, a, a + .06, sh, sh + .2, -.24, .06)
+    for a in (-h + .02, h - .07):
+        for d in (-.27, .2): b(leg, a, a + .05, 0, sh - .12, d, d + .05)
+FAB, BAK, LEA, TAB = ('1F_Furniture_Seating__Upholstery_Fabric', '1F_Furniture_Seating__Upholstery_Back', '1F_Furniture_Seating__Leather', '1F_Furniture_Tables')
+def within(*rs): return lambda x, z, s, L_: any(a < x < b and c < z < d for a, b, c, d in rs)
+wood, uph, stone, cog, blk, legs = (G() for _ in range(6))
+# two ramps had been read as benches
+assert len(take(FAB, lambda x, z, s, L_: L_ > 4 and x > -20)) == 2
+# tables that had been read as seat cushions, and wall banquettes that had been read as tables
+SQ = [(-29.4, z) for z in (7.3, 8.6, 11.3, 12.6, 15.2, 16.5)] + [(-27.1, z) for z in (9.7, 10.8, 12.0, 13.1, 14.2)] + [(-27.0, 6.9), (-24.3, 6.9), (-24.6, 10.3), (-24.6, 13.7)]
+SQ += [(-17.8, z) for z in (7.3, 8.2, 9.0, 11.0, 11.6, 12.5, 13.1, 15.3, 16.2, 17.0)] + [(-15.4, 18.0), (-15.0, 10.0), (-15.0, 14.0), (-5.4, 9.5), (-5.2, 12.0), (-5.4, 14.5)]
+near = lambda pts: lambda x, z, s, L_: s >= .54 and L_ < 1 and any(abs(x - a) < .16 and abs(z - b) < .16 for a, b in pts)
+got = take(FAB, near(SQ)); print('tables recovered', len(got), 'of', len(SQ)); assert len(got) == len(SQ)
+for p in got: table(wood, outline(p), .74)
+got = take(LEA, near([(a, b) for a in (-1.5, 1.4) for b in (7.8, 16.1)])); assert len(got) == 4
+for p in got: table(wood, outline(p), .45)
+take(TAB, within((-18.8, -17.93, 6.6, 17.8)))
+for a, b in ((6.72, 9.63), (10.33, 13.65), (14.65, 17.67)): uph.box(-18.72, -18.1, 0, .45, a, b); uph.box(-18.72, -18.58, .45, 1.0, a, b)
+for n_ in (TAB, LEA): take(n_, lambda x, z, s, L_: s < .15 and L_ > 1.1 and -4.7 < x < -4.4 and z < -14)   # plan lines behind the Salon
+# consoles and credenzas that had been read as strips of upholstery
+for r_, top in (((5.4, 6.05, 7.1, 9.7), .80), ((5.4, 6.05, 14.4, 16.9), .80), ((-.9, 1.3, -12.9, -12.0), .85), ((6.4, 8.8, -12.9, -11.9), .85), ((-26.2, -25.5, 18.5, 21.0), .85), ((18.2, 18.75, 18.9, 21.1), .85)):
+    p = np.vstack([w_ for n_ in (FAB, BAK, LEA) if n_ in M for w_ in take(n_, within(r_))]); (x0, _, z0), (x1, _, z1) = p.min(0), p.max(0)
+    wood.box(x0 + .02, x1 - .02, 0, top - .04, z0 + .02, z1 - .02); wood.box(x0, x1, top - .04, top, z0, z1)
+# lobby east wall: console between two leather wing chairs (lobby photos 02, 03)
+for n_ in (FAB, BAK): take(n_, within((11.9, 13.1, -2.8, 1.75)))
+wood.box(12.44, 12.92, 0, .88, -1.34, .60); wood.box(12.40, 12.94, .88, .92, -1.38, .64)
+for z in (-1.95, 1.2): chair(cog, legs, 12.45, z, 'w', w=.68, bh=1.12)
+# lobby banquette: back-to-back oval centred on its rug (lobby photos 02, 12)
+BX, BZ, BW, BL = 7.59, -6.25, .92, .93
+def oval(w, l_): return [(BX + w * np.cos(t), BZ + (l_ if np.sin(t) >= 0 else -l_) + w * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 41)[:-1]]
+for n_ in ('Leather_Black.001', 'Wood_Walnut_Dark.002'): GONE['b' + n_] = M['1F_Arch_Lobby_Banquette__' + n_]
+le, wd = G(), G(); solid(wd, oval(BW - .1, BL)[::-1], 0, .16); solid(le, oval(BW, BL)[::-1], .16, .46)
+le.box(BX - .13, BX + .13, .46, 1.06, BZ - BL, BZ + BL)
+for s in (-1, 1): c = BZ + s * BL; le.box(BX - .62, BX + .62, .46, 1.06, c - .09, c + .09); le.box(BX - BW, BX + BW, .46, .68, c - .07, c + .07); wd.box(BX - BW - .01, BX + BW + .01, .68, .71, c - .08, c + .08)
+wd.box(BX - .15, BX + .15, 1.06, 1.09, BZ - BL - .1, BZ + BL + .1)
+for n_, g in (('Leather_Black.001', le), ('Wood_Walnut_Dark.002', wd)): put('1F_Arch_Lobby_Banquette__' + n_, g, '1F_Arch_Lobby_Banquette__' + n_)
+
+# ---------- Concierge (GA-100-01; Concierge photos 01-03; lobby photo 03 for the lit bookcase) ----------
+for n_ in (FAB, BAK, LEA, TAB):
+    if n_ in M: take(n_, within((13.1, 18.75, -2.66, 9.42)))
+N_, S_, E1, E2, W1, W2 = -2.56, 9.43, 18.27, 18.76, 13.12, 13.39      # wall faces
+DW, DP, BR = G(), G(), G()                                            # dark wood, damask, brass
+def face(g, ax, at, s, a0, a1, y0, y1, d0, d1):                      # box standing d0..d1 proud of a wall face
+    p, q = sorted((at + s * d0, at + s * d1)); g.box(p, q, y0, y1, a0, a1) if ax == 'x' else g.box(a0, a1, y0, y1, p, q)
+def wains(ax, at, s, a0, a1):
+    face(DW, ax, at, s, a0, a1, 0, .90, .002, .03); face(DW, ax, at, s, a0, a1, 0, .14, .03, .045); face(DW, ax, at, s, a0, a1, .90, .95, .002, .055)
+    n_ = max(1, round((a1 - a0) / .62)); w = (a1 - a0) / n_
+    for k in range(n_):
+        u0, u1 = a0 + k * w + .07, a0 + (k + 1) * w - .07
+        for r_ in ((u0, u1, .24, .27), (u0, u1, .79, .82), (u0, u0 + .03, .27, .79), (u1 - .03, u1, .27, .79)): face(DW, ax, at, s, *r_, .03, .045)
+def damask(ax, at, s, a0, a1, y1, n_):
+    wains(ax, at, s, a0, a1); face(DP, ax, at, s, a0, a1, .95, y1, .002, .03)
+    for k in range(n_ + 1): u = a0 + (a1 - a0) * k / n_; u = min(max(u, a0 + .008), a1 - .008); face(BR, ax, at, s, u - .008, u + .008, .95, y1, .03, .037)
+    face(BR, ax, at, s, a0, a1, .95, .965, .03, .037); face(BR, ax, at, s, a0, a1, y1 - .015, y1, .03, .037)
+damask('x', W1, 1, -1.86, 1.55, 3.92, 3); damask('x', E1, -1, -2.02, 2.28, 3.92, 4); damask('z', N_, 1, 13.68, 18.02, 2.95, 5); damask('x', W2, 1, 6.42, S_, 3.92, 3)
+wains('x', E2, -1, 6.42, S_); wains('z', S_, -1, W2, 14.96); wains('z', S_, -1, 16.02, E2)
+for x0, x1, z0, z1 in ((13.12, 13.68, N_, -1.86), (18.02, 18.27, N_, -2.02), (13.12, 13.78, 1.55, 2.33), (13.39, 13.78, 5.60, 6.42), (18.23, 18.76, 5.60, 6.42)):
+    DW.box(x0, x1, 0, 3.92, z0, z1); DW.box(x0 - .015, x1 + .015, 0, .16, z0 - .015, z1 + .015)
+put('1F_Concierge_Wainscot', DW, '1F_Concierge_Wainscot'); put('1F_Arch_Concierge_Blue_Panels', DP, '1F_Arch_Concierge_Blue_Panels'); put('1F_Arch_Concierge_Panel_Trim__Brass', BR, c=(.66, .50, .26), m=.7, r=.35)
+v_ = M['1F_Arch_Concierge_Portal']['v']; v_[v_[:, 1] > 4.45, 1] = 4.48   # was coplanar with the wall tops
+dh = G(); dh.box(14.96, 16.02, 2.71, 4.49, 9.405, 9.43); put('1F_Walls_Interior_Public_Concierge_Header', dh, c=(.57, .56, .68))
+# lit bookcase in the east recess
+bw, bg = G(), G(); a, b = 2.33, 5.60; bw.box(18.34, 18.75, 0, .86, a, b); bw.box(18.30, 18.75, .86, .90, a, b); bw.box(18.72, 18.75, .90, 3.62, a, b); bw.box(18.36, 18.75, 3.62, 3.92, a, b)
+for k in range(5): z = a + (b - a - .06) * k / 4; bw.box(18.38, 18.72, .90, 3.62, z, z + .06)
+for k in range(1, 5): bw.box(18.39, 18.72, .90 + .544 * k - .02, .90 + .544 * k + .02, a, b)
+for k in range(5): bg.box(18.705, 18.715, .93 + .544 * k, 1.41 + .544 * k, a + .06, b - .06)
+put('1F_Arch_Concierge_Bookcase__Wood', bw, '1F_Arch_Concierge_Bookcase__Wood'); put('1F_Arch_Concierge_Bookcase__Glow', bg, '1F_Arch_Concierge_Bookcase__Glow')
+# one arched screen line in two halves with an opening between them (photo 02)
+sw, sg = G(), G(); SZ, WI = 6.01, 1.62
+def hexa(g, x0, x1, y0, ya, yb, z0, z1, t=None):                     # sloped top ya -> yb; t = thickness of a sloped rail
+    la, lb = (y0, y0) if t is None else (ya - t, yb - t); A, B, C, D = (x0, la), (x0, ya), (x1, yb), (x1, lb)
+    for z, q in ((z0, (A, B, C, D)), (z1, (D, C, B, A))): g.quad(*[(x, y, z) for x, y in q])
+    for p, q in ((A, B), (B, C), (C, D), (D, A)): g.quad((*p, z0), (*p, z1), (*q, z1), (*q, z0))
+for e, s in ((13.78, 1), (18.23, -1)):                               # e = end at the pilaster, s = towards the opening
+    X = lambda d: e + s * d
+    def sb(g, d0, d1, y0, y1, w): x0, x1 = sorted((X(d0), X(d1))); g.box(x0, x1, y0, y1, SZ - w, SZ + w)
+    sb(sw, 0, WI, 0, .90, .04); sb(sw, 0, WI, 0, .14, .055); sb(sw, 0, WI, .90, .96, .055); sb(sw, 0, .08, .96, 1.95, .05); sb(sw, WI - .10, WI, 0, 1.52, .055); sb(sw, WI - .12, WI + .02, 1.52, 1.56, .07); sb(sw, .80, .84, .96, 1.93, .035); sb(sw, 0, .84, 1.93, 1.99, .05)
+    for p0, p1 in ((.12, .74), (.86, 1.46)):
+        for r_ in ((p0, p1, .24, .27), (p0, p1, .75, .78), (p0, p0 + .03, .27, .75), (p1 - .03, p1, .27, .75)): sb(sw, *r_, .055)
+    sb(sg, .08, .80, .96, 1.93, .008); U = np.linspace(.84, WI - .06, 11); H = 1.50 + .46 * np.sqrt(np.clip(1 - ((U - .84) / (WI - .90)) ** 2, 0, 1))
+    for u0, u1, h0, h1 in zip(U, U[1:], H, H[1:]):
+        x0, x1, ya, yb = (X(u0), X(u1), h0, h1) if s > 0 else (X(u1), X(u0), h1, h0)
+        hexa(sw, x0, x1, 0, ya + .03, yb + .03, SZ - .05, SZ + .05, .06)
+        if u1 < WI - .1: hexa(sg, x0, x1, .96, ya - .03, yb - .03, SZ - .008, SZ + .008)
+put('1F_Arch_Concierge_Screens__Wood_Walnut_Dark.001', sw, '1F_Arch_Concierge_Screens__Wood_Walnut_Dark.001'); put('1F_Arch_Concierge_Screens__Frosted_Glass.001', sg, '1F_Arch_Concierge_Screens__Frosted_Glass.001')
+# desks: counter-height desk with two returns, stone-top credenza, writing desk, table behind the screen
+wood.box(14.08, 17.36, 0, .88, -.72, .02); wood.box(14.02, 17.42, .88, .93, -.78, .10)
+for x in (14.16, 15.25, 16.34): wood.box(x, x + .94, .20, .76, .02, .035)
+for a, b in ((15.07, 15.65), (15.80, 16.35)): wood.box(a, b, .70, .74, -1.95, -.78); wood.box(a, b, 0, .70, -1.95, -1.90)
+wood.box(13.72, 18.0, 0, .84, -2.50, -2.0); stone.box(13.70, 18.0, .84, .88, -2.50, -1.96)
+for x0, x1, z0, z1 in ((15.60, 16.45, 3.0, 4.95), (14.95, 16.97, 7.03, 8.05)):
+    wood.box(x0, x1, .72, .76, z0, z1)
+    if x1 - x0 < 1: wood.box(x0 + .08, x1 - .08, 0, .72, z0 + .06, z0 + .55); wood.box(x0 + .08, x1 - .08, 0, .72, z1 - .55, z1 - .06)
+    else: [wood.box(x - .04, x + .04, 0, .72, z - .04, z + .04) for x in (x0 + .1, x1 - .1) for z in (z0 + .1, z1 - .1)]
+for x in (14.55, 16.85): chair(cog, legs, x, .52, 'n', sh=.64, bh=1.16); chair(blk, legs, x, -1.32, 's')
+for x, z, f_ in ((15.12, 3.45, 'e'), (15.12, 4.45, 'e'), (16.95, 3.95, 'w')): chair(cog, legs, x, z, f_)
+chair(blk, legs, 17.45, 7.55, 'w')
+# framed pieces seen in the photos: map (north), botanical (west), owls (south)
+af, ac = G(), G()
+for ax, at, s, a0, a1, y0, y1 in (('z', N_ + .03, 1, 14.95, 16.85, 1.45, 2.65), ('x', W1 + .03, 1, -.62, .18, 1.45, 2.65), ('z', S_, -1, 16.75, 17.65, 1.10, 2.55)):
+    for r_ in ((a0, a1, y0, y0 + .07), (a0, a1, y1 - .07, y1), (a0, a0 + .07, y0 + .07, y1 - .07), (a1 - .07, a1, y0 + .07, y1 - .07)): face(af, ax, at, s, *r_, 0, .05)
+    face(ac, ax, at, s, a0 + .07, a1 - .07, y0 + .07, y1 - .07, 0, .02)
+put('1F_Arch_Concierge_Artwork__Frame', af, c=(.16, .12, .08)); put('1F_Arch_Concierge_Artwork__Canvas', ac, c=(.66, .58, .44))
+put('1F_Furniture_Seating__Cognac_Leather', cog, c=(.52, .27, .14), r=.5); put('1F_Furniture_Seating__Task_Black', blk, c=(.10, .10, .11)); put('1F_Furniture_Seating__Chair_Legs', legs, c=(.20, .11, .07))
+for n_, g in ((TAB, wood), (BAK, uph), ('1F_Millwork_Desks__Stone_Countertop', stone)): g.add(M[n_]['v'], M[n_]['i']); put(n_, g, n_)
+
 # ---------- floors: one existing finish per room; "parquet" was woven carpet ----------
 drop('MZ_Arch_Empire_Ballroom_Details__Parquet'); drop('MZ_Arch_Grand_Ballroom_Details__Parquet')
 for a in ('210_Empire', '220_Grand'):
@@ -372,7 +508,7 @@ def gmat(k, m):
     return o
 # the new-carpet layer sits under its own parent so it can be hidden in Blender
 new = [k for k, x in enumerate(nodes) if M[x['name']]['meta'].get('layer')]; nodes.append(dict(name='NEW_CARPET_CUK14811', children=new))
-js = json.dumps(dict(asset=dict(version='2.0', generator='build_v9.py'), scene=0, scenes=[dict(nodes=[k for k in range(len(nodes)) if k not in new])], nodes=nodes,
+js = json.dumps(dict(asset=dict(version='2.0', generator='build_v10.py'), scene=0, scenes=[dict(nodes=[k for k in range(len(nodes)) if k not in new])], nodes=nodes,
      meshes=gm, materials=[gmat(k, m) for k, m in enumerate(mats)], accessors=acs, bufferViews=bvs, buffers=[dict(byteLength=len(gb))]), separators=(',', ':')).encode()
 js += b' ' * (-len(js) % 4)
 open(DST, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(gb)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(gb), 0x004E4942) + gb)
