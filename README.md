@@ -1,10 +1,34 @@
-﻿# InterContinental New York Barclay — Public Spaces Existing Conditions 3D Report (v5)
+# InterContinental New York Barclay — Public Spaces Existing Conditions 3D Report (v8)
 
-Interactive WebGL2 3D viewer and Existing Conditions Report covering the 1st Floor & Mezzanine public spaces (**Upgraded Model v5**, built with Sculta watertight parametric assets and Blender 5.3).
+Self-contained WebGL2 viewer and existing-conditions report for the 1st floor and mezzanine public spaces.
+Live: https://markelf.github.io/ic-barclay-public-spaces-3d/
 
-## What Was Fixed in v5 (Forensic Audit)
-- **Zero Floating EXIT Signs:** Replaced hardcoded sign coordinates with real door-header detection (`MZ_Door_Headers`) — all 10 illuminated red EXIT signs mount flush across actual Mezzanine door headers.
-- **Removed Doorway-Crossing / Floating Trim Bars:** Deleted `MZ_Arch_Ballroom_Trim` and `1F_Arch_Salon_Trim` (procedural wall shader handles wainscot/baseboard/chair rail strictly on real wall faces).
-- **Grand Stair Full Span + Solid Landings:** Spans exact `-2.82..+5.20` with a solid 1st-floor marble landing pad, seamless Mezzanine top threshold landing, East Atrium fascia cleared out of the stair mouth (`Z=-6.66..-3.00`), and plumb vertical-sheared filigree balustrades.
-- **Collision & Mirror Cleanup:** Removed Empire Ballroom North window-blocking mirrors (kept verified solid-pier mirrors only), trimmed parquet aprons strictly inside ballroom carpets, removed 3 stray beige seat-back panels intersecting the Mezzanine Atrium rim, and cleared the overlapping `v2` seating cluster under the Lobby Breakout Chesterfield banquette.
-- **Solid Building Shell Default & Anti-Z-Fighting:** `Hide BOH` now defaults **OFF** so 2nd-floor exterior/BOH corridors outside the Grand Ballroom stay solid on load; added `POLYGON_OFFSET_FILL` on slabs and tightened depth frustum (`near=0.45, far=260`).
+## What changed in v8
+- **Finishes matched to the Dec 14–16, 2026 Procore photos.** Washed-out rendering fixed. Carpets, damask, chinoiserie, grasscloth and marble recoloured per room. The ballroom "parquet" border was striated woven carpet and is now shown that way.
+- **New Carpet toggle.** Default view is existing conditions. Turned on, it shows the CUK14811 rug sizes, borders, seam lines, roll numbers and the 2" stair nose strips. Patterns and colours are indicative; use the shop drawings for ordering or layout.
+- **Ceilings and fixtures corrected** from GA-210-02, GA-220-01, GA-230-04 and photos:
+
+| Room | v7 | v8 |
+|---|---|---|
+| Grand Ballroom | 6 trays, 6 chandeliers | 4 trays, 16 chandeliers |
+| Empire Ballroom | 3 trays, mirrors on one wall | 2 trays, mirror bays and sconces on all walls |
+| Barclay Salon | 3 crystal rings | 6 crystal rings (2 × 3) |
+| Morgan | 2 chandeliers | 3 (photos) |
+| Rockefeller / Vanderbilt / Astor | 2 chandeliers each | 3 / 2 / 4 per GA-230-04, **unverified** |
+| Lobby Breakout | Baby grand piano | Upright piano |
+
+- **Field dimensions checked against the model.** 11'-5" lobby floor and 8'-0" landing agree within 1". The 7'-0" top-of-stair opening does not (model about 7'-9") and is flagged.
+- **Notes** c24–c32 added; c2, c5, c12, c14, c15, c16 and c18 corrected.
+
+## Known limits
+- Rockefeller, Vanderbilt and Astor floors are **hatched** because no photo of their existing carpet exists yet.
+- Rockefeller, Vanderbilt and Astor chandeliers, and all suite sconces, are placed from the **proposed** ceiling plan GA-230-04. The existing fixtures were not photographed.
+- Mirror-bay spacing, existing rug edges and defect pins marked "approximate" are not surveyed.
+- Not for dimensional take-off. Verify in the field.
+
+## Rebuild
+`tools/build_v8.py` regenerates the v8 GLB and the embedded model from the v7 GLB (Python 3 and numpy):
+
+```
+python tools/build_v8.py <v7.glb> <v8.glb> index.html
+```
