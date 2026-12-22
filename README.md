@@ -1,7 +1,18 @@
-# InterContinental New York Barclay — Public Spaces Existing Conditions 3D Report (v11)
+# InterContinental New York Barclay — Public Spaces Existing Conditions 3D Report (v12)
 
 Self-contained WebGL2 viewer and existing-conditions report for the 1st floor and mezzanine public spaces.
 Live: https://markelf.github.io/ic-barclay-public-spaces-3d/
+
+## What changed in v12
+- **Existing damage logged from the Dec 22, 2026 photos.** 15 new pinned notes:
+  - Grand Staircase pedestals (6): open mitre joints, a chipped cap corner, yellowed patches, and chips at the brass corner guards. Each photo was matched to a pedestal from the railings and doors behind it; confirm on site.
+  - Rotunda dome (1): visible wallcovering seams and a hairline crack in the ring.
+  - Vanderbilt (8): bubbled and scuffed grasscloth, ceiling cracks, chipped base paint, a scratched ceiling access panel, a panel cut in the wallcovering, cracks in a gilt frame and a crack in a drapery pocket.
+- **Vanderbilt Suite** main room rebuilt from photos: carpet, panelling, navy and brown leather chairs, credenzas, paintings, TV, drapes and crystal bowl fixtures.
+- **Club Lounge.** Pale strié carpet, black and white tile at the buffet, botanical wallpaper, shaded brass chandeliers and dark green vestibule doors.
+- **Lobby and Parlour.** Marble tiles redrawn at about 24 in., scaled from photos (they were about 40 in.). Parlour carpet, slate walks and grey stone base added.
+- **West elevator halls.** Grey marble elevator frames, bronze and dark brown doors, benches, console and framed pieces.
+- **Levels.** The photos confirm the three Parlour risers, the ramp and the level west elevator hall from v11. Heights are still not measured.
 
 ## What changed in v11
 - **First-floor levels.** Lobby is 0. The Parlour, the vestibule beside it and the Club Lounge are up 15 in. (0.38 m), the corridor behind the Club is up 30 in. (0.76 m) and the west elevator hall is up 5 ft 3 in. (1.60 m), level with the grand stair landing.
@@ -41,19 +52,21 @@ Live: https://markelf.github.io/ic-barclay-public-spaces-3d/
 - **Notes** c24–c32 added; c2, c5, c12, c14, c15, c16 and c18 corrected.
 
 ## Known limits
-- **First-floor heights are derived, not measured.** No drawing gives a level. The 15 in. Parlour height comes from three risers in the lobby photos and a 15 ft ramp taken at 1:12; allow about 3 in. either way. The Club Lounge and the corridor behind it are inferred from the plan (second ramp and two-riser step). The west elevator hall follows the stair photos and the modelled landing height. Measure the lobby risers and both ramps on site before relying on these.
+- **First-floor heights are derived, not measured.** No drawing gives a level. The 15 in. Parlour height comes from three risers in the lobby photos and a 15 ft ramp taken at 1:12; allow about 3 in. either way. The Dec 22 photos confirm the steps and ramp but give no dimensions. The Club Lounge and the corridor behind it are inferred from the plan (second ramp and two-riser step). The west elevator hall follows the stair photos and the modelled landing height. Measure the lobby risers and both ramps on site before relying on these.
 - Back-of-house rooms on the 1st floor stay at lobby level, except the corridor by the Club Lounge.
 - Concierge furniture sizes, panel seams and artwork are read from photos and the plan, not measured.
-- Walls come from the schematic-design plans, not a survey. Elevator door and frame finishes are neutral placeholders; they were not photographed.
+- Walls come from the schematic-design plans, not a survey.
 - The Club Lounge partitions follow GA-100-01 and are not confirmed in the field.
-- Rockefeller, Vanderbilt and Astor floors are **hatched** because no photo of their existing carpet exists yet.
-- Rockefeller, Vanderbilt and Astor chandeliers, and all suite sconces, are placed from the **proposed** ceiling plan GA-230-04. The existing fixtures were not photographed.
+- Rockefeller, Astor and the south room of the Vanderbilt are **hatched** because no photo of their existing carpet exists yet.
+- The edges between Parlour carpet, slate and Club Lounge finishes are approximate, as are tile sizes, furniture positions and the Club chandeliers.
+- Vanderbilt windows are shown as closed drapes and sheers on a flat wall; the window recesses are not modelled inside.
+- Rockefeller and Astor chandeliers, the positions of the Vanderbilt fixtures, and all suite sconces, are placed from the **proposed** ceiling plan GA-230-04. The existing Rockefeller and Astor fixtures were not photographed.
 - Mirror-bay spacing, existing rug edges and defect pins marked "approximate" are not surveyed.
 - Not for dimensional take-off. Verify in the field.
 
 ## Rebuild
-`tools/build_v11.py` regenerates the v11 GLB and the embedded model from the v7 GLB (Python 3 and numpy):
+`tools/build_v12.py` regenerates the v12 GLB and the embedded model from the v7 GLB (Python 3 and numpy):
 
 ```
-python tools/build_v11.py <v7.glb> <v11.glb> index.html
+python tools/build_v12.py <v7.glb> <v12.glb> index.html
 ```

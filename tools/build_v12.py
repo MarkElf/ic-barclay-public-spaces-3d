@@ -1,6 +1,6 @@
-"""Build v11 from the v7 GLB: writes the v11 GLB and swaps MODEL_PAYLOAD in index.html.
+"""Build v12 from the v7 GLB: writes the v12 GLB and swaps MODEL_PAYLOAD in index.html.
 
-  python tools/build_v11.py <v7.glb> <v11.glb> index.html
+  python tools/build_v12.py <v7.glb> <v12.glb> index.html
 Units are metres, x east, y up, z south. Needs numpy only.
 """
 import base64, json, os, re, struct, subprocess, sys, zlib
@@ -127,7 +127,7 @@ for fl, pl in PLAN.items():
     if fl == '1F':                                                   # single car beside the Concierge
         v = M['1F_Elevators']['v']; x = v[(v[:, 0] > 18.8) & (v[:, 2] > -3)]; cars.box(x[:, 0].min(), x[:, 0].max(), .02, 2.45, x[:, 2].min(), x[:, 2].max())
     put(f'{fl}_Elevators', cars, f'{fl}_Elevators'); g = G(); prism(g, pl['shaft'], None, y0 + .012); put(f'{fl}_Elevators__Pit', g, c=(.16, .16, .17))
-    put(f'{fl}_Elevators__Doors', lift, c=(.50, .47, .42), m=.6, r=.4); put(f'{fl}_Elevators__Frames', frame, 'MZ_Doors__Bronze')
+    put(f'{fl}_Elevators__Doors', lift, c=(.50, .44, .34) if fl == '1F' else (.27, .21, .17), m=.5, r=.4); put(f'{fl}_Elevators__Frames', frame, c=(.36, .40, .40), r=.25)
 drop('MZ_Arch_Grand_Ballroom_SE_Wall')                               # was a solid 1 m block; now a wall face with storage behind
 
 # ---------- v7 "furniture" that was really door leaves, door swings, window frames or stair treads ----------
@@ -211,7 +211,7 @@ for room, trays in SUITE.values():
         if t[3] - t[2] < 1.2: f.ring(t, .03, 8.5, 8.7); f.flat(*t, 8.7)
         else: tray(f, dummy, t, 8.50, 8.78, cove=False)
 put('MZ_Ceiling_Suites', f, 'MZ_Ceiling_Suites')
-HANG_S = [(sx(400), sz(y)) for y in (381, 505, 632)] + [(sx(604), sz(y)) for y in (246, 373)] + \
+HANG_S = [(sx(400), sz(y)) for y in (381, 505, 632)] + \
          [(rx(1184), rz(y)) for y in (271, 403, 537)] + [(sx(x), sz(y)) for x in (387, 603) for y in (912, 1037)]
 
 # Barclay Salon: 2 x 3 trays, one rectangular crystal ring each (photos B2, B13, B14)
@@ -516,6 +516,80 @@ for r_ in P1['ramps']:
     g = G(); prism(g, r_['polys'], 0, 1)
     v_ = np.array(g.v); y = r_['y0'] + (r_['y1'] - r_['y0']) * (v_[:, 0] - r_['x0']) / (r_['x1'] - r_['x0']); v_[:, 1] *= np.maximum(y, .012); RAMP.add(v_, g.i)
 
+# ---------- Vanderbilt Suite, west elevator halls and Club Lounge (Dec 22, 2026 photos) ----------
+def lathe(g, x, z, pr, n_=20):                                       # profile [(radius, y), ...] turned about a vertical axis
+    a = np.linspace(0, 2 * np.pi, n_ + 1)
+    for (r0, y0), (r1, y1) in zip(pr, pr[1:]):
+        for t0, t1 in zip(a, a[1:]):
+            g.quad(*[(x + q * np.cos(t), y, z + q * np.sin(t)) for q, y, t in ((r0, y0, t0), (r1, y1, t0), (r1, y1, t1), (r0, y0, t1))])
+def lift_(g, dy): g.v = [(a, b + dy, c) for a, b, c in g.v]
+VR = within((25.4, 30.6, 1.9, 13.7))
+for n_ in ('MZ_Furniture_Seating__Upholstery_Fabric', 'MZ_Furniture_Seating__Upholstery_Back', 'MZ_Furniture_Tables'): take(n_, VR)
+navy, brn, leg, dark, mah, gilt, art, tv, drape, sheer, brass, crys, glow = (G() for _ in range(13))
+F = MZ + .01
+seats = [(27.05, z, 'e') for z in np.linspace(5.25, 11.02, 8)] + [(29.17, z, 'w') for z in np.linspace(5.25, 11.02, 8)] + [(28.11, 4.40, 's'), (28.11, 11.88, 'n')]
+for k, (x, z, d) in enumerate(seats): chair(navy if (k + (k > 7)) % 2 else brn, leg, x, z, d, w=.58, bh=1.0)
+for g in (navy, brn, leg): lift_(g, F)
+dark.box(27.5, 28.72, F + .70, F + .75, 4.68, 11.6)
+for z in (5.6, 8.14, 10.7): dark.box(27.85, 28.37, F, F + .70, z - .3, z + .3)
+for z0, z1 in ((7.23, 9.08), (11.05, 12.55)):                        # credenzas with gilt-framed landscapes over
+    mah.box(25.52, 26.0, F + .12, F + .90, z0, z1); mah.box(25.51, 26.03, F + .90, F + .93, z0 - .02, z1 + .02)
+    for z in (z0 + .03, z1 - .09): mah.box(25.55, 25.61, F, F + .12, z, z + .06); mah.box(25.91, 25.97, F, F + .12, z, z + .06)
+    m_ = (z0 + z1) / 2; gilt.box(25.47, 25.54, F + 1.30, F + 2.15, m_ - .58, m_ + .58); art.box(25.53, 25.55, F + 1.41, F + 2.04, m_ - .47, m_ + .47)
+    brass.box(25.5, 25.68, F + 2.26, F + 2.31, m_ - .28, m_ + .28)
+tv.box(26.95, 29.15, F + 1.15, F + 2.40, 2.02, 2.09)
+for z0, z1 in ((3.36, 4.94), (6.98, 9.38), (11.34, 12.97)):          # tied-back charcoal drapes, sheers behind
+    for k in range(4):
+        w_ = .085
+        for q in (z0 - .12 + k * w_, z1 + .12 - (k + 1) * w_): drape.box(30.20 + .03 * (k % 2), 30.29 + .03 * (k % 2), F, F + 3.05, q, q + w_ - .01)
+    n_ = int((z1 - z0 - .4) / .08)
+    for k in range(n_): sheer.box(30.30 + .015 * (k % 2), 30.315 + .015 * (k % 2), F, F + 3.05, z0 + .2 + k * .08, z0 + .2 + (k + 1) * .08)
+for z in (sz(246), sz(373)):                                         # crystal bowl fixtures, one per tray
+    x = sx(604); lathe(brass, x, z, [(.10, 8.78), (.10, 8.74), (.02, 8.74), (.02, 8.50), (.33, 8.50), (.33, 8.44), (.30, 8.44)])
+    lathe(crys, x, z, [(.31, 8.45), (.30, 8.34), (.24, 8.23), (.13, 8.16), (.03, 8.13)]); lathe(glow, x, z, [(0.0, 8.46), (.24, 8.46), (.20, 8.30), (0.0, 8.22)], 10)
+pan = G(); pan.box(30.345, 30.359, MZ, 8.79, 2.0, 13.62); put('MZ_Arch_Vanderbilt_Window_Wall', pan, 'MZ_Walls_Interior_Public')   # panelled face over the plain exterior wall
+wing = G(); wl = G(); chair(wing, wl, 29.55, 12.95, 'w', sh=.45, w=.74, bh=1.12); lift_(wing, F); lift_(wl, F); brn.add(wing.v, wing.i); leg.add(wl.v, wl.i)
+for x in (26.55, 27.0):                                              # brass coat rack
+    for z in (13.2, 13.5): brass.box(x - .015, x + .015, F, F + 1.75, z - .015, z + .015)
+for y in (.12, 1.72):
+    for z in (13.2, 13.5): brass.box(26.55, 27.0, F + y, F + y + .03, z - .012, z + .012)
+    for x in (26.55, 27.0): brass.box(x - .012, x + .012, F + y, F + y + .03, 13.2, 13.5)
+V_ = 'MZ_Furniture_Vanderbilt__'
+for n_, g, c_, m_, r_ in (('Navy_Leather', navy, (.13, .20, .30), 0, .45), ('Brown_Leather', brn, (.27, .18, .13), 0, .45), ('Chair_Legs', leg, (.12, .11, .11), .3, .5), ('Table', dark, (.24, .16, .12), 0, .3),
+                          ('Credenza', mah, (.42, .20, .11), 0, .3), ('Art_Frame', gilt, (.66, .47, .20), .5, .4), ('Art_Canvas', art, (.55, .47, .33), 0, .6), ('TV', tv, (.05, .05, .06), 0, .15),
+                          ('Drapery', drape, (.25, .24, .27), 0, .8), ('Sheers', sheer, (.86, .83, .78), 0, .9), ('Brass', brass, (.62, .47, .24), .7, .35)): put(V_ + n_, g, c=c_, m=m_, r=r_)
+put('MZ_Arch_Suites_Crystal_Bowls__Crystal', crys, 'MZ_Arch_Grand_Ballroom_Chandeliers__Crystal_Glow.002'); put('MZ_Arch_Suites_Crystal_Bowls__Glow', glow, 'MZ_Arch_Suites_Chandeliers__Warm_Bulb.005')
+
+lea, leg2, con, fr2, cv2 = (G() for _ in range(5))                    # west elevator halls: tufted benches, console, framed pieces
+def bench(x0, x1, z0, z1, y):
+    lea.box(x0, x1, y + .30, y + .47, z0, z1)
+    for x in (x0 + .04, x1 - .10):
+        for z in (z0 + .04, z1 - .10): leg2.box(x, x + .06, y, y + .30, z, z + .06)
+bench(-20.7, -19.2, -4.86, -4.36, F); bench(-19.0, -17.5, -4.86, -4.36, F); bench(-20.9, -20.4, -6.45, -5.15, F)
+fr2.box(-20.91, -20.86, F + 1.25, F + 2.45, -6.25, -5.35); cv2.box(-20.87, -20.84, F + 1.37, F + 2.33, -6.13, -5.47)
+W1 = 1.61
+con.box(-20.47, -20.05, W1 + .80, W1 + .86, -5.75, -4.35)
+for z in (-5.72, -4.44): con.box(-20.45, -20.09, W1, W1 + .80, z, z + .06)
+bench(-12.2, -10.6, -3.42, -2.92, W1)
+fr2.box(-20.48, -20.43, W1 + 1.1, W1 + 2.0, -5.5, -4.6); cv2.box(-20.44, -20.41, W1 + 1.2, W1 + 1.9, -5.4, -4.7)
+for n_, g, c_ in (('Bench_Leather', lea, (.30, .20, .14)), ('Bench_Legs', leg2, (.16, .11, .08)), ('Console', con, (.24, .15, .10)), ('Art_Frame', fr2, (.62, .45, .20)), ('Art_Canvas', cv2, (.30, .24, .18))):
+    for fl, k in (('1F', 0), ('MZ', 1)):
+        v, i = np.array(g.v), np.array(g.i); keep = (v[i[:, 0], 1] > MZ) == bool(k)
+        if keep.any(): h_ = G(); u_, q_ = np.unique(i[keep], return_inverse=True); h_.add(v[u_], q_.reshape(-1, 3)); put(f'{fl}_Furniture_Elevator_Hall__{n_}', h_, c=c_, r=.5)
+
+C1 = .391; stem, shade, dr, bar = G(), G(), G(), G()                   # Club Lounge: shaded brass chandeliers, green vestibule doors
+for x, z in ((-21.9, 24.0), (-21.9, 27.4), (-22.2, 16.6)):
+    stem.box(x - .012, x + .012, 3.0, 4.48, z - .012, z + .012); lathe(stem, x, z, [(0, 3.02), (.07, 2.98), (.05, 2.86), (0, 2.80)], 10)
+    for t in np.arange(6) * np.pi / 3:
+        a, b_ = x + .42 * np.cos(t), z + .42 * np.sin(t); w_ = .012; nx, nz = -np.sin(t) * w_, np.cos(t) * w_
+        stem.quad((x + nx, 2.90, z + nz), (x - nx, 2.90, z - nz), (a - nx, 2.96, b_ - nz), (a + nx, 2.96, b_ + nz))
+        stem.box(a - .01, a + .01, 2.94, 3.10, b_ - .01, b_ + .01); lathe(shade, a, b_, [(.10, 3.06), (.06, 3.19)], 10)
+for z in (19.12, 20.98):
+    s_ = 1 if z < 20 else -1
+    dr.box(-17.98, -17.08, C1, C1 + 2.35, z, z + .045); bar.box(-17.9, -17.16, C1 + 1.0, C1 + 1.05, z + (.045 if s_ > 0 else -.05), z + (.095 if s_ > 0 else 0))
+for n_, g, c_, m_, e_ in (('Chandelier_Brass', stem, (.60, .46, .25), .7, None), ('Chandelier_Shades', shade, (.93, .84, .66), 0, [.55, .42, .24]), ('Vestibule_Doors', dr, (.12, .20, .16), 0, None), ('Panic_Bars', bar, (.62, .48, .26), .7, None)):
+    put('1F_Arch_Club_' + n_, g, c=c_, m=m_, e=e_, r=.4)
+
 # ---------- floors: one existing finish per room; "parquet" was woven carpet ----------
 drop('MZ_Arch_Empire_Ballroom_Details__Parquet'); drop('MZ_Arch_Grand_Ballroom_Details__Parquet')
 for a in ('210_Empire', '220_Grand'):
@@ -533,12 +607,13 @@ for fl, pl in PLAN.items():
         put(n_, g, n_)
 FLOORS = {'MZ_Floor_210_Empire_Ballroom__Carpet': (.66, .58, .48), 'MZ_Floor_220_Grand_Ballroom__Carpet': (.66, .58, .48),
           '1F_Floor_160_Barclay_Salon': (.66, .58, .48), '1F_Floor_130_Concierge': (.72, .62, .47), 'MZ_Floor_230_Morgan_Suite': (.55, .46, .38),
-          'MZ_Floor_230_Rockefeller_Suite': (.62, .62, .62), 'MZ_Floor_230_Vanderbilt_Suite': (.62, .62, .62), 'MZ_Floor_230_Astor_Suite': (.62, .62, .62),
+          'MZ_Floor_230_Rockefeller_Suite': (.62, .62, .62), 'MZ_Floor_230_Vanderbilt_Suite': (.68, .55, .45), 'MZ_Floor_230_Astor_Suite': (.62, .62, .62),
           'MZ_Floor_Public_General': (.54, .50, .45), '1F_Arch_Grand_Stair_Runner__Carpet': (.50, .40, .28)}
 TEX = {'1F_Floor_160_Barclay_Salon': 4, '1F_Arch_Grand_Stair_Runner__Carpet': 9, 'MZ_Floor_230_Rockefeller_Suite': 10, 'MZ_Floor_230_Vanderbilt_Suite': 10, 'MZ_Floor_230_Astor_Suite': 10}
 for k_, c_ in FLOORS.items(): M[k_]['mat']['c'][:3] = srgb(c_)
 for k_, t_ in TEX.items(): M[k_]['meta']['texType'] = t_
 M['1F_Arch_Concierge_Blue_Panels']['meta']['texType'] = 11
+for k_ in ('1F_Floor_150_Club_Lounge__Carpet_Existing_ClubLounge', '1F_Floor_150_Club_Lounge__Stone_Travertine_Floor'): M[k_]['meta']['texType'] = 12; M[k_]['mat']['c'][:3] = srgb((.70, .64, .55))
 M['1F_Arch_Concierge_Blue_Panels']['mat']['c'][:3] = srgb((.27, .28, .45))
 
 # ---------- new-carpet layer (hidden until the toggle is on) ----------
@@ -596,7 +671,7 @@ def gmat(k, m):
     return o
 # the new-carpet layer sits under its own parent so it can be hidden in Blender
 new = [k for k, x in enumerate(nodes) if M[x['name']]['meta'].get('layer')]; nodes.append(dict(name='NEW_CARPET_CUK14811', children=new))
-js = json.dumps(dict(asset=dict(version='2.0', generator='build_v11.py'), scene=0, scenes=[dict(nodes=[k for k in range(len(nodes)) if k not in new])], nodes=nodes,
+js = json.dumps(dict(asset=dict(version='2.0', generator='build_v12.py'), scene=0, scenes=[dict(nodes=[k for k in range(len(nodes)) if k not in new])], nodes=nodes,
      meshes=gm, materials=[gmat(k, m) for k, m in enumerate(mats)], accessors=acs, bufferViews=bvs, buffers=[dict(byteLength=len(gb))]), separators=(',', ':')).encode()
 js += b' ' * (-len(js) % 4)
 open(DST, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(gb)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(gb), 0x004E4942) + gb)
