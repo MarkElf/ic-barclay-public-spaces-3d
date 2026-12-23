@@ -1,6 +1,6 @@
-"""Build v12 from the v7 GLB: writes the v12 GLB and swaps MODEL_PAYLOAD in index.html.
+"""Build v13 from the v7 GLB: writes the v13 GLB and swaps MODEL_PAYLOAD in index.html.
 
-  python tools/build_v12.py <v7.glb> <v12.glb> index.html
+  python tools/build_v13.py <v7.glb> <v13.glb> index.html
 Units are metres, x east, y up, z south. Needs numpy only.
 """
 import base64, json, os, re, struct, subprocess, sys, zlib
@@ -671,7 +671,7 @@ def gmat(k, m):
     return o
 # the new-carpet layer sits under its own parent so it can be hidden in Blender
 new = [k for k, x in enumerate(nodes) if M[x['name']]['meta'].get('layer')]; nodes.append(dict(name='NEW_CARPET_CUK14811', children=new))
-js = json.dumps(dict(asset=dict(version='2.0', generator='build_v12.py'), scene=0, scenes=[dict(nodes=[k for k in range(len(nodes)) if k not in new])], nodes=nodes,
+js = json.dumps(dict(asset=dict(version='2.0', generator='build_v13.py'), scene=0, scenes=[dict(nodes=[k for k in range(len(nodes)) if k not in new])], nodes=nodes,
      meshes=gm, materials=[gmat(k, m) for k, m in enumerate(mats)], accessors=acs, bufferViews=bvs, buffers=[dict(byteLength=len(gb))]), separators=(',', ':')).encode()
 js += b' ' * (-len(js) % 4)
 open(DST, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(gb)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(gb), 0x004E4942) + gb)

@@ -1,7 +1,16 @@
-# InterContinental New York Barclay — Public Spaces Existing Conditions 3D Report (v12)
+# InterContinental New York Barclay — Public Spaces Existing Conditions 3D Report (v13)
 
 Self-contained WebGL2 viewer and existing-conditions report for the 1st floor and mezzanine public spaces.
 Live: https://markelf.github.io/ic-barclay-public-spaces-3d/
+
+## What changed in v13
+Display only. Geometry, finishes and note text are the same as v12. Two pins that were buried in the model (lobby floor and stair runner) moved to the surface.
+- **Report panel redesigned.** Larger text, full note titles, and counts by type (Defect, Verify, Protect, Info) that filter both the list and the pins. Matching rooms open by themselves while a filter or search is on.
+- **Clearer 3D view.** Sun shadows from above, soft shading in corners and under furniture, and a plain ground in place of the grid.
+- **Less clutter.** Room names no longer overlap. Nearby pins merge into one numbered pin, and pins behind a wall are faded. With the new carpet on, room names carry their roll numbers.
+- **Light and dark themes** from the button at the top right, plus a cleaner phone layout.
+- **Views.** Added Vanderbilt. Rotunda had been landing inside a wall and now looks up at the dome. "Show in 3D" on a note turns or moves closer when a wall is in the way.
+- The page no longer loads any outside script or style library.
 
 ## What changed in v12
 - **Existing damage logged from the Dec 22, 2026 photos.** 15 new pinned notes:
@@ -65,8 +74,8 @@ Live: https://markelf.github.io/ic-barclay-public-spaces-3d/
 - Not for dimensional take-off. Verify in the field.
 
 ## Rebuild
-`tools/build_v12.py` regenerates the v12 GLB and the embedded model from the v7 GLB (Python 3 and numpy):
+`tools/build_v13.py` regenerates the v13 GLB and the embedded model from the v7 GLB (Python 3 and numpy):
 
 ```
-python tools/build_v12.py <v7.glb> <v12.glb> index.html
+python tools/build_v13.py <v7.glb> <v13.glb> index.html
 ```

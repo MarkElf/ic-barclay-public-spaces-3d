@@ -2,287 +2,322 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>InterContinental Barclay — Public Spaces Existing Conditions 3D Report (v12)</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>InterContinental Barclay — Public Spaces Existing Conditions 3D Report (v13)</title>
+  <script>try { const t = localStorage.getItem('ic_barclay_theme'); if (t) document.documentElement.classList.add(t); } catch (_) {}</script>
   <style>
-    
     :root {
-      --background: #0f172a;
-      --content: #0f172a;
-      --card: #1e293b;
-      --card-border: #334155;
-      --border: #334155;
-      --foreground: #f1f5f9;
-      --muted-foreground: #94a3b8;
-      --placeholder: #64748b;
-      --primary: #38bdf8;
-      --primary-foreground: #082f49;
-      --secondary: #334155;
-      --secondary-foreground: #f8fafc;
-      --accent: #0ea5e9;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --error: #ef4444;
+      color-scheme: light;
+      --bg: #e9e8e4; --panel: #ffffff; --raised: #f5f4f1; --line: #dddad3; --line2: #c4c0b7;
+      --ink: #1c1b19; --ink2: #5b5851; --ink3: #77736a;
+      --accent: #1a5fb4; --on-accent: #ffffff; --accent-bg: #e8f0fa;
+      --defect: #c0281f; --verify: #9a5b00; --protect: #22703f; --info: #56606b;
+      --defect-dot: #d8372c; --verify-dot: #e59312; --protect-dot: #2f9457; --info-dot: #75818e;
+      --shadow: 0 1px 2px rgb(30 26 18 / .10), 0 6px 20px rgb(30 26 18 / .12);
     }
-    @media (prefers-color-scheme: light) {
-      :root {
-        --background: #f1f5f9;
-        --content: #f8fafc;
-        --card: #ffffff;
-        --card-border: #cbd5e1;
-        --border: #cbd5e1;
-        --foreground: #0f172a;
-        --muted-foreground: #475569;
-        --placeholder: #94a3b8;
-        --primary: #0284c7;
-        --primary-foreground: #ffffff;
-        --secondary: #e2e8f0;
-        --secondary-foreground: #0f172a;
-        --accent: #0284c7;
-        --success: #16a34a;
-        --warning: #d97706;
-        --error: #dc2626;
-      }
+    @media (prefers-color-scheme: dark) { :root:not(.light) {
+      color-scheme: dark;
+      --bg: #161616; --panel: #212121; --raised: #2b2b2a; --line: #3a3938; --line2: #55534f;
+      --ink: #f3f1ec; --ink2: #bdb9b0; --ink3: #9a968c;
+      --accent: #7db4f5; --on-accent: #0d2340; --accent-bg: #22324a;
+      --defect: #ff8d82; --verify: #f3b55a; --protect: #7fce9c; --info: #b3bdc8;
+      --defect-dot: #ee5447; --verify-dot: #eda02c; --protect-dot: #45ad6e; --info-dot: #8a96a3;
+      --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 6px 20px rgb(0 0 0 / .4);
+    } }
+    :root.dark {
+      color-scheme: dark;
+      --bg: #161616; --panel: #212121; --raised: #2b2b2a; --line: #3a3938; --line2: #55534f;
+      --ink: #f3f1ec; --ink2: #bdb9b0; --ink3: #9a968c;
+      --accent: #7db4f5; --on-accent: #0d2340; --accent-bg: #22324a;
+      --defect: #ff8d82; --verify: #f3b55a; --protect: #7fce9c; --info: #b3bdc8;
+      --defect-dot: #ee5447; --verify-dot: #eda02c; --protect-dot: #45ad6e; --info-dot: #8a96a3;
+      --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 6px 20px rgb(0 0 0 / .4);
     }
 
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
-    .app-shell { height: 100vh; height: 100dvh; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    canvas { display: block; touch-action: none; cursor: crosshair; }
+    * { box-sizing: border-box; min-width: 0; }
+    html, body { margin: 0; height: 100%; overflow: hidden; }
+    body { display: flex; flex-direction: column; height: 100dvh; background: var(--bg); color: var(--ink);
+      font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+    a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .hidden { display: none !important; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .scroll { scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+    svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* header */
+    header { flex: none; display: flex; align-items: center; gap: 16px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); z-index: 30; }
+    header .t { flex: 1; }
+    h1 { font-size: 17px; line-height: 1.25; font-weight: 650; letter-spacing: -.005em; }
+    h1, header p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    header p { font-size: 13px; color: var(--ink2); }
+    header .a { display: flex; gap: 8px; flex: none; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 7px; border: 1px solid var(--line2); background: var(--panel); font-size: 13px; font-weight: 550; white-space: nowrap; }
+    .btn:hover { background: var(--raised); }
+    .btn.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); } .btn.main:hover { filter: brightness(1.08); }
+    .btn.sq { width: 34px; padding: 0; }
+
+    /* workspace */
+    #work { flex: 1; min-height: 0; display: flex; position: relative; }
+    main { flex: 1; position: relative; overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
     canvas.dragging { cursor: grabbing; }
-    .room-pill {
-      position: absolute;
-      transform: translate(-50%, -100%);
-      pointer-events: auto;
-      user-select: none;
-      transition: transform 0.14s ease, opacity 0.14s ease;
-      will-change: left, top;
+    #overlayLayer { z-index: 5; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .bar { position: absolute; left: 12px; right: 12px; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; pointer-events: none; z-index: 20; }
+    .bar.top { top: 12px; } .bar.bot { bottom: 12px; align-items: flex-end; }
+    .seg { pointer-events: auto; display: inline-flex; gap: 2px; padding: 3px; max-width: 100%; border-radius: 9px; background: var(--panel); box-shadow: var(--shadow); font-size: 13px; }
+    .seg button { padding: 5px 10px; border-radius: 6px; font-weight: 550; color: var(--ink2); white-space: nowrap; flex: none; }
+    .seg button:hover { background: var(--raised); color: var(--ink); }
+    #floors button[aria-pressed=true] { background: var(--ink); color: var(--panel); }
+    #viewTogglesGroup { flex-wrap: wrap; }
+    #viewTogglesGroup button { display: inline-flex; align-items: center; gap: 6px; padding-inline: 8px 9px; }
+    #viewTogglesGroup button::before { content: ""; width: 13px; height: 13px; flex: none; border-radius: 4px; border: 1.5px solid var(--line2); }
+    #viewTogglesGroup button[aria-pressed=true] { color: var(--ink); }
+    #viewTogglesGroup button[aria-pressed=true]::before { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.3 5 8.7 9.6 3.6'/%3E%3C/svg%3E") center/100% no-repeat; }
+    #presets { overflow-x: auto; scrollbar-width: none; } #presets::-webkit-scrollbar { display: none; }
+    #hint { font-size: 12.5px; color: var(--ink2); padding: 4px 9px; border-radius: 7px; background: color-mix(in srgb, var(--panel) 82%, transparent); }
+
+    .room-pill { position: absolute; transform: translate(-50%, -100%); pointer-events: auto; user-select: none; padding: 3px 9px; border-radius: 6px; background: var(--panel); color: var(--ink); box-shadow: var(--shadow); font-size: 12.5px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+    .room-pill:hover, .room-pill.active { background: var(--ink); color: var(--panel); z-index: 40; }
+    .surface-pin { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; user-select: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid #fff; background: var(--dot); color: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .45); font-size: 12px; font-weight: 700; line-height: 1; text-align: center; z-index: 10; }
+    .surface-pin::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; }
+    .surface-pin.dim { opacity: .38; } .surface-pin.dim:hover { opacity: 1; }
+    .surface-pin.many { width: 26px; height: 26px; }
+    .surface-pin:hover { z-index: 55; box-shadow: 0 0 0 4px color-mix(in srgb, var(--dot) 40%, transparent), 0 1px 4px rgb(0 0 0 / .45); }
+    .surface-pin.on { width: 24px; height: 24px; z-index: 50; box-shadow: 0 0 0 4px color-mix(in srgb, var(--dot) 45%, transparent), 0 2px 6px rgb(0 0 0 / .5); }
+    .DEFECT { --c: var(--defect); --dot: var(--defect-dot); } .VERIFY { --c: var(--verify); --dot: var(--verify-dot); }
+    .PROTECT { --c: var(--protect); --dot: var(--protect-dot); } .INFO { --c: var(--info); --dot: var(--info-dot); }
+    #tip { position: absolute; z-index: 60; max-width: 250px; padding: 6px 10px; border-radius: 7px; background: var(--ink); color: var(--panel); font-size: 13px; line-height: 1.35; font-weight: 550; pointer-events: none; transform: translate(-50%, calc(-100% - 16px)); }
+
+    .brk { flex: 0 0 100%; }
+    .bar .btn { pointer-events: auto; box-shadow: var(--shadow); } #pickChip .btn { box-shadow: none; }
+    #pickChip { pointer-events: auto; width: fit-content; max-width: min(480px, 100%); display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 9px; background: var(--panel); box-shadow: var(--shadow); font-size: 13px; }
+    #pickChipText { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #pickChip .btn { min-height: 28px; padding: 0 9px; }
+    #toast { position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%); max-width: 90%; padding: 8px 14px; border-radius: 8px; background: var(--ink); color: var(--panel); font-size: 13px; font-weight: 550; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50; }
+    .cover { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--bg); }
+    .cover > div { text-align: center; max-width: 340px; padding: 20px; }
+    #loadingSpinner { width: 26px; height: 26px; margin: 0 auto 14px; border-radius: 50%; border: 3px solid var(--line2); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(1turn); } }
+    #loadingTitle { font-size: 16px; font-weight: 650; } #loadingSub { color: var(--ink2); }
+    #dropOverlay { background: color-mix(in srgb, var(--panel) 88%, transparent); border: 3px dashed var(--accent); pointer-events: none; font-size: 16px; font-weight: 650; }
+
+    /* report panel */
+    aside { flex: none; width: clamp(360px, 33vw, 460px); display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line); z-index: 20; }
+    .ph { flex: none; padding: 12px 16px; border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
+    .ph .r { display: flex; align-items: center; gap: 8px; }
+    .ph h2 { flex: 1; font-size: 15px; font-weight: 650; }
+    .lnk { color: var(--accent); font-size: 13px; font-weight: 550; } .lnk:hover { text-decoration: underline; }
+    .in { width: 100%; padding: 7px 10px; border-radius: 7px; border: 1px solid var(--line2); background: var(--panel); font-size: 14px; }
+    .in::placeholder { color: var(--ink3); opacity: 1; }
+    #sevs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    #sevs button { padding: 6px 4px 5px; border-radius: 8px; border: 1px solid var(--line); text-align: center; font-size: 12.5px; color: var(--ink2); line-height: 1.3; }
+    #sevs b { display: block; font-size: 18px; line-height: 1.2; font-weight: 650; color: var(--c, var(--ink)); font-variant-numeric: tabular-nums; }
+    #sevs button:hover { background: var(--raised); }
+    #sevs button[aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+    .ph select.in { width: auto; flex: 1; }
+    .ck { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink2); white-space: nowrap; cursor: pointer; } .ck input { accent-color: var(--accent); margin: 0; width: 15px; height: 15px; }
+
+    #panelBody { flex: 1; min-height: 0; overflow-y: auto; }
+    .fl { position: sticky; top: 0; z-index: 2; padding: 9px 16px 7px; background: var(--raised); border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 650; color: var(--ink2); }
+    .room { border-bottom: 1px solid var(--line); scroll-margin-top: 38px; }
+    .rh { display: flex; align-items: center; gap: 8px; padding-right: 12px; }
+    .rh:hover { background: var(--raised); }
+    .rh > button:first-child { flex: 1; display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 0 8px; padding: 10px 0 10px 12px; }
+    .rh svg { color: var(--ink3); transition: transform .15s; } .open > .rh .ch { transform: rotate(90deg); }
+    .ch { width: 14px !important; height: 14px !important; }
+    .rn { font-size: 14.5px; font-weight: 600; line-height: 1.35; } .rs { grid-column: 2; font-size: 12.5px; color: var(--ink2); }
+    .ct { grid-column: 3; grid-row: 1 / span 2; display: flex; gap: 10px; }
+    .ct span, .sv { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 650; color: var(--c); font-variant-numeric: tabular-nums; }
+    .ct span::before, .sv::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--dot); }
+    .go { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 7px; } .go:hover { background: var(--line); } .go:hover svg { color: var(--ink); }
+    .sel > .rh { background: var(--accent-bg); }
+    .rb { padding: 2px 16px 16px 34px; display: grid; gap: 4px; }
+    .mt { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--ink2); }
+    .note { padding: 12px; margin-left: -12px; border-radius: 9px; scroll-margin: 44px; } .note + .note { border-top: 1px solid var(--line); border-radius: 0; }
+    .note.on { background: var(--accent-bg); border-radius: 9px; border-color: transparent; }
+    .note h3 { margin: 2px 0 3px; font-size: 14.5px; font-weight: 650; line-height: 1.35; } .note h3 button { font-weight: inherit; } .note h3 button:hover { color: var(--accent); }
+    .note p { max-width: 62ch; overflow-wrap: anywhere; } .note .src { margin-top: 5px; font-size: 12.5px; line-height: 1.45; color: var(--ink2); }
+    .acts { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 7px; font-size: 13px; font-weight: 550; } .acts button { color: var(--accent); } .acts button:hover { text-decoration: underline; } .acts .del { color: var(--defect); }
+    .add { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 8px 12px; border: 1px dashed var(--line2); border-radius: 8px; font-size: 13px; color: var(--ink2); }
+    form.nf { scroll-margin-top: 48px; display: grid; gap: 8px; margin: 10px 0 4px; padding: 12px; border-radius: 9px; background: var(--accent-bg); } form.nf .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } form.nf .r { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 600; }
+    details.sc { margin-top: 8px; font-size: 13.5px; } details.sc summary { cursor: pointer; font-weight: 600; padding: 6px 0; } details.sc h4 { margin: 6px 0 3px; font-size: 13px; color: var(--ink2); font-weight: 600; } details.sc ul { padding-left: 18px; display: grid; gap: 3px; }
+    .none { padding: 28px 20px; text-align: center; color: var(--ink2); }
+    footer { flex: none; display: flex; justify-content: space-between; gap: 10px; padding: 8px 16px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink2); }
+    footer button:hover { text-decoration: underline; }
+
+    /* Excel dialog */
+    #excelSyncModal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / .5); }
+    .dlg { width: 100%; max-width: 580px; max-height: 90dvh; overflow-y: auto; padding: 22px; border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); display: grid; gap: 18px; }
+    .dlg h2 { font-size: 19px; font-weight: 650; } .dlg h3 { font-size: 14.5px; font-weight: 650; } .dlg section { display: grid; gap: 8px; } .dlg p, .dlg li { color: var(--ink2); } .dlg ol { padding-left: 20px; }
+    .dlg .r { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; }
+    #excelDropZone { padding: 20px; border: 2px dashed var(--line2); border-radius: 10px; text-align: center; cursor: pointer; } #excelDropZone:hover, #excelDropZone.over { border-color: var(--accent); background: var(--accent-bg); }
+    #excelImportStatus { padding: 8px 12px; border-radius: 8px; background: var(--raised); }
+
+    .m { display: none !important; }
+    @media (max-width: 700px) { .w { display: none; } }
+    @media (max-width: 1240px) { #hint { display: none; } }
+    @media (min-width: 1024px) { #presets { flex-wrap: wrap; } }
+    @media (max-width: 1023px) {
+      .m { display: inline-flex !important; } .d { display: none !important; }
+      header { padding: 8px 12px; gap: 10px; } h1 { font-size: 15px; } header .a .btn { padding: 0 10px; } header .btn.sq { padding: 0; }
+      #work { flex-direction: column; }
+      aside { width: 100%; height: 42dvh; border-left: 0; border-top: 1px solid var(--line); } aside.tall { height: 72dvh; }
+      .ph { padding: 8px 12px; gap: 8px; } .rb { padding-right: 12px; }
+      #viewTogglesGroup { flex-wrap: wrap; } #viewTogglesGroup:not(.show) { display: none; }
+      .bar { left: 8px; right: 8px; } .bar.top { top: 8px; } .bar.bot { bottom: 8px; }
+      .seg button { padding: 7px 10px; } .in { font-size: 16px; } aside:not(.tall) footer { display: none; } aside.tall .ph .r.d { display: flex !important; }
     }
-    .room-pill:hover { transform: translate(-50%, -106%) scale(1.04); z-index: 40; }
-    .room-pill.active { z-index: 50; transform: translate(-50%, -108%) scale(1.05); }
-    .surface-pin {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      pointer-events: auto;
-      user-select: none;
-      transition: transform 0.14s ease;
-      will-change: left, top;
-    }
-    .surface-pin:hover { transform: translate(-50%, -50%) scale(1.22); z-index: 55; }
-    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
-    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-    .backdrop-blur-panel { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-    .accordion-chevron { transition: transform 0.16s ease; }
-    .accordion-open .accordion-chevron { transform: rotate(90deg); }
+    @media (max-width: 520px) { #sevs button { font-size: 12px; padding-inline: 1px; } #sevs b { font-size: 16px; } .xs { display: none; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased app-shell w-screen overflow-hidden flex flex-col">
-
-  <!-- Top Header -->
-  <header class="shrink-0 h-11 sm:h-14 px-2.5 sm:px-4 border-b border-[var(--border)] bg-[var(--card)] flex items-center justify-between gap-2 sm:gap-3 z-30">
-    <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-      <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-xs shrink-0 tracking-tight">IC</div>
-      <div class="min-w-0">
-        <div class="flex items-center gap-2 min-w-0">
-          <h1 class="text-sm sm:text-base font-semibold truncate">InterContinental Barclay — Public Spaces</h1>
-          <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/40 shrink-0">
-            v12 · Dec 22 photos & damage
-          </span>
-        </div>
-        <p class="hidden sm:block text-xs text-[var(--muted-foreground)] truncate">
-          Click any wall, floor, stair, or fixture in 3D to pin a note · Collapsible report by area
-        </p>
-      </div>
+<body>
+  <header>
+    <div class="t">
+      <h1>InterContinental Barclay</h1>
+      <p>Public spaces, existing conditions<span class="d"> · <span id="kpiZones">17</span> areas, <span id="kpiScope">13</span> in GC scope · v13</span></p>
     </div>
-
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <div class="hidden md:flex items-center gap-1.5 text-xs">
-        <span class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] font-medium tabular-nums"><span id="kpiZones">17</span> Zones</span>
-        <span class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] font-medium tabular-nums text-[var(--warning)]"><span id="kpiScope">13</span> GC Scope</span>
-        <span class="px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] font-medium tabular-nums text-[var(--error)]"><span id="kpiConditions">0</span> Notes</span>
-      </div>
-      <button id="btnExcelSync" type="button" class="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer whitespace-nowrap lg:bg-[var(--primary)] lg:text-[var(--primary-foreground)] lg:border-transparent">Excel<span class="hidden sm:inline"> Sync</span></button>
-      <button id="btnExportCsv" type="button" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer whitespace-nowrap">Export CSV</button>
-      <button id="btnCopyMd" type="button" class="hidden md:inline-flex px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer whitespace-nowrap">Copy Report</button>
-      <button id="btnTogglePanel" type="button" class="lg:hidden px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer whitespace-nowrap">Hide</button>
+    <div class="a">
+      <button id="btnTheme" type="button" class="btn sq" title="Switch between light and dark" aria-label="Switch between light and dark"><svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11a5.5 5.5 0 0 0 0-11z" fill="currentColor"/></svg></button>
+      <button id="btnCopyMd" type="button" class="btn w">Copy report</button>
+      <button id="btnExportCsv" type="button" class="btn d">Export CSV</button>
+      <button id="btnExcelSync" type="button" class="btn main">Excel<span class="xs">sync</span></button>
+      <button id="btnTogglePanel" type="button" class="btn m">Hide</button>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <div class="flex-1 min-h-0 flex flex-col lg:flex-row relative overflow-hidden">
+  <div id="work">
+    <main>
+      <canvas id="glCanvas"></canvas>
+      <div id="overlayLayer"></div>
 
-    <!-- 3D Viewport -->
-    <main class="relative flex-1 min-w-0 min-h-0 overflow-hidden bg-[var(--background)]">
-      <canvas id="glCanvas" class="w-full h-full"></canvas>
-      <div id="overlayLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+      <div id="loadingOverlay" class="cover"><div>
+        <div id="loadingSpinner"></div>
+        <div id="loadingTitle">Loading the 3D model</div>
+        <div id="loadingSub">Existing finishes from the December 2026 photos</div>
+      </div></div>
 
-      <!-- Loading / Error -->
-      <div id="loadingOverlay" class="absolute inset-0 flex items-center justify-center bg-[var(--background)]/90 z-50">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-5 py-4 max-w-sm text-center shadow-lg space-y-2">
-          <div id="loadingSpinner" class="w-6 h-6 border-2 border-[var(--primary)] border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <div id="loadingTitle" class="text-sm font-semibold">Decoding 3D Model…</div>
-          <div id="loadingSub" class="text-xs text-[var(--muted-foreground)]">Unpacking v12 model (existing finishes from Dec 2026 photos)</div>
+      <div class="bar top">
+        <div id="floors" class="seg" role="group" aria-label="Floor">
+          <button data-floor="ALL" class="floor-btn" type="button" aria-pressed="true">Both floors</button>
+          <button data-floor="1F" class="floor-btn" type="button" aria-pressed="false">1st floor</button>
+          <button data-floor="MZ" class="floor-btn" type="button" aria-pressed="false">Mezzanine</button>
+        </div>
+        <button id="btnMobileViewMenu" type="button" class="btn m" aria-expanded="false">Layers</button>
+        <div id="viewTogglesGroup" class="seg" role="group" aria-label="Show in the 3D view">
+          <button id="tglLabels" type="button" aria-pressed="true" title="Room names">Rooms</button>
+          <button id="tglPins" type="button" aria-pressed="true" title="Note pins on surfaces">Notes</button>
+          <button id="tglCeilings" type="button" aria-pressed="false" title="Ceilings, skylight and rotunda dome">Ceilings</button>
+          <button id="tglNewCarpet" type="button" aria-pressed="false" title="New CUK14811 carpet: rugs, borders, seams and roll numbers. New patterns are indicative. Off shows the existing carpet.">New carpet</button>
+          <button id="tglHideBoh" type="button" aria-pressed="false" title="Hide back-of-house walls and slabs">Hide BOH</button>
+          <button id="tglExplode" type="button" aria-pressed="false" title="Lift the mezzanine above the 1st floor">Lift mezz</button>
+          <button id="tglXray" type="button" aria-pressed="false" title="Make walls see-through">See-through</button>
+        </div>
+        <div class="brk">
+      <div id="pickChip" class="hidden">
+        <span id="pickChipText"></span>
+        <button id="pickChipOpenNote" type="button" class="btn main m">Add note</button>
+        <button id="pickChipCopyLink" type="button" class="btn" title="Copy a link to this spot in 3D">Copy link</button>
+        <button id="pickChipClear" type="button" class="btn" aria-label="Clear selection">Clear</button>
+      </div>
         </div>
       </div>
 
-      <!-- Top Floating Controls -->
-      <div class="absolute top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 pointer-events-none z-20">
-        <div class="pointer-events-auto inline-flex items-center p-0.5 sm:p-1 rounded-lg bg-[var(--card)] border border-[var(--border)] shadow-sm gap-0.5 text-xs">
-          <button data-floor="ALL" class="floor-btn px-2 sm:px-2.5 py-1 rounded-md font-medium cursor-pointer whitespace-nowrap bg-[var(--primary)] text-[var(--primary-foreground)]">All<span class="hidden sm:inline"> Floors</span></button>
-          <button data-floor="1F" class="floor-btn px-2 sm:px-2.5 py-1 rounded-md font-medium cursor-pointer whitespace-nowrap text-[var(--muted-foreground)] hover:text-[var(--foreground)]">1st<span class="hidden sm:inline"> Floor</span></button>
-          <button data-floor="MZ" class="floor-btn px-2 sm:px-2.5 py-1 rounded-md font-medium cursor-pointer whitespace-nowrap text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Mezz<span class="hidden sm:inline">anine</span></button>
-        </div>
 
-        <button id="btnMobileViewMenu" type="button" class="lg:hidden pointer-events-auto px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] shadow-sm text-xs font-medium text-[var(--foreground)] cursor-pointer whitespace-nowrap">View ▾</button>
+      <div id="dropOverlay" class="cover hidden"><div>Drop an .xlsx, .csv or .tsv file to import notes</div></div>
 
-        <div id="viewTogglesGroup" class="hidden lg:flex pointer-events-auto flex-wrap items-center gap-1 p-1 rounded-lg bg-[var(--card)] border border-[var(--border)] shadow-sm text-xs w-full lg:w-auto">
-          <button id="tglCeilings" type="button" class="tgl-btn px-2 py-1 rounded-md font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Toggle coffered ceilings, skylight dome &amp; rotunda">Ceilings</button>
-          <button id="tglExplode" type="button" class="tgl-btn px-2 py-1 rounded-md font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Separate Mezzanine vertically above 1st Floor">Explode</button>
-          <button id="tglHideBoh" type="button" class="tgl-btn px-2 py-1 rounded-md font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Hide Back-of-House walls and slabs">Hide BOH</button>
-          <button id="tglNewCarpet" type="button" class="tgl-btn px-2 py-1 rounded-md font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Existing carpet (default) or the new CUK14811 carpet: rugs, borders, seams and roll numbers. New patterns are indicative.">New Carpet</button>
-          <button id="tglXray" type="button" class="tgl-btn px-2 py-1 rounded-md font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Make walls semi-transparent">X-Ray</button>
-          <button id="tglLabels" type="button" class="tgl-btn px-2 py-1 rounded-md font-medium cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]" title="Toggle room name badges">Labels</button>
-          <button id="tglPins" type="button" class="tgl-btn px-2 py-1 rounded-md font-medium cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]" title="Toggle 3D surface note pins">Pins</button>
+      <div class="bar bot">
+        <div id="presets" class="seg" role="group" aria-label="Go to a view">
+          <button data-preset="reset" class="preset-btn" type="button">Overview</button>
+          <button data-preset="top" class="preset-btn" type="button">Plan</button>
+          <button data-preset="lobby" class="preset-btn" type="button">Lobby</button>
+          <button data-preset="stair" class="preset-btn" type="button">Grand stair</button>
+          <button data-preset="top_stair" class="preset-btn" type="button">Top of stair</button>
+          <button data-preset="rotunda" class="preset-btn" type="button">Rotunda</button>
+          <button data-preset="concierge" class="preset-btn" type="button">Concierge</button>
+          <button data-preset="ballrooms" class="preset-btn" type="button">Ballrooms</button>
+          <button data-preset="vanderbilt" class="preset-btn" type="button">Vanderbilt</button>
         </div>
+        <div id="hint">Drag to orbit, right-drag to pan, click a surface to add a note</div>
       </div>
-
-      <!-- Picked Element Floating Chip -->
-      <div id="pickChip" class="hidden absolute top-12 left-2 right-2 sm:top-16 sm:left-3 sm:right-auto max-w-md pointer-events-auto z-20 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--primary)] shadow-md flex items-center gap-2 text-xs">
-        <span class="w-2.5 h-2.5 rounded-full bg-[var(--primary)] shrink-0"></span>
-        <span id="pickChipText" class="font-medium truncate flex-1 min-w-0"></span>
-        <button id="pickChipOpenNote" type="button" class="lg:hidden px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer shrink-0 whitespace-nowrap">+ Note</button>
-        <button id="pickChipCopyLink" type="button" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer shrink-0 whitespace-nowrap" title="Copy deep link to this 3D element">Link</button>
-        <button id="pickChipClear" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0 font-bold">×</button>
-      </div>
-
-      <!-- Drag-and-Drop Overlay for .xlsx / .csv -->
-      <div id="dropOverlay" class="hidden absolute inset-0 z-40 flex items-center justify-center bg-[var(--background)]/80 backdrop-blur-panel border-4 border-dashed border-[var(--primary)] pointer-events-none">
-        <div class="px-6 py-4 rounded-xl bg-[var(--card)] border border-[var(--primary)] shadow-lg text-center space-y-1">
-          <div class="text-sm font-semibold text-[var(--primary)]">Drop Excel (.xlsx) or CSV/TSV to Import Notes</div>
-          <div class="text-xs text-[var(--muted-foreground)]">Public Space rows will be matched and pinned automatically</div>
-        </div>
-      </div>
-
-      <!-- Bottom Camera Presets & Legend -->
-      <div class="absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 flex flex-wrap items-end justify-between gap-2 pointer-events-none z-20">
-        <div class="pointer-events-auto flex flex-nowrap overflow-x-auto no-scrollbar max-w-full lg:flex-wrap lg:overflow-visible items-center gap-1 p-1 rounded-lg bg-[var(--card)] border border-[var(--border)] shadow-sm text-xs">
-          <button data-preset="iso" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap shrink-0">Iso</button>
-          <button data-preset="top" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap shrink-0">Top Plan</button>
-          <button data-preset="lobby" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap shrink-0">Lobby</button>
-          <button data-preset="stair" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap shrink-0">Grand Stair</button>
-          <button data-preset="top_stair" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap shrink-0">Top of Stair</button>
-          <button data-preset="concierge" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap shrink-0">Concierge</button>
-          <button data-preset="rotunda" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap shrink-0">Rotunda</button>
-          <button data-preset="ballrooms" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap shrink-0">Ballrooms</button>
-          <button data-preset="reset" class="preset-btn px-2 py-1 rounded font-medium hover:bg-[var(--secondary)] cursor-pointer border-l border-[var(--border)] pl-2 whitespace-nowrap shrink-0">Reset</button>
-        </div>
-
-        <div class="hidden xl:flex pointer-events-auto items-center gap-3 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] shadow-sm text-xs text-[var(--muted-foreground)]">
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[var(--warning)] inline-block"></span>GC Scope</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[var(--success)] inline-block"></span>Protect</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[var(--error)] inline-block"></span>Defect</span>
-          <span class="text-[var(--placeholder)]">Click surface: pin note · Drag: orbit · Shift/Right: pan</span>
-        </div>
-      </div>
-
-      <div id="toast" class="absolute bottom-12 sm:bottom-14 left-1/2 -translate-x-1/2 max-w-[92vw] px-3 py-1.5 rounded-md bg-[var(--card)] border border-[var(--border)] shadow-lg text-xs font-medium opacity-0 pointer-events-none transition-opacity z-50"></div>
+      <div id="toast" role="status"></div>
     </main>
 
-    <!-- Right Collapsible Area Report Sidebar (visible bottom-third split on mobile) -->
-    <aside id="reportPanel" class="flex w-full lg:w-[440px] xl:w-[470px] shrink-0 h-[34dvh] min-h-[210px] lg:h-full lg:min-h-0 border-t lg:border-t-0 lg:border-l border-[var(--border)] bg-[var(--card)] flex-col z-20">
-
-      <!-- Search + Filters + Accordion Controls -->
-      <div class="shrink-0 px-2.5 sm:px-3 py-1.5 sm:py-2.5 border-b border-[var(--border)] space-y-1.5 sm:space-y-2 bg-[var(--background)]/40">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)] truncate"><span class="sm:hidden">Conditions</span><span class="hidden sm:inline">Existing Conditions by Area</span></span>
-          <div class="flex items-center gap-1.5 text-xs shrink-0">
-            <span class="hidden sm:inline-flex items-center gap-1.5">
-              <button id="btnExpandAll" type="button" class="text-[var(--link)] hover:underline cursor-pointer">Expand all</button>
-              <span class="text-[var(--border)]">|</span>
-              <button id="btnCollapseAll" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Collapse all</button>
-            </span>
-            <button id="btnMobileFilters" type="button" class="lg:hidden px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] font-medium cursor-pointer">Filter</button>
-            <button id="btnResizePanelMobile" type="button" class="lg:hidden px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] font-medium cursor-pointer">Tall</button>
-            <button id="btnClosePanelMobile" type="button" class="lg:hidden px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium cursor-pointer">Hide</button>
-          </div>
+    <aside id="reportPanel">
+      <div class="ph">
+        <div class="r">
+          <h2><span id="kpiConditions">0</span> condition notes</h2>
+          <button id="btnExpandAll" type="button" class="lnk d">Expand all</button>
+          <button id="btnCollapseAll" type="button" class="lnk d">Collapse all</button>
+          <button id="btnResizePanelMobile" type="button" class="lnk m">Taller</button>
+          <button id="btnClosePanelMobile" type="button" class="lnk m">Hide</button>
         </div>
-        <div id="panelFilterWrap" class="hidden lg:block space-y-2">
-          <input id="searchInput" type="search" placeholder="Search area, element, wall, finish, Procore note…"
-            class="w-full px-2.5 py-1.5 text-xs rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
-          <div class="flex flex-wrap items-center gap-1 text-xs">
-            <button data-scope="ALL" class="scope-btn px-2 py-0.5 rounded-full font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">All</button>
-            <button data-scope="GC" class="scope-btn px-2 py-0.5 rounded-full font-medium cursor-pointer bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">GC Scope</button>
-            <button data-scope="PROTECT" class="scope-btn px-2 py-0.5 rounded-full font-medium cursor-pointer bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Protect</button>
-            <button data-scope="DEFECT" class="scope-btn px-2 py-0.5 rounded-full font-medium cursor-pointer bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Defects</button>
-            <button id="btnNotesOnly" type="button" class="px-2 py-0.5 rounded-full font-medium cursor-pointer bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Pinned Only</button>
-          </div>
+        <div id="sevs" role="group" aria-label="Filter notes by type">
+          <button type="button" class="sev-btn" data-sev="ALL" aria-pressed="true"><b></b>All</button>
+          <button type="button" class="sev-btn DEFECT" data-sev="DEFECT" aria-pressed="false"><b></b>Defect</button>
+          <button type="button" class="sev-btn VERIFY" data-sev="VERIFY" aria-pressed="false"><b></b>Verify</button>
+          <button type="button" class="sev-btn PROTECT" data-sev="PROTECT" aria-pressed="false"><b></b>Protect</button>
+          <button type="button" class="sev-btn INFO" data-sev="INFO" aria-pressed="false"><b></b>Info</button>
+        </div>
+        <div class="r">
+          <input id="searchInput" type="search" class="in" placeholder="Search rooms and notes" aria-label="Search rooms and notes" />
+        </div>
+        <div class="r d">
+          <select id="scopeSelect" class="in" aria-label="Scope of the area">
+            <option value="ALL">All areas</option><option value="GC">Areas in GC scope</option><option value="PROTECT">Protect-in-place areas</option>
+          </select>
+          <label class="ck"><input id="btnNotesOnly" type="checkbox" /> Pinned in 3D only</label>
         </div>
       </div>
-
-      <!-- Scrollable Collapsible Accordions -->
-      <div id="panelBody" class="flex-1 min-h-0 overflow-y-auto custom-scroll p-2 sm:p-2.5 space-y-2"></div>
-
-      <!-- Footer -->
-      <div class="hidden sm:flex shrink-0 px-3 py-1.5 sm:py-2 border-t border-[var(--border)] bg-[var(--background)]/40 items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-        <span id="modelStats" class="tabular-nums truncate">v12 GLB · Waiting…</span>
-        <button id="btnResetNotes" type="button" class="hover:text-[var(--foreground)] underline underline-offset-2 cursor-pointer shrink-0">Reset custom notes</button>
-      </div>
+      <div id="panelBody" class="scroll"></div>
+      <footer>
+        <span id="modelStats">Loading model</span>
+        <button id="btnResetNotes" type="button">Clear my notes</button>
+      </footer>
     </aside>
   </div>
 
-  <!-- Excel Sync Modal (Option 3: Zero-Sign-In .xlsx / .csv Sync + Deep Links) -->
-  <div id="excelSyncModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
-    <div class="w-full max-w-xl max-h-[90vh] overflow-y-auto custom-scroll rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-2xl p-4 sm:p-5 space-y-4">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h2 class="text-base font-semibold">Excel Sync (No Sign-In Required)</h2>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Sync Public Space notes with your SharePoint workbook via .xlsx, .csv, or TSV paste + clickable 3D links.</p>
-        </div>
-        <button id="btnCloseExcelModal" type="button" class="px-2 py-1 rounded text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer">Close</button>
+  <div id="excelSyncModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="xlT">
+    <div class="dlg scroll">
+      <div class="r">
+        <h2 id="xlT">Excel sync</h2>
+        <button id="btnCloseExcelModal" type="button" class="btn">Close</button>
       </div>
-
-      <!-- SharePoint Source Link -->
-      <div class="rounded-lg border border-[var(--border)] bg-[var(--background)]/60 p-3 space-y-2 text-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="font-semibold">1. SharePoint Pre-Construction Conditions Workbook</span>
-          <a href="https://centralinteriors.sharepoint.com/:x:/r/sites/CentralInteriorsInc/_layouts/15/Doc.aspx?sourcedoc=%7BCA206000-AA25-4D1E-A822-D4B430A61E96%7D&amp;file=Intercontental%20Barclay%20Pre-Construction%20Conditions%20Report%20(2).xlsx&amp;action=default&amp;mobileredirect=true&amp;wdslf=spodoclib-c&amp;wdwpf=doclib-t" target="_blank" rel="noopener noreferrer" class="font-medium text-[var(--primary)] hover:underline whitespace-nowrap">Open SharePoint Workbook ↗</a>
-        </div>
-        <ol class="list-decimal list-inside space-y-0.5 text-[var(--muted-foreground)]">
-          <li>Download a copy as <code>.xlsx</code> (or <code>.csv</code>) from SharePoint.</li>
-          <li>Drop it below — Public Space rows import automatically (guestroom rows skipped).</li>
-          <li>Export back to <code>.xlsx</code> or copy TSV to paste straight into SharePoint with clickable <strong>Open in 3D</strong> links.</li>
+      <p>Move public-space notes between this model and the SharePoint workbook. No sign-in needed here.</p>
+      <section>
+        <div class="r"><h3>1. Get the workbook</h3>
+          <a href="https://centralinteriors.sharepoint.com/:x:/r/sites/CentralInteriorsInc/_layouts/15/Doc.aspx?sourcedoc=%7BCA206000-AA25-4D1E-A822-D4B430A61E96%7D&amp;file=Intercontental%20Barclay%20Pre-Construction%20Conditions%20Report%20(2).xlsx&amp;action=default&amp;mobileredirect=true&amp;wdslf=spodoclib-c&amp;wdwpf=doclib-t" target="_blank" rel="noopener noreferrer">Open in SharePoint</a></div>
+        <ol>
+          <li>Download a copy from SharePoint as .xlsx or .csv.</li>
+          <li>Drop it below. Public-space rows import; guestroom rows are skipped.</li>
+          <li>Export it again, or paste the copied rows into SharePoint. Each row has an "Open in 3D" link.</li>
         </ol>
-      </div>
-
-      <!-- Import Zone -->
-      <div class="space-y-2">
-        <div class="flex items-center justify-between gap-2 text-xs">
-          <span class="font-semibold">2. Import Workbook (.xlsx, .csv, .tsv)</span>
-          <div class="flex items-center gap-3 text-[var(--muted-foreground)]">
-            <label class="inline-flex items-center gap-1 cursor-pointer"><input type="radio" name="excelImportMode" value="merge" checked /> Merge</label>
-            <label class="inline-flex items-center gap-1 cursor-pointer"><input type="radio" name="excelImportMode" value="replace" /> Replace custom</label>
-          </div>
-        </div>
-        <div id="excelDropZone" class="rounded-lg border-2 border-dashed border-[var(--border)] hover:border-[var(--primary)] bg-[var(--background)]/40 p-5 text-center cursor-pointer transition space-y-1">
-          <div class="text-sm font-medium">Drop <code>.xlsx</code> / <code>.csv</code> / <code>.tsv</code> here, or click to browse</div>
-          <div class="text-xs text-[var(--muted-foreground)]">Supports exported logs &amp; Central Interiors multi-column matrices (e.g., Water Damage?, Hairline crack(s)?, Note(s))</div>
+      </section>
+      <section>
+        <div class="r"><h3>2. Import</h3>
+          <div class="r">
+            <label class="ck"><input type="radio" name="excelImportMode" value="merge" checked /> Add to my notes</label>
+            <label class="ck"><input type="radio" name="excelImportMode" value="replace" /> Replace my notes</label>
+          </div></div>
+        <div id="excelDropZone">
+          <strong>Drop a file here, or click to browse</strong>
+          <p>.xlsx, .csv or .tsv: exported logs or the Central Interiors conditions matrix</p>
           <input id="excelFileInput" type="file" accept=".xlsx,.csv,.tsv" class="hidden" />
         </div>
-        <div id="excelImportStatus" class="hidden rounded-md px-3 py-2 text-xs border border-[var(--border)] bg-[var(--background)]/60"></div>
-      </div>
-
-      <!-- Export Actions -->
-      <div class="space-y-2">
-        <div class="text-xs font-semibold">3. Export Back to SharePoint / Excel (with Clickable 3D Links)</div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <button id="btnExportXlsx" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer text-center">Download .xlsx<br/><span class="opacity-80 font-normal">2 Tabs + Hyperlinks</span></button>
-          <button id="btnModalExportCsv" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer text-center">Download .csv<br/><span class="text-[var(--muted-foreground)] font-normal">Includes Open_in_3D</span></button>
-          <button id="btnCopyTsv" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer text-center">Copy TSV<br/><span class="text-[var(--muted-foreground)] font-normal">Paste in SharePoint</span></button>
+        <div id="excelImportStatus" class="hidden" role="status"></div>
+      </section>
+      <section>
+        <h3>3. Export with 3D links</h3>
+        <div class="r" style="justify-content:flex-start">
+          <button id="btnExportXlsx" type="button" class="btn main">Download .xlsx</button>
+          <button id="btnModalExportCsv" type="button" class="btn">Download .csv</button>
+          <button id="btnCopyTsv" type="button" class="btn">Copy rows to paste</button>
         </div>
-      </div>
+      </section>
     </div>
   </div>
 
@@ -590,7 +625,7 @@ const ROOMS = [
 
 // Initial Existing Conditions (6 key items include exact 3D surface pins!)
 const INITIAL_CONDITIONS = [
-  { id: 'c1', roomId: '110', element: 'Entry Lobby — Marble Checkerboard Floor', category: 'Protection', severity: 'INFO', desc: 'Diagonal marble checkerboard polish, circular medallion inlay, fluted columns & skylight dome intact in Dec 14, 2026 photos.', ref: 'Lobby album 22491471 (50 photos, Dec 14-22, 2026)', pin: [-0.05, 0.03, 12.0], pinNormal: [0, 1, 0], elevM: 0.0, floor: '1F' },
+  { id: 'c1', roomId: '110', element: 'Entry Lobby — Marble Checkerboard Floor', category: 'Protection', severity: 'INFO', desc: 'Diagonal marble checkerboard polish, circular medallion inlay, fluted columns & skylight dome intact in Dec 14, 2026 photos.', ref: 'Lobby album 22491471 (50 photos, Dec 14-22, 2026)', pin: [2.45, 0.02, 11.0], pinNormal: [0, 1, 0], elevM: 0.0, floor: '1F' },
   { id: 'c2', roomId: '111', element: 'Lobby Breakout — Upright Piano', category: 'Protection', severity: 'PROTECT', desc: 'High-traffic zone with black upright piano, bench & Chesterfield banquette adjacent to Grand Stair staging. (Corrected in v8: earlier versions showed a baby grand.)', ref: 'Lobby album 22491471, photos 08 & 09', pin: [4.3, 1.29, 3.63], pinNormal: [0, 1, 0], elevM: 1.3, floor: '1F' },
   { id: 'c3', roomId: '120', element: 'Reception — Front Desk Pods', category: 'Protection', severity: 'PROTECT', desc: 'Active front desk pods w/ floor mats; protect stone counters & guest queue during Concierge zip-wall install.', ref: 'Existing Conditions - Lobby #4' },
   { id: 'c4', roomId: '130', element: 'Concierge — Blue Damask Panels', category: 'Wallcovering / Paint', severity: 'VERIFY', desc: 'Remove blue damask wall panels & install Maya Romanoff MR-CZ-3105-D (Mink/Dusk). Scope lists N/E/S walls, but the Dec 14, 2026 photos show damask on the plan north, east and west walls and painted GWB on the plan south wall. Confirm which walls get wallcovering before ordering.', ref: 'GC Scope 10/15; Concierge album 22491529, photos 01-03', pin: [18.24, 2.5, 0.7], pinNormal: [-1, 0, 0], elevM: 2.5, floor: '1F' },
@@ -600,7 +635,7 @@ const INITIAL_CONDITIONS = [
   { id: 'c8', roomId: '150', element: 'Picture Lamps / Lighting', category: 'Wallcovering / Paint', severity: 'VERIFY', desc: 'The Club Lounge album (14 photos, Dec 22, 2026) does not settle which two lower picture lamps GA-150-04 removes. Mark them on the walk.', ref: 'GA-150-04 RCP; Club album 22550129' },
   { id: 'c9', roomId: '160', element: 'Salon Carpet & Drapery', category: 'Flooring / Carpet', severity: 'INFO', desc: 'Finishes & rectangular crystal chandeliers intact; protect bifold doors & drapery during carpet demo.', ref: 'Barclay Salon (19 photos, Dec 14, 2026)' },
   { id: 'c10', roomId: '1F-WC', element: 'Interior Walls', category: 'Wallcovering / Paint', severity: 'VERIFY', desc: 'Verify existing wallcovering substrate & fixture protection prior to stripping; no standalone album yet.', ref: 'GC Scope 10/15' },
-  { id: 'c11', roomId: 'STAIR', element: 'Grand Stair — Brass Stair Rods & Runner', category: 'Protection', severity: 'PROTECT', desc: 'SALVAGE & RE-USE existing brass carpet stair rods & finials before carpet demo; install poly-wall around stair opening.', ref: 'GC Scope 10/15 + Grand Staircase #3', pin: [1.4, 2.45, -7.9], pinNormal: [0, 1, 0], elevM: 2.5, floor: '1F' },
+  { id: 'c11', roomId: 'STAIR', element: 'Grand Stair — Brass Stair Rods & Runner', category: 'Protection', severity: 'PROTECT', desc: 'SALVAGE & RE-USE existing brass carpet stair rods & finials before carpet demo; install poly-wall around stair opening.', ref: 'GC Scope 10/15 + Grand Staircase #3', pin: [1.4, 3.06, -7.9], pinNormal: [0, 1, 0], elevM: 3.06, floor: '1F' },
   { id: 'c12', roomId: 'STAIR', element: 'Grand Stair — Lobby Floor to Column', category: 'Field Markup', severity: 'INFO', desc: 'Field dimension 11\'-5" from stair spandrel to column plinth (Jason Brown, Dec 16). Model measures 11\'-4". Matches.', ref: 'Grand Staircase album 22491384, photo 35', pin: [2.03, 0.03, -4.9], pinNormal: [0, 1, 0], elevM: 0.0, floor: '1F' },
   { id: 'c13', roomId: '200', element: 'Pre-Function — Mirrored Columns', category: 'Protection', severity: 'PROTECT', desc: 'CRITICAL: Mask mirrored corridor columns, marble pedestals & oval rotunda dome wallcovering (REMAINS AS-IS).', ref: 'GC Scope 10/15 + Grand Staircase #25', pin: [9.37, 6.8, -2.12], pinNormal: [0, 0, 1], elevM: 2.0, floor: 'MZ' },
   { id: 'c14', roomId: '210', element: 'Painted Stile Above Wainscot', category: 'Pre-Existing Defect', severity: 'DEFECT', desc: 'Small puncture in the painted stile between a mirror bay and a damask panel, just above the wainscot. The photo has no location data, so the pin is approximate; mark the exact bay on the pre-punch walk.', ref: 'Empire album 22491754, IMG_2026_12_14_12_43_40_483.jpg', pin: [-5.8, 5.75, -26.95], pinNormal: [0, 0, 1], elevM: 1.0, floor: 'MZ' },
@@ -648,9 +683,10 @@ const state = {
   floor: 'ALL',
   scopeFilter: 'ALL',
   notesOnly: false,
+  sevFilter: 'ALL',
   search: '',
   selectedRoomId: null,
-  expandedRooms: new Set(['130', 'STAIR', '210']),
+  expandedRooms: new Set(),
   expandedScope: new Set(),
   pickedElement: null,   // { roomId, meshName, elementLabel, point, normal, elevM, floor }
   activeNoteId: null,
@@ -665,6 +701,32 @@ const state = {
   isLight: false
 };
 
+function initTheme() {
+  const b = document.getElementById('btnTheme'), h = document.documentElement;
+  b.addEventListener('click', () => {
+    const next = detectTheme() ? 'dark' : 'light';
+    h.classList.remove('light', 'dark'); h.classList.add(next);
+    try { localStorage.setItem('ic_barclay_theme', next); } catch (_) {}
+    state.isLight = next === 'light';
+  });
+  window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { state.isLight = detectTheme(); });
+}
+const SEVS = ['DEFECT', 'VERIFY', 'PROTECT', 'INFO'];
+const SEV_NAME = { DEFECT: 'Defect', VERIFY: 'Verify on site', PROTECT: 'Protect', INFO: 'Info' };
+const sevOf = c => SEVS.includes(c.severity) ? c.severity : 'INFO';
+// the open note, if it is in this list (a shared link can point at a note that only exists in the sender's browser)
+const openNote = () => allConditions().find(c => c.id === state.activeNoteId);
+const noteText = c => `${c.element || ''} ${c.category} ${c.desc} ${c.ref || ''}`.toLowerCase();
+const roomText = r => [r.code, r.name, r.sheet, r.procoreAlbum, ...r.scopeItems, ...r.protectItems].join(' ').toLowerCase();
+// notes of a room that pass the type, pinned and search filters
+function visibleNotes(r) {
+  const q = state.search.trim().toLowerCase();
+  let list = getRoomConditions(r.id);
+  if (state.sevFilter !== 'ALL') list = list.filter(c => sevOf(c) === state.sevFilter);
+  if (state.notesOnly) list = list.filter(c => Array.isArray(c.pin));
+  if (q && !roomText(r).includes(q)) list = list.filter(c => noteText(c).includes(q));
+  return list;
+}
 function allConditions() { return [...INITIAL_CONDITIONS, ...customConditions]; }
 function getRoomConditions(roomId) { return allConditions().filter(c => c.roomId === roomId); }
 function saveCustomConditions() {
@@ -791,8 +853,9 @@ function raycastScene(clientX, clientY) {
   let dx = pFar[0] - pNear[0], dy = pFar[1] - pNear[1], dz = pFar[2] - pNear[2];
   const dl = Math.hypot(dx, dy, dz) || 1;
   const rd = [dx / dl, dy / dl, dz / dl];
-  const ro = pNear;
-
+  return castRay(pNear, rd);
+}
+function castRay(ro, rd) {
   let bestT = Infinity, bestHit = null;
   for (const m of gpuMeshes) {
     if (state.floor !== 'ALL' && m.floor !== state.floor) continue;
@@ -962,7 +1025,7 @@ const overlay = document.getElementById('overlayLayer');
 const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
 
 const cam = { yaw: 0.68, pitch: 0.62, dist: 76, target: [1.0, 2.6, 0.0], tYaw: 0.68, tPitch: 0.62, tDist: 76, tTarget: [1.0, 2.6, 0.0] };
-let gpuMeshes = [], gridVao = null, gridCount = 0, pickVao = null;
+let gpuMeshes = [], pickVao = null;
 let meshProg = null, lineProg = null, uLocs = {}, lLocs = {};
 let viewW = 800, viewH = 600, curMVP = mat4Identity();
 
@@ -976,6 +1039,7 @@ function detectTheme() {
   return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
 }
 state.isLight = detectTheme();
+initTheme();
 window.addEventListener('themechange', () => { state.isLight = detectTheme(); });
 
 function compileShader(type, src) {
@@ -1070,6 +1134,27 @@ function initShaders() {
       return -100.0;
     }
 
+    uniform highp sampler2DShadow uShadowTex; uniform mat4 uShadowMat; uniform float uShadow;
+    uniform highp sampler2D uDepthTex; uniform sampler2D uAOTex; uniform float uAO;
+    float sunLit(vec3 q) {
+      vec3 s = (uShadowMat * vec4(q, 1.0)).xyz * 0.5 + 0.5; float l = 0.0;
+      s.x = clamp(s.x, 0.002, 0.998) * 0.5 + (uFloorIsMZ > 0.5 ? 0.5 : 0.0);
+      for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) l += texture(uShadowTex, vec3(s.x + float(x) * 0.00034, s.y + float(y) * 0.00068, s.z));
+      return l / 9.0;
+    }
+    float linZ(float d) { return 234.0 / (260.45 - (d * 2.0 - 1.0) * 259.55); }
+    float cornerAO() {                                        // half-size corner shading, matched back to this surface by depth
+      vec2 h = gl_FragCoord.xy * 0.5 - 0.5, f = fract(h); ivec2 c = ivec2(floor(h)), m = textureSize(uAOTex, 0) - 1;
+      float z = linZ(gl_FragCoord.z), s = 0.0, w = 0.0;
+      for (int i = 0; i < 4; i++) {
+        ivec2 o = ivec2(i & 1, i >> 1), q = clamp(c + o, ivec2(0), m);
+        float k = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y) + 0.01;
+        k /= 0.002 + abs(linZ(texelFetch(uDepthTex, q, 0).r) - z) / z;
+        s += texelFetch(uAOTex, q, 0).r * k; w += k;
+      }
+      return s / w;
+    }
+
     void main() {
       vec3 N = normalize(cross(dFdx(vWorldPos), dFdy(vWorldPos)));
       if (!gl_FrontFacing) N = -N;
@@ -1083,7 +1168,9 @@ function initShaders() {
       vec3 ambient = mix(uGroundTint, uSkyTint, hemi) * 0.58;
 
       float floorH = uFloorIsMZ > 0.5 ? (vLocalY - 4.80) : vLocalY - level1F(vWorldPos.xz + N.xz * 0.12);
-      float ao = mix(0.85, 1.0, clamp(floorH / 1.25, 0.0, 1.0));
+      float ao = mix(uAO > 0.5 ? 0.95 : 0.85, 1.0, clamp(floorH / 1.25, 0.0, 1.0));
+      float occ = uAO > 0.5 && uIsMirror < 0.5 ? cornerAO() : 1.0;
+      float lit = uShadow > 0.0 && ndl1 > 0.0 ? mix(1.0, sunLit(vec3(vWorldPos.x, vLocalY, vWorldPos.z) + N * 0.05), uShadow) : 1.0;
 
       vec3 base = uColor;
       float rough = uRoughness;
@@ -1309,8 +1396,8 @@ function initShaders() {
       if (uHasPick > 0.5) {
         float dp = length(vWorldPos - uPickPoint);
         float nm = max(dot(N, uPickNormal), 0.0);
-        float patchMask = (1.0 - smoothstep(0.0, 1.45, dp)) * smoothstep(0.45, 0.85, nm);
-        base = mix(base, S(vec3(0.22, 0.76, 1.0)), patchMask * 0.62);
+        float patchMask = (1.0 - smoothstep(0.30, 0.46, dp)) * smoothstep(0.45, 0.85, nm);
+        base = mix(base, S(vec3(0.22, 0.76, 1.0)), patchMask * 0.16);
       }
 
       vec3 H1 = normalize(L1 + V);
@@ -1324,7 +1411,7 @@ function initShaders() {
       vec3 envCol = mix(vec3(0.24, 0.26, 0.30), vec3(0.92, 0.95, 1.0), rHemi) * (0.78 + 0.22 * rStripe);
       float envWeight = uIsMirror > 0.5 ? 0.82 : (uMetallic > 0.65 ? (1.0 - rough) * 0.38 : 0.0);
 
-      vec3 col = base * (ambient + ndl1 * 0.68 + ndl2 * 0.26) * ao + specCol * spec;
+      vec3 col = base * (ambient * mix(0.88, 1.0, lit) * occ + ndl1 * 0.68 * mix(0.35, 1.0, lit) * mix(0.75, 1.0, occ) + ndl2 * 0.26 * mix(0.6, 1.0, occ)) * ao + specCol * spec * lit;
       col = mix(col, envCol * base, envWeight);
       col += uEmissive;
 
@@ -1333,7 +1420,7 @@ function initShaders() {
       outColor = vec4(col, uAlpha);
     }`;
   meshProg = linkProgram(meshVS, meshFS);
-  ['uMVP','uYOffset','uColor','uEmissive','uAlpha','uMetallic','uRoughness','uHighlight','uIsMirror','uTexEnabled','uTexType','uNewCarpet','uFloorIsMZ','uPickPoint','uPickNormal','uHasPick','uEyePos','uSkyTint','uGroundTint']
+  ['uMVP','uYOffset','uColor','uEmissive','uAlpha','uMetallic','uRoughness','uHighlight','uIsMirror','uTexEnabled','uTexType','uNewCarpet','uFloorIsMZ','uPickPoint','uPickNormal','uHasPick','uEyePos','uSkyTint','uGroundTint','uShadowTex','uShadowMat','uShadow','uDepthTex','uAOTex','uAO']
     .forEach(k => { uLocs[k] = gl.getUniformLocation(meshProg, k); });
 
   const lineVS = `#version 300 es
@@ -1352,30 +1439,173 @@ function initShaders() {
 }
 
 function initHelpers() {
-  const verts = [];
-  const ext = 44, step = 4, y = -0.36;
-  for (let i = -ext; i <= ext; i += step) {
-    verts.push(i, y, -ext, i, y, ext);
-    verts.push(-ext, y, i, ext, y, i);
-  }
-  gridVao = gl.createVertexArray();
-  gl.bindVertexArray(gridVao);
-  const gBuf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, gBuf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
-  gridCount = verts.length / 3;
-
   pickVao = gl.createVertexArray();
   gl.bindVertexArray(pickVao);
-  const pBuf = gl.createBuffer();
-  pickVao._buf = pBuf;
-  gl.bindBuffer(gl.ARRAY_BUFFER, pBuf);
+  pickVao._buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, pickVao._buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(300), gl.DYNAMIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
   gl.bindVertexArray(null);
+}
+
+/* ---------- Ground, sun shadows and corner shading ---------- */
+const SUN = [0.55, 0.85, 0.45].map(v => v / Math.hypot(0.55, 0.85, 0.45));
+const FOV_TAN = Math.tan(21 * Math.PI / 180), Z_NEAR = 0.45, Z_FAR = 260;
+const fx = { shadow: false, ao: false, slow: 0, shadowKey: '', mat: mat4Identity(), groundY: -0.4 };
+let eyePos = [0, 0, 0];
+
+const meshVisible = m => (state.floor === 'ALL' || m.floor === state.floor) && !(state.hideBoh && m.isBOH)
+  && (state.showCeilings || !m.isCeiling) && (m.layer !== 'new' || state.newCarpet);
+const meshSolid = m => !m.isGlass && !(state.xray && m.isWall);
+const bgColor = () => state.isLight ? [0.914, 0.910, 0.894] : [0.098, 0.098, 0.096];
+
+function makeTarget(w, h, tex, depth) {
+  const f = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, depth ? gl.DEPTH_ATTACHMENT : gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  if (depth) { gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); }
+  const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return { f, tex, w, h, ok };
+}
+function makeTex(unit, internal, w, h, filter) {
+  const t = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, internal, w, h);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  return t;
+}
+function locs(prog, names) { const o = {}; names.forEach(n => { o[n] = gl.getUniformLocation(prog, n); }); return o; }
+
+function initFx() {
+  const LINZ = `float linZ(float d) { return ${(2 * Z_NEAR * Z_FAR).toFixed(3)} / (${(Z_FAR + Z_NEAR).toFixed(3)} - (d * 2.0 - 1.0) * ${(Z_FAR - Z_NEAR).toFixed(3)}); }`;
+  const FULL = `#version 300 es
+    void main() { gl_Position = vec4(vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0), 0.0, 1.0); }`;
+  fx.depth = linkProgram(`#version 300 es
+    precision highp float; layout(location = 0) in vec3 aPos; uniform mat4 uMVP; uniform float uYOffset;
+    void main() { gl_Position = uMVP * vec4(aPos + vec3(0.0, uYOffset, 0.0), 1.0); }`, `#version 300 es
+    precision mediump float; void main() {}`);
+  fx.depthL = locs(fx.depth, ['uMVP', 'uYOffset']);
+  fx.occ = linkProgram(FULL, `#version 300 es
+    precision highp float; uniform highp sampler2D uDepth; uniform vec2 uTan; uniform float uRad; out vec4 o;
+    ${LINZ}
+    vec2 sz;
+    vec3 P(ivec2 c) { c = clamp(c, ivec2(0), ivec2(sz) - 1); float z = linZ(texelFetch(uDepth, c, 0).r); return vec3(((vec2(c) + 0.5) / sz * 2.0 - 1.0) * uTan * z, z); }
+    void main() {
+      sz = vec2(textureSize(uDepth, 0)); ivec2 c = ivec2(gl_FragCoord.xy); vec3 p = P(c);
+      if (p.z > 240.0) { o = vec4(1.0); return; }
+      vec3 r = P(c + ivec2(1, 0)) - p, l = p - P(c - ivec2(1, 0)), u = P(c + ivec2(0, 1)) - p, d = p - P(c - ivec2(0, 1));
+      vec3 n = normalize(cross(abs(r.z) < abs(l.z) ? r : l, abs(u.z) < abs(d.z) ? u : d));
+      if (dot(n, p) > 0.0) n = -n;
+      float px = min(uRad / (p.z * uTan.y) * sz.y * 0.5, 70.0), rad = min(uRad, px * p.z * uTan.y * 2.0 / sz.y), r2 = rad * rad, s = 0.0;
+      float a0 = float((c.x & 3) * 4 + (c.y & 3) * 7 % 16) * 0.3927;
+      for (int i = 0; i < 14; i++) {
+        float t = (float(i) + 0.5) / 14.0, a = a0 + float(i) * 2.39996;
+        vec3 v = P(c + ivec2(vec2(cos(a), sin(a)) * px * sqrt(t))) - p;
+        float vv = dot(v, v), f = max(1.0 - vv / r2, 0.0);
+        s += f * max(dot(v, n) - 0.012 - 0.0022 * p.z, 0.0) / sqrt(vv + 0.0004);
+      }
+      o = vec4(clamp(1.0 - s / 14.0 * 2.6, 0.0, 1.0));
+    }`);
+  fx.occL = locs(fx.occ, ['uDepth', 'uTan', 'uRad']);
+  fx.blur = linkProgram(FULL, `#version 300 es
+    precision highp float; uniform highp sampler2D uDepth; uniform sampler2D uRaw; out vec4 o;
+    ${LINZ}
+    void main() {
+      ivec2 c = ivec2(gl_FragCoord.xy), m = textureSize(uDepth, 0) - 1; float z = linZ(texelFetch(uDepth, c, 0).r), s = 0.0, w = 0.0;
+      for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
+        ivec2 q = clamp(c + ivec2(x, y), ivec2(0), m);
+        float k = max(0.0001, 1.0 - abs(linZ(texelFetch(uDepth, q, 0).r) - z) / (0.02 * z + 0.04));
+        s += texelFetch(uRaw, q, 0).r * k; w += k;
+      }
+      o = vec4(s / w);
+    }`);
+  fx.blurL = locs(fx.blur, ['uDepth', 'uRaw']);
+  fx.ground = linkProgram(`#version 300 es
+    precision highp float; uniform mat4 uMVP; uniform float uY; out vec3 w;
+    void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0; w = vec3(q.x * 130.0, uY, q.y * 130.0); gl_Position = uMVP * vec4(w, 1.0); }`, `#version 300 es
+    precision highp float; precision highp sampler2DShadow; in vec3 w; uniform sampler2DShadow uShadowTex; uniform mat4 uShadowMat; uniform float uShadow; uniform vec3 uBg, uCol; out vec4 o;
+    void main() {
+      vec3 s = (uShadowMat * vec4(w, 1.0)).xyz * 0.5 + 0.5; float lit = 1.0;
+      if (uShadow > 0.0 && s.x > 0.0 && s.x < 1.0 && s.y > 0.0 && s.y < 1.0) {
+        lit = 0.0; for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) lit += texture(uShadowTex, vec3(min(s.x, 0.998) * 0.5 + float(x) / 1700.0, s.y + float(y) / 850.0, s.z - 0.001)) / 25.0;
+      }
+      o = vec4(mix(uCol * mix(1.0 - uShadow, 1.0, lit), uBg, smoothstep(34.0, 88.0, length(w.xz))), 1.0);
+    }`);
+  fx.groundL = locs(fx.ground, ['uMVP', 'uY', 'uShadowTex', 'uShadowMat', 'uShadow', 'uBg', 'uCol']);
+  fx.empty = gl.createVertexArray();
+  // sun shadow map: 1st floor in the left half, mezzanine in the right half, so lifting the mezzanine changes nothing
+  const st = makeTex(1, gl.DEPTH_COMPONENT24, 4096, 2048, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+  fx.sh = makeTarget(4096, 2048, st, true);
+  fx.shadow = fx.sh.ok;
+  resizeFx();
+}
+function resizeFx() {
+  if (!fx.occ) return;
+  const w = Math.max(2, canvas.width >> 1), h = Math.max(2, canvas.height >> 1);
+  if (fx.z && fx.z.w === w && fx.z.h === h) return;
+  for (const t of [fx.z, fx.raw, fx.out]) if (t) { gl.deleteFramebuffer(t.f); gl.deleteTexture(t.tex); }
+  fx.z = makeTarget(w, h, makeTex(2, gl.DEPTH_COMPONENT24, w, h, gl.NEAREST), true);
+  fx.raw = makeTarget(w, h, makeTex(4, gl.R8, w, h, gl.NEAREST));
+  fx.out = makeTarget(w, h, makeTex(3, gl.R8, w, h, gl.NEAREST));
+  fx.ao = !fx.tooSlow && fx.z.ok && fx.raw.ok && fx.out.ok;
+}
+function drawDepth(list, mvp, lift) {
+  gl.uniformMatrix4fv(fx.depthL.uMVP, false, mvp);
+  for (const m of list) {
+    gl.uniform1f(fx.depthL.uYOffset, lift && m.floor === 'MZ' ? state.explodeY : 0);
+    gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0);
+  }
+}
+function sunMatrix() {
+  const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+  const view = mat4LookAt([SUN[0] * 90, SUN[1] * 90, SUN[2] * 90], [0, 0, 0], [0, 1, 0]);
+  fx.groundY = Math.min(...gpuMeshes.map(m => m.aabb[1])) - 0.03;
+  for (const m of gpuMeshes) for (let i = 0; i < 8; i++) {
+    const q = [m.aabb[i & 1 ? 3 : 0], m.aabb[i & 2 ? 4 : 1], m.aabb[i & 4 ? 5 : 2]];
+    for (let k = 0; k < 3; k++) { const v = view[k] * q[0] + view[4 + k] * q[1] + view[8 + k] * q[2] + view[12 + k]; b[k] = Math.min(b[k], v); b[3 + k] = Math.max(b[3 + k], v); }
+  }
+  const o = mat4Identity(), pad = 0.5;
+  for (let k = 0; k < 3; k++) { const lo = b[k] - pad, hi = b[3 + k] + pad, s = 2 / (hi - lo); o[k * 5] = k === 2 ? -s : s; o[12 + k] = (k === 2 ? 1 : -1) * (hi + lo) / (hi - lo); }
+  fx.mat = mat4Mul(o, view);
+}
+// draws the shadow map (only when what is visible changes) and the corner shading for this camera
+function drawFxPasses(list) {
+  gl.disable(gl.BLEND); gl.depthMask(true);
+  const key = [state.floor, state.hideBoh, state.xray, state.newCarpet, gpuMeshes.length].join();
+  if (fx.shadow && fx.shadowKey !== key) {
+    fx.shadowKey = key; sunMatrix();
+    gl.useProgram(fx.depth); gl.bindFramebuffer(gl.FRAMEBUFFER, fx.sh.f); gl.viewport(0, 0, 4096, 2048); gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2.5, 4.0);
+    const cast = gpuMeshes.filter(m => meshVisible(m) && meshSolid(m) && !m.isCeiling);
+    ['1F', 'MZ'].forEach((f, i) => { gl.viewport(i * 2048, 0, 2048, 2048); drawDepth(cast.filter(m => m.floor === f), fx.mat, false); });
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+  }
+  if (fx.ao) {
+    gl.useProgram(fx.depth); gl.bindFramebuffer(gl.FRAMEBUFFER, fx.z.f); gl.viewport(0, 0, fx.z.w, fx.z.h); gl.clear(gl.DEPTH_BUFFER_BIT);
+    drawDepth(list, curMVP, true);
+    gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(fx.empty);
+    gl.useProgram(fx.occ); gl.bindFramebuffer(gl.FRAMEBUFFER, fx.raw.f);
+    gl.uniform1i(fx.occL.uDepth, 2); gl.uniform2f(fx.occL.uTan, FOV_TAN * viewW / viewH, FOV_TAN); gl.uniform1f(fx.occL.uRad, Math.min(1.5, 0.4 + cam.dist * 0.016));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.useProgram(fx.blur); gl.bindFramebuffer(gl.FRAMEBUFFER, fx.out.f);
+    gl.uniform1i(fx.blurL.uDepth, 2); gl.uniform1i(fx.blurL.uRaw, 4);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.enable(gl.DEPTH_TEST);
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+}
+// sun shadows read well from above and get in the way inside a room, so they fade out up close and with ceilings on
+const shadowAmount = () => fx.shadow && !state.showCeilings ? Math.min(1, Math.max(0, (cam.dist - 6) / 14)) : 0;
+function drawGround() {
+  const L = fx.groundL, c = state.isLight ? [0.965, 0.960, 0.945] : [0.150, 0.149, 0.146];
+  gl.useProgram(fx.ground); gl.bindVertexArray(fx.empty);
+  gl.uniformMatrix4fv(L.uMVP, false, curMVP); gl.uniform1f(L.uY, fx.groundY); gl.uniform1i(L.uShadowTex, 1);
+  gl.uniformMatrix4fv(L.uShadowMat, false, fx.mat); gl.uniform1f(L.uShadow, state.floor === 'MZ' ? 0 : shadowAmount() * 0.3);
+  gl.uniform3fv(L.uBg, bgColor()); gl.uniform3fv(L.uCol, c);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 
 function drawSurfaceReticle(pt, nrm, colorRGBA) {
@@ -1384,7 +1614,7 @@ function drawSurfaceReticle(pt, nrm, colorRGBA) {
   let tx = up[1]*nrm[2] - up[2]*nrm[1], ty = up[2]*nrm[0] - up[0]*nrm[2], tz = up[0]*nrm[1] - up[1]*nrm[0];
   const tl = Math.hypot(tx, ty, tz) || 1; tx/=tl; ty/=tl; tz/=tl;
   const bx = nrm[1]*tz - nrm[2]*ty, by = nrm[2]*tx - nrm[0]*tz, bz = nrm[0]*ty - nrm[1]*tx;
-  const segs = 28, r = 0.45, eps = 0.04;
+  const segs = 56, r = 0.45, eps = 0.04;
   const arr = [];
   for (let i = 0; i < segs; i++) {
     const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
@@ -1397,7 +1627,7 @@ function drawSurfaceReticle(pt, nrm, colorRGBA) {
       );
     }
   }
-  arr.push(pt[0], pt[1], pt[2], pt[0] + nrm[0]*0.9, pt[1] + nrm[1]*0.9, pt[2] + nrm[2]*0.9);
+  arr.push(pt[0], pt[1], pt[2], pt[0] + nrm[0]*0.18, pt[1] + nrm[1]*0.18, pt[2] + nrm[2]*0.18);
   gl.useProgram(lineProg);
   gl.uniformMatrix4fv(lLocs.uMVP, false, curMVP);
   gl.uniform3f(lLocs.uOffset, 0, 0, 0);
@@ -1457,7 +1687,7 @@ async function decodePayload() {
     });
   }
   document.getElementById('modelStats').textContent =
-    `v12 GLB · ${gpuMeshes.length} meshes · ${Math.round(totalTris).toLocaleString()} tris`;
+    `v13 model · ${gpuMeshes.length} meshes · ${Math.round(totalTris).toLocaleString()} tris`;
 }
 
 function resizeCanvas() {
@@ -1466,6 +1696,7 @@ function resizeCanvas() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = Math.floor(viewW * dpr); canvas.height = Math.floor(viewH * dpr);
   gl.viewport(0, 0, canvas.width, canvas.height);
+  resizeFx(); lastKey = '';
 }
 
 /* ============================================================================
@@ -1558,7 +1789,8 @@ function updatePickChip() {
   if (!state.pickedElement) { chip.classList.add('hidden'); return; }
   const r = ROOMS.find(x => x.id === state.pickedElement.roomId);
   document.getElementById('pickChipText').textContent =
-    `${r ? r.code : ''} ${state.pickedElement.elementLabel} (+${fmtElevFt(state.pickedElement.elevM)})`;
+    `${state.pickedElement.elementLabel}, ${fmtElevFt(state.pickedElement.elevM)} above floor`;
+  document.getElementById('pickChipOpenNote').textContent = openNote() ? 'Read note' : 'Add note';
   chip.classList.remove('hidden');
 }
 
@@ -1566,20 +1798,23 @@ function setCeilings(on) {
   state.showCeilings = !!on;
   syncToggleStyle(document.getElementById('tglCeilings'), state.showCeilings);
 }
+const fitDist = d => Math.min(150, Math.max(d * 0.8, d * viewH / viewW));
 function applyPreset(name) {
+  state.activeNoteId = state.selectedRoomId = null; state.pickedElement = null; updatePickChip(); renderPanel();
+  document.getElementById('panelBody').scrollTop = 0;
   if (name === 'iso' || name === 'reset') {
     if (name === 'reset') setCeilings(false);
-    cam.tYaw = 0.68; cam.tPitch = 0.62; cam.tDist = 76;
+    cam.tYaw = 0.68; cam.tPitch = 0.72; cam.tDist = fitDist(126);
     cam.tTarget = [1.0, state.explode ? 6.5 : 2.6, 0.0];
   } else if (name === 'top') {
-    setCeilings(false); cam.tYaw = 0.0; cam.tPitch = 1.51; cam.tDist = 82;
+    setCeilings(false); cam.tYaw = 0.0; cam.tPitch = 1.51; cam.tDist = fitDist(106);
     cam.tTarget = [0.0, state.floor === 'MZ' ? 5.0 : 2.0, 0.0];
   } else if (name === 'lobby') {
     setFloor('1F'); setCeilings(true);
     cam.tYaw = 0.40; cam.tPitch = 0.09; cam.tDist = 11.5; cam.tTarget = [0.2, 2.2, 10.5];
   } else if (name === 'stair') {
     setFloor('ALL'); setCeilings(true);
-    cam.tYaw = 0.22; cam.tPitch = 0.14; cam.tDist = 11.0; cam.tTarget = [1.4, 2.4, -7.6];
+    cam.tYaw = 0.62; cam.tPitch = 0.14; cam.tDist = 11.0; cam.tTarget = [1.4, 2.4, -7.6];
   } else if (name === 'top_stair') {
     setFloor('ALL'); setCeilings(true);
     cam.tYaw = 1.571; cam.tPitch = 0.357; cam.tDist = 8.01; cam.tTarget = [-1.0, 3.6, -7.9];
@@ -1588,7 +1823,11 @@ function applyPreset(name) {
     cam.tYaw = -0.25; cam.tPitch = 0.24; cam.tDist = 6.0; cam.tTarget = [15.7, 1.4, 2.2];
   } else if (name === 'rotunda') {
     setFloor('ALL'); setCeilings(true);
-    cam.tYaw = 0.55; cam.tPitch = 0.10; cam.tDist = 10.5; cam.tTarget = [0.2, 6.2, -6.2];
+    cam.tYaw = 1.25; cam.tPitch = -0.24; cam.tDist = 6.0; cam.tTarget = [-1.0, 7.7, -6.1];   // the old camera sat inside a wall
+  } else if (name === 'vanderbilt') {
+    setFloor('MZ'); setCeilings(false);
+    const v = ROOMS.find(r => r.id === '230-V').cam;
+    cam.tYaw = v.yaw; cam.tPitch = v.pitch; cam.tDist = v.dist; cam.tTarget = [...v.target];
   } else if (name === 'ballrooms') {
     setFloor('MZ'); setCeilings(false);
     cam.tYaw = 0.78; cam.tPitch = 0.68; cam.tDist = 52; cam.tTarget = [0.0, 5.4, -3.0];
@@ -1601,14 +1840,13 @@ function applyPreset(name) {
 let roomLabelEls = new Map();
 let pinEls = [];
 // Roll numbers from the CUK14811 installation plan (shown with New Carpet on)
-const CARPET_ROLLS = [
-  { t: 'Empire · Rolls 1–4', p: [0, 4.9, -20.7], f: 'MZ' }, { t: 'Grand · Rolls 5–10', p: [-2.3, 4.9, 13.4], f: 'MZ' },
-  { t: 'Rockefeller · Roll 11', p: [27.1, 4.9, -23.4], f: 'MZ' }, { t: 'Morgan · Rolls 11E, 12', p: [21.8, 4.9, 12.3], f: 'MZ' },
-  { t: 'Vanderbilt · Rolls 13–14', p: [28.1, 4.9, 8.0], f: 'MZ' }, { t: 'Astor · Rolls 13–15', p: [24.7, 4.9, 26.0], f: 'MZ' },
-  { t: 'Pre-Function · Rolls 16–23', p: [11.2, 4.9, -5.5], f: 'MZ' }, { t: 'Salon · Rolls 24–27', p: [3.55, 0.1, -22.2], f: '1F' },
-  { t: 'Stair & corridor · Rolls 28–29', p: [-8.5, 1.7, -6.0], f: '1F' }
-];
-let rollEls = [];
+const CARPET_ROLLS = {
+  210: 'Rolls 1–4', 220: 'Rolls 5–10', '230-R': 'Roll 11', '230-M': 'Rolls 11E, 12', '230-V': 'Rolls 13–14',
+  '230-A': 'Rolls 13–15', 200: 'Rolls 16–23', 160: 'Rolls 24–27', STAIR: 'Rolls 28–29'
+};
+const roomLabel = r => r.name.replace(/ \(.*\)$/, '');
+let rollsShown = false;
+const topBar = document.querySelector('.bar.top'), tip = document.createElement('div'); tip.id = 'tip'; tip.hidden = true;
 
 function buildOverlayElements() {
   overlay.innerHTML = '';
@@ -1616,75 +1854,87 @@ function buildOverlayElements() {
   for (const r of ROOMS) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'room-pill flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium shadow-md border cursor-pointer whitespace-nowrap bg-[var(--card)] border-[var(--border)] text-[var(--foreground)]';
-    btn.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0 ${r.scopeStatus === 'GC' ? 'bg-[var(--warning)]' : 'bg-[var(--success)]'}"></span><span>${escapeHtml(r.code + ' ' + r.name)}</span>`;
+    btn.className = 'room-pill';
+    btn._r = r; btn.textContent = roomLabel(r);
     btn.addEventListener('click', e => { e.stopPropagation(); focusRoom(r.id); });
     overlay.appendChild(btn);
     roomLabelEls.set(r.id, btn);
   }
-  rollEls = CARPET_ROLLS.map(c => {
-    const el = document.createElement('div');
-    el.className = 'absolute px-1.5 py-0.5 rounded text-xs font-medium whitespace-nowrap border shadow-md bg-[var(--card)] text-[var(--foreground)] border-[var(--error)]';
-    el.style.transform = 'translate(-50%, 60%)'; el.style.display = 'none'; el.textContent = c.t;
-    overlay.appendChild(el);
-    return { c, el };
-  });
+  overlay.appendChild(tip);
   rebuildSurfacePins();
 }
 
 function rebuildSurfacePins() {
   pinEls.forEach(p => p.el.remove());
-  pinEls = [];
-  for (const c of allConditions()) {
-    if (!Array.isArray(c.pin)) continue;
+  const rank = c => SEVS.indexOf(sevOf(c));
+  pinEls = allConditions().filter(c => Array.isArray(c.pin)).sort((a, b) => rank(a) - rank(b)).map(c => {
     const el = document.createElement('button');
     el.type = 'button';
-    const bg = c.severity === 'DEFECT' ? 'bg-[var(--error)] border-[var(--card)]'
-      : c.severity === 'VERIFY' ? 'bg-[var(--warning)] border-[var(--card)]'
-      : c.severity === 'PROTECT' ? 'bg-[var(--success)] border-[var(--card)]'
-      : 'bg-[var(--primary)] border-[var(--card)]';
-    el.className = `surface-pin w-4 h-4 rounded-full border-2 shadow-md cursor-pointer ${bg}`;
-    el.title = `${c.element || c.category}: ${c.desc}`;
-    el.addEventListener('click', e => { e.stopPropagation(); focusNote(c); });
+    el.setAttribute('aria-label', c.element || c.category);
+    const o = { c, el, n: 1, r: ROOMS.find(x => x.id === c.roomId) };
+    el.addEventListener('click', e => {
+      e.stopPropagation(); tip.hidden = true;
+      if (o.n > 1 && cam.tDist > 6) { cam.tTarget = [c.pin[0], c.pin[1] + (pinFloor(o) === 'MZ' ? state.explodeY : 0), c.pin[2]]; cam.tDist = Math.max(5, cam.tDist * 0.4); }
+      else focusNote(c);
+    });
+    el.addEventListener('pointerenter', () => { tip.textContent = o.n > 1 ? `${o.n} notes here. Click to zoom in.` : (c.element || c.category); tip.hidden = false; tip.style.left = Math.min(viewW - 130, Math.max(130, parseFloat(el.style.left))) + 'px'; tip.style.top = Math.max(70, parseFloat(el.style.top)) + 'px'; });
+    el.addEventListener('pointerleave', () => { tip.hidden = true; });
     overlay.appendChild(el);
-    pinEls.push({ c, el });
-  }
-  document.getElementById('kpiConditions').textContent = allConditions().length;
+    return o;
+  });
+  const all = allConditions();
+  document.getElementById('kpiConditions').textContent = all.length;
+  document.querySelectorAll('.sev-btn').forEach(b => { b.firstChild.textContent = b.dataset.sev === 'ALL' ? all.length : all.filter(c => sevOf(c) === b.dataset.sev).length; });
+  lastKey = '';                                              // redraw even if the camera has not moved
 }
+const pinFloor = o => o.c.floor || (o.r ? o.r.floor : '1F');
 
 function updateOverlay() {
+  const boxes = [];                                          // screen boxes already taken, so names and pins never stack up
+  const sel = state.selectedRoomId, top = topBar.offsetHeight + 18;       // names stay clear of the toolbars
+  // pins first: nearby ones merge into one counted pin (worst type wins, the open note always shows)
+  const placed = [];
+  const list = state.activeNoteId ? [...pinEls].sort((a, b) => (b.c.id === state.activeNoteId) - (a.c.id === state.activeNoteId)) : pinEls;
+  for (const o of list) {
+    const fl = pinFloor(o), c = o.c;
+    const show = state.showPins && (state.floor === 'ALL' || state.floor === fl) && (state.sevFilter === 'ALL' || sevOf(c) === state.sevFilter);
+    const p = show ? projectPoint(curMVP, c.pin[0], c.pin[1] + (fl === 'MZ' ? state.explodeY : 0), c.pin[2], viewW, viewH) : null;
+    o.n = 0;
+    if (!p || p.x < -20 || p.x > viewW + 20 || p.y < -20 || p.y > viewH + 20) { o.el.style.display = 'none'; continue; }
+    const near = placed.find(q => q.o.c.id !== state.activeNoteId && Math.hypot(q.x - p.x, q.y - p.y) < 24);
+    if (near) { near.o.n++; near.dim = near.dim && !!o.occ; o.el.style.display = 'none'; continue; }
+    o.n = 1; placed.push({ o, x: p.x, y: p.y, dim: !!o.occ });
+  }
+  for (const { o, x, y, dim } of placed) {
+    const cls = `surface-pin ${sevOf(o.c)}${o.c.id === state.activeNoteId ? ' on' : o.n > 1 ? ' many' : ''}${dim && o.c.id !== state.activeNoteId ? ' dim' : ''}`;
+    if (o.el.className !== cls) o.el.className = cls;
+    const t = o.n > 1 ? String(o.n) : ''; if (o.el.textContent !== t) o.el.textContent = t;
+    o.el.style.display = ''; o.el.style.left = `${x.toFixed(1)}px`; o.el.style.top = `${y.toFixed(1)}px`;
+    boxes.push([x - 13, y - 13, x + 13, y + 13]);
+  }
+  const labels = [];
   for (const r of ROOMS) {
-    const btn = roomLabelEls.get(r.id);
-    if (!btn) continue;
-    const visFloor = state.floor === 'ALL' || state.floor === r.floor;
-    if (!visFloor || (!state.showLabels && state.selectedRoomId !== r.id)) { btn.style.display = 'none'; continue; }
-    const yOff = r.floor === 'MZ' ? state.explodeY : 0;
-    const p = projectPoint(curMVP, r.anchor[0], r.anchor[1] + yOff, r.anchor[2], viewW, viewH);
-    if (!p || p.x < -60 || p.x > viewW + 60 || p.y < -40 || p.y > viewH + 40) { btn.style.display = 'none'; continue; }
-    btn.style.display = 'flex';
-    btn.style.left = `${p.x.toFixed(1)}px`;
-    btn.style.top = `${p.y.toFixed(1)}px`;
-    btn.classList.toggle('active', state.selectedRoomId === r.id);
-    btn.style.borderColor = state.selectedRoomId === r.id ? 'var(--primary)' : '';
-    btn.style.opacity = (state.selectedRoomId && state.selectedRoomId !== r.id) ? '0.68' : '1';
+    const btn = roomLabelEls.get(r.id); if (!btn) continue;
+    const on = (state.floor === 'ALL' || state.floor === r.floor) && (state.showLabels || sel === r.id) && !(state.activeNoteId && cam.dist < 9) && !((state.floor === 'ALL' || state.showCeilings) && btn.occ && sel !== r.id);
+    const p = on ? projectPoint(curMVP, r.anchor[0], r.anchor[1] + (r.floor === 'MZ' ? state.explodeY : 0), r.anchor[2], viewW, viewH) : null;
+    if (!p || p.x < 0 || p.x > viewW || p.y < top + 24 || p.y > viewH - 62) { btn.style.display = 'none'; continue; }
+    labels.push({ r, btn, p, d: Math.hypot(r.anchor[0] - eyePos[0], r.anchor[1] - eyePos[1], r.anchor[2] - eyePos[2]) - (sel === r.id ? 1e4 : 0) - (r.sqft || 0) / 400 });
   }
-  for (const { c, el } of rollEls) {
-    const on = state.newCarpet && state.showLabels && (state.floor === 'ALL' || state.floor === c.f);
-    const p = on ? projectPoint(curMVP, c.p[0], c.p[1] + (c.f === 'MZ' ? state.explodeY : 0), c.p[2], viewW, viewH) : null;
-    el.style.display = p ? 'block' : 'none';
-    if (p) { el.style.left = `${p.x.toFixed(1)}px`; el.style.top = `${p.y.toFixed(1)}px`; }
+  if (rollsShown !== state.newCarpet) {                      // with the new carpet on, room names carry their roll numbers
+    rollsShown = state.newCarpet;
+    for (const [id, b] of roomLabelEls) { b.textContent = roomLabel(b._r) + (rollsShown && CARPET_ROLLS[id] ? ` · ${CARPET_ROLLS[id]}` : ''); b._w = 0; }
   }
-  for (const { c, el } of pinEls) {
-    const r = ROOMS.find(x => x.id === c.roomId);
-    const fl = c.floor || (r ? r.floor : '1F');
-    if (!state.showPins || (state.floor !== 'ALL' && state.floor !== fl)) { el.style.display = 'none'; continue; }
-    const yOff = fl === 'MZ' ? state.explodeY : 0;
-    const p = projectPoint(curMVP, c.pin[0], c.pin[1] + yOff, c.pin[2], viewW, viewH);
-    if (!p || p.x < -20 || p.x > viewW + 20 || p.y < -20 || p.y > viewH + 20) { el.style.display = 'none'; continue; }
-    el.style.display = 'block';
-    el.style.left = `${p.x.toFixed(1)}px`;
-    el.style.top = `${p.y.toFixed(1)}px`;
-    el.style.transform = state.activeNoteId === c.id ? 'translate(-50%, -50%) scale(1.45)' : 'translate(-50%, -50%)';
+  labels.sort((a, b) => a.d - b.d);
+  for (const { r, btn, p } of labels) {
+    btn.style.display = '';
+    const w = btn._w || (btn._w = btn.offsetWidth), h = 24;
+    const x = Math.min(viewW - w / 2 - 6, Math.max(w / 2 + 6, p.x));
+    const spot = [0, -26, 26, -52].map(dy => [x - w / 2 - 3, p.y - h + dy, x + w / 2 + 3, p.y + dy]).find(b => b[1] > top - 2 && !boxes.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]));
+    if (!spot && sel !== r.id) { btn.style.display = 'none'; continue; }
+    const box = spot || [x - w / 2, p.y - h, x + w / 2, p.y];
+    boxes.push(box);
+    btn.style.left = `${x.toFixed(1)}px`; btn.style.top = `${box[3].toFixed(1)}px`;
+    btn.classList.toggle('active', sel === r.id);
   }
 }
 
@@ -1692,112 +1942,105 @@ function updateOverlay() {
    7. RENDER LOOP
    ============================================================================ */
 let lastTime = performance.now();
+let lastKey = '', occQueue = [], hlRoom = null, hlStart = 0;
+const viewKey = () => [cam.yaw, cam.pitch, cam.dist, ...cam.target, state.explodeY].map(v => v.toFixed(4)).join()
+  + [state.floor, state.showCeilings, state.newCarpet, state.hideBoh, state.xray, state.showLabels, state.showPins, state.sevFilter, state.selectedRoomId, state.activeNoteId,
+     state.pickedElement ? state.pickedElement.point : '', state.isLight, canvas.width, canvas.height, pinEls.length, gpuMeshes.length, fx.ao].join();
 function render(now) {
-  const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
+  requestAnimationFrame(render);
+  const gap = now - lastTime, dt = Math.min(0.05, gap / 1000); lastTime = now;
   const k = 1.0 - Math.exp(-dt * 8.5);
-  cam.yaw += (cam.tYaw - cam.yaw) * k;
-  cam.pitch += (cam.tPitch - cam.pitch) * k;
-  cam.dist += (cam.tDist - cam.dist) * k;
-  for (let i = 0; i < 3; i++) cam.target[i] += (cam.tTarget[i] - cam.target[i]) * k;
-  const targetExplode = state.explode && state.floor === 'ALL' ? 10.5 : 0.0;
-  state.explodeY += (targetExplode - state.explodeY) * (1.0 - Math.exp(-dt * 7.5));
+  const ease = (a, b, f) => Math.abs(b - a) < 0.0004 ? b : a + (b - a) * f;
+  cam.yaw = ease(cam.yaw, cam.tYaw, k); cam.pitch = ease(cam.pitch, cam.tPitch, k); cam.dist = ease(cam.dist, cam.tDist, k);
+  for (let i = 0; i < 3; i++) cam.target[i] = ease(cam.target[i], cam.tTarget[i], k);
+  state.explodeY = ease(state.explodeY, state.explode && state.floor === 'ALL' ? 10.5 : 0.0, 1.0 - Math.exp(-dt * 7.5));
 
-  const eye = [
+  if (state.selectedRoomId !== hlRoom) { hlRoom = state.selectedRoomId; hlStart = now; }
+  const glow = hlRoom && !state.pickedElement ? Math.max(0, 1 - (now - hlStart) / 2200) : 0;   // the room lights up, then fades back to its true finishes
+  const key = viewKey() + (glow > 0 ? now : 0);
+  if (key === lastKey) {                                     // nothing moved: no redraw; check one pin at a time for walls in front of it
+    fx.slow = 0;
+    const o = occQueue.shift();
+    if (o) { o.occ = pinBlocked(o); if (!occQueue.length) updateOverlay(); }
+    return;
+  }
+  lastKey = key; occQueue = state.xray ? [] : [...(state.showPins ? pinEls : []), ...(state.showLabels && (state.floor === 'ALL' || state.showCeilings) ? [...roomLabelEls.values()].filter(b => state.showCeilings || b._r.floor === '1F') : [])];
+  if (state.xray) [...pinEls, ...roomLabelEls.values()].forEach(o => { o.occ = false; });
+  if (fx.ao && gap < 250) { fx.slow = gap > 55 ? fx.slow + 1 : 0; if (fx.slow > 24) { fx.tooSlow = true; fx.ao = false; } }
+
+  eyePos = [
     cam.target[0] + cam.dist * Math.cos(cam.pitch) * Math.sin(cam.yaw),
     cam.target[1] + cam.dist * Math.sin(cam.pitch),
     cam.target[2] + cam.dist * Math.cos(cam.pitch) * Math.cos(cam.yaw)
   ];
-  curMVP = mat4Mul(mat4Perspective(42 * Math.PI / 180, viewW / Math.max(1, viewH), 0.45, 260), mat4LookAt(eye, cam.target, [0, 1, 0]));
-
-  if (state.isLight) gl.clearColor(0.945, 0.955, 0.968, 1.0);
-  else gl.clearColor(0.068, 0.088, 0.122, 1.0);
-  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  curMVP = mat4Mul(mat4Perspective(42 * Math.PI / 180, viewW / Math.max(1, viewH), Z_NEAR, Z_FAR), mat4LookAt(eyePos, cam.target, [0, 1, 0]));
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
-
-  if (lineProg && gridVao) {
-    gl.useProgram(lineProg);
-    gl.uniformMatrix4fv(lLocs.uMVP, false, curMVP);
-    gl.uniform3f(lLocs.uOffset, 0, 0, 0);
-    gl.uniform4f(lLocs.uLineColor, state.isLight ? 0.72 : 0.22, state.isLight ? 0.76 : 0.28, state.isLight ? 0.82 : 0.38, state.isLight ? 0.55 : 0.45);
-    gl.bindVertexArray(gridVao);
-    gl.drawArrays(gl.LINES, 0, gridCount);
-  }
+  const shown = gpuMeshes.filter(meshVisible), solid = shown.filter(meshSolid), clear = shown.filter(m => !meshSolid(m));
+  drawFxPasses(solid);
+  gl.clearColor(...bgColor(), 1.0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  drawGround();
 
   const selRoom = state.selectedRoomId ? ROOMS.find(r => r.id === state.selectedRoomId) : null;
-  const selSet = new Set(selRoom ? selRoom.meshMatch : []);
-  const pulse = 0.55 + 0.45 * Math.sin(now * 0.0042);
+  const selSet = new Set(selRoom && glow > 0 ? selRoom.meshMatch : []);
+  // Picked point in current world space (accounting for the lifted mezzanine)
+  const pk = state.pickedElement, pkYOff = pk && pk.floor === 'MZ' ? state.explodeY : 0;
 
-  // Picked point in current world space (accounting for Explode offset)
-  const pk = state.pickedElement;
-  const pkYOff = pk && pk.floor === 'MZ' ? state.explodeY : 0;
-
-  if (meshProg && gpuMeshes.length) {
-    gl.useProgram(meshProg);
-    gl.uniformMatrix4fv(uLocs.uMVP, false, curMVP);
-    gl.uniform3f(uLocs.uEyePos, eye[0], eye[1], eye[2]);
-    gl.uniform1f(uLocs.uTexEnabled, 1.0);
-    gl.uniform1f(uLocs.uNewCarpet, state.newCarpet ? 1.0 : 0.0);
-    gl.uniform1f(uLocs.uHasPick, pk ? 1.0 : 0.0);
-    if (pk) {
-      gl.uniform3f(uLocs.uPickPoint, pk.point[0], pk.point[1] + pkYOff, pk.point[2]);
-      gl.uniform3f(uLocs.uPickNormal, pk.normal[0], pk.normal[1], pk.normal[2]);
-    }
-    if (state.isLight) { gl.uniform3f(uLocs.uSkyTint, 0.98, 0.99, 1.0); gl.uniform3f(uLocs.uGroundTint, 0.68, 0.66, 0.62); }
-    else { gl.uniform3f(uLocs.uSkyTint, 0.90, 0.94, 1.0); gl.uniform3f(uLocs.uGroundTint, 0.45, 0.42, 0.38); }
-
-    const transparentPass = [];
-    gl.depthMask(true); gl.disable(gl.BLEND);
-    for (const m of gpuMeshes) {
-      if (state.floor !== 'ALL' && m.floor !== state.floor) continue;
-      if (state.hideBoh && m.isBOH) continue;
-      if (!state.showCeilings && m.isCeiling) continue;
-      if (m.layer === 'new' && !state.newCarpet) continue;
-      const xrayWall = state.xray && m.isWall;
-      if (m.isGlass || xrayWall) { transparentPass.push({ m, xrayWall }); continue; }
-      gl.uniform1f(uLocs.uYOffset, m.floor === 'MZ' ? state.explodeY : 0);
-      gl.uniform3f(uLocs.uColor, m.color[0], m.color[1], m.color[2]);
-      gl.uniform3f(uLocs.uEmissive, m.emissive[0], m.emissive[1], m.emissive[2]);
-      gl.uniform1f(uLocs.uAlpha, 1.0);
-      gl.uniform1f(uLocs.uMetallic, m.metallic);
-      gl.uniform1f(uLocs.uRoughness, m.roughness);
-      gl.uniform1f(uLocs.uHighlight, (!pk && selSet.has(m.name)) ? pulse : 0.0);
-      gl.uniform1f(uLocs.uIsMirror, m.isMirror ? 1.0 : 0.0);
-      gl.uniform1f(uLocs.uTexType, m.texType);
-      gl.uniform1f(uLocs.uFloorIsMZ, m.floor === 'MZ' ? 1.0 : 0.0);
-      const isSlab = (m.name === '1F_Ground_Slab' || m.name === 'MZ_Floor_Slab');
-      if (isSlab) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.0, 1.0); }
-      gl.bindVertexArray(m.vao);
-      gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0);
-      if (isSlab) gl.disable(gl.POLYGON_OFFSET_FILL);
-    }
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-    for (const { m, xrayWall } of transparentPass) {
-      gl.uniform1f(uLocs.uYOffset, m.floor === 'MZ' ? state.explodeY : 0);
-      gl.uniform3f(uLocs.uColor, m.color[0], m.color[1], m.color[2]);
-      gl.uniform3f(uLocs.uEmissive, m.emissive[0], m.emissive[1], m.emissive[2]);
-      gl.uniform1f(uLocs.uAlpha, xrayWall ? 0.22 : m.alpha);
-      gl.uniform1f(uLocs.uMetallic, m.metallic);
-      gl.uniform1f(uLocs.uRoughness, m.roughness);
-      gl.uniform1f(uLocs.uHighlight, (!pk && selSet.has(m.name)) ? pulse : 0.0);
-      gl.uniform1f(uLocs.uIsMirror, m.isMirror ? 1.0 : 0.0);
-      gl.uniform1f(uLocs.uTexType, 0);
-      gl.uniform1f(uLocs.uFloorIsMZ, m.floor === 'MZ' ? 1.0 : 0.0);
-      const isSlab = (m.name === '1F_Ground_Slab' || m.name === 'MZ_Floor_Slab');
-      if (isSlab) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.0, 1.0); }
-      gl.bindVertexArray(m.vao);
-      gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0);
-      if (isSlab) gl.disable(gl.POLYGON_OFFSET_FILL);
-    }
-    gl.depthMask(true); gl.disable(gl.BLEND);
+  gl.useProgram(meshProg);
+  gl.uniformMatrix4fv(uLocs.uMVP, false, curMVP);
+  gl.uniform3f(uLocs.uEyePos, ...eyePos);
+  gl.uniform1f(uLocs.uTexEnabled, 1.0);
+  gl.uniform1f(uLocs.uNewCarpet, state.newCarpet ? 1.0 : 0.0);
+  gl.uniform1f(uLocs.uHasPick, pk ? 1.0 : 0.0);
+  if (pk) {
+    gl.uniform3f(uLocs.uPickPoint, pk.point[0], pk.point[1] + pkYOff, pk.point[2]);
+    gl.uniform3f(uLocs.uPickNormal, pk.normal[0], pk.normal[1], pk.normal[2]);
   }
+  gl.uniform3f(uLocs.uSkyTint, 0.98, 0.985, 0.99); gl.uniform3f(uLocs.uGroundTint, 0.66, 0.64, 0.60);
+  gl.uniform1i(uLocs.uShadowTex, 1); gl.uniform1i(uLocs.uDepthTex, 2); gl.uniform1i(uLocs.uAOTex, 3);
+  gl.uniformMatrix4fv(uLocs.uShadowMat, false, fx.mat); gl.uniform1f(uLocs.uShadow, shadowAmount());
 
-  // Draw crisp 3D cyan surface reticle on picked element
-  if (pk && lineProg && pickVao && (state.floor === 'ALL' || state.floor === pk.floor)) {
-    drawSurfaceReticle([pk.point[0], pk.point[1] + pkYOff, pk.point[2]], pk.normal, [0.22, 0.78, 1.0, 0.95]);
+  const draw = (m, alpha, tex) => {
+    gl.uniform1f(uLocs.uYOffset, m.floor === 'MZ' ? state.explodeY : 0);
+    gl.uniform3fv(uLocs.uColor, m.color);
+    gl.uniform3fv(uLocs.uEmissive, m.emissive);
+    gl.uniform1f(uLocs.uAlpha, alpha);
+    gl.uniform1f(uLocs.uMetallic, m.metallic);
+    gl.uniform1f(uLocs.uRoughness, m.roughness);
+    gl.uniform1f(uLocs.uHighlight, selSet.has(m.name) ? glow : 0.0);
+    gl.uniform1f(uLocs.uIsMirror, m.isMirror ? 1.0 : 0.0);
+    gl.uniform1f(uLocs.uTexType, tex);
+    gl.uniform1f(uLocs.uFloorIsMZ, m.floor === 'MZ' ? 1.0 : 0.0);
+    const isSlab = m.name === '1F_Ground_Slab' || m.name === 'MZ_Floor_Slab';
+    if (isSlab) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.0, 1.0); }
+    gl.bindVertexArray(m.vao);
+    gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0);
+    if (isSlab) gl.disable(gl.POLYGON_OFFSET_FILL);
+  };
+  gl.uniform1f(uLocs.uAO, fx.ao ? 1.0 : 0.0);
+  solid.forEach(m => draw(m, 1.0, m.texType));
+  gl.uniform1f(uLocs.uAO, 0.0);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  clear.forEach(m => draw(m, state.xray && m.isWall ? 0.22 : m.alpha, 0));
+  gl.depthMask(true); gl.disable(gl.BLEND);
+
+  if (pk && pickVao && (state.floor === 'ALL' || state.floor === pk.floor)) {
+    drawSurfaceReticle([pk.point[0], pk.point[1] + pkYOff, pk.point[2]], pk.normal, [0.10, 0.45, 0.95, 1.0]);
   }
   gl.bindVertexArray(null);
   updateOverlay();
-  requestAnimationFrame(render);
+}
+// is a wall or floor in front of this pin or room name? From above only the mezzanine covers a name; with ceilings on, walls do too
+function pinBlocked(o) {
+  const room = o._r, c = room ? { pin: state.showCeilings ? room.anchor : [room.anchor[0], 1, room.anchor[2]] } : o.c;
+  const y = c.pin[1] + ((room ? room.floor : pinFloor(o)) === 'MZ' ? state.explodeY : 0);
+  const p = projectPoint(curMVP, c.pin[0], y, c.pin[2], viewW, viewH);
+  if (!p || p.x < 0 || p.y < 0 || p.x > viewW || p.y > viewH) return false;
+  const rect = canvas.getBoundingClientRect(), hit = raycastScene(rect.left + p.x, rect.top + p.y);
+  if (!hit || hit.mesh.isGlass) return false;
+  if (room && !state.showCeilings) return hit.mesh.floor === 'MZ';
+  const h = hit.point, hy = h[1] + (hit.mesh.floor === 'MZ' ? state.explodeY : 0);
+  return Math.hypot(c.pin[0] - eyePos[0], y - eyePos[1], c.pin[2] - eyePos[2]) - Math.hypot(h[0] - eyePos[0], hy - eyePos[1], h[2] - eyePos[2]) > (room ? 1 : 0.3);
 }
 
 /* ============================================================================
@@ -1812,29 +2055,20 @@ function getConditionProcoreUrl(c, r) {
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
 }
-function sevBadge(sev) {
-  if (sev === 'DEFECT') return 'bg-[var(--error)]/15 text-[var(--error)] border-[var(--error)]/40';
-  if (sev === 'VERIFY') return 'bg-[var(--warning)]/15 text-[var(--warning)] border-[var(--warning)]/40';
-  if (sev === 'PROTECT') return 'bg-[var(--success)]/15 text-[var(--success)] border-[var(--success)]/40';
-  return 'bg-[var(--secondary)] text-[var(--secondary-foreground)] border-[var(--border)]';
-}
 function setFloor(fl) {
   state.floor = fl;
-  document.querySelectorAll('.floor-btn').forEach(b => {
-    const act = b.dataset.floor === fl;
-    b.className = 'floor-btn px-2.5 py-1 rounded-md font-medium cursor-pointer ' +
-      (act ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]');
-  });
+  document.querySelectorAll('.floor-btn').forEach(b => syncToggleStyle(b, b.dataset.floor === fl));
   cam.tTarget[1] = fl === '1F' ? 1.4 : fl === 'MZ' ? 5.6 : (state.explode ? 6.5 : 2.6);
   renderPanel();
 }
 function focusRoom(id) {
   const r = ROOMS.find(x => x.id === id); if (!r) return;
-  state.selectedRoomId = id;
+  state.selectedRoomId = id; state.activeNoteId = null; state.pickedElement = null; updatePickChip();
   state.expandedRooms.add(id);
   if (state.floor !== 'ALL' && state.floor !== r.floor) setFloor(r.floor);
   if (r.cam) {
     const yOff = (r.floor === 'MZ' && state.floor === 'ALL' && state.explode) ? 10.5 : 0;
+    if (r.cam.target[1] + r.cam.dist * Math.sin(r.cam.pitch) > (r.floor === 'MZ' ? 8.2 : 4)) setCeilings(false);   // looking down from above
     cam.tYaw = r.cam.yaw; cam.tPitch = r.cam.pitch; cam.tDist = r.cam.dist;
     cam.tTarget = [r.cam.target[0], r.cam.target[1] + yOff, r.cam.target[2]];
   }
@@ -1843,6 +2077,18 @@ function focusRoom(id) {
     const el = document.getElementById(`acc-${id}`);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, 40);
+}
+// "Show in 3D" keeps the pin in clear view: turn a little, or move closer, when something stands in the way
+function clearView(pin, yaw, pitch, dist) {
+  let best = null;
+  for (const da of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2, -2, 2.4, -2.4, 2.8, -2.8]) {
+    const d = [Math.cos(pitch) * Math.sin(yaw + da), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw + da)];
+    const hit = castRay(pin.map((v, i) => v + d[i] * 0.12), d);
+    const free = hit ? Math.min(dist, (hit.t + 0.12) * 0.88) : dist;
+    if (!best || free > best.dist + 0.4) best = { yaw: yaw + da, dist: free };
+    if (free >= dist * 0.8) break;
+  }
+  return best.dist < 1.2 ? { yaw, dist } : best;
 }
 function focusNote(c) {
   state.activeNoteId = c.id;
@@ -1861,152 +2107,84 @@ function focusNote(c) {
     updatePickChip();
     cam.tTarget = [c.pin[0], c.pin[1] + yOff, c.pin[2]];
     const near = c.category === 'Pre-Existing Defect';
-    cam.tDist = near ? 2.3 : 7.2;
+    cam.tDist = near ? 2.3 : 6;
     if (near && n[1] < -0.7 && !state.showCeilings) setCeilings(true);
     cam.tYaw = Math.atan2(n[0], n[2] || 0.001);
     if (Math.abs(n[1]) > 0.7) { cam.tYaw = c.id === 'c32' ? -2.2 : c.roomId === '230-V' ? -0.45 : 0.45; cam.tPitch = n[1] > 0 ? 0.55 : near ? -0.6 : 0.08; }
     else cam.tPitch = 0.14;
+    if (!near) { const v = clearView(cam.tTarget, cam.tYaw, cam.tPitch, cam.tDist); cam.tYaw = v.yaw; cam.tDist = v.dist; }
   } else if (r) {
     focusRoom(r.id); return;
   }
   renderPanel();
+  setTimeout(() => { const el = document.getElementById('note-' + c.id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 40);
 }
 
 function renderAreaCard(r) {
-  const isOpen = state.expandedRooms.has(r.id);
-  const isScopeOpen = state.expandedScope.has(r.id);
-  const st = hasRoomStats(r.id);
-  const conds = getRoomConditions(r.id);
-  const q = state.search.trim().toLowerCase();
-  const visibleConds = state.notesOnly ? conds.filter(c => Array.isArray(c.pin)) : conds;
-  const pk = state.pickedElement && state.pickedElement.roomId === r.id ? state.pickedElement : null;
-  const borderCls = (state.selectedRoomId === r.id || pk) ? 'border-[var(--primary)]' : 'border-[var(--border)]';
-
+  const isOpen = state.expandedRooms.has(r.id), id = escapeHtml(r.id);
+  const notes = visibleNotes(r);
+  const pk = state.pickedElement && state.pickedElement.roomId === r.id && !openNote() ? state.pickedElement : null;
+  const counts = SEVS.map(s => [s, notes.filter(c => sevOf(c) === s).length]).filter(x => x[1]);
+  const code = /^\d+$/.test(r.code) ? r.code + ' ' : '';
   return `
-  <div id="acc-${escapeHtml(r.id)}" class="rounded-lg border ${borderCls} bg-[var(--background)]/45 overflow-hidden ${isOpen ? 'accordion-open' : ''}">
-    <div class="flex items-center justify-between gap-2 px-2.5 py-2 hover:bg-[var(--background)]/80 transition">
-      <button type="button" data-toggle-room="${escapeHtml(r.id)}" class="flex-1 min-w-0 flex items-center gap-1.5 text-left cursor-pointer">
-        <span class="accordion-chevron text-xs text-[var(--muted-foreground)] shrink-0">▸</span>
-        <span class="w-2 h-2 rounded-full shrink-0 ${r.scopeStatus === 'GC' ? 'bg-[var(--warning)]' : 'bg-[var(--success)]'}"></span>
-        <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">${escapeHtml(r.code)}</span>
-        <span class="text-xs sm:text-sm font-semibold truncate">${escapeHtml(r.name)}</span>
+  <section id="acc-${id}" class="room ${isOpen ? 'open' : ''} ${state.selectedRoomId === r.id ? 'sel' : ''}">
+    <div class="rh">
+      <button type="button" data-toggle-room="${id}" aria-expanded="${isOpen}">
+        <svg class="i ch" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        <span class="rn">${escapeHtml(code + r.name)}</span>
+        <span class="ct">${counts.map(([s, n]) => `<span class="${s}" title="${n} ${SEV_NAME[s]}">${n}</span>`).join('')}</span>
+        <span class="rs">${r.scopeStatus === 'GC' ? 'GC scope' : 'Protect in place'}${r.sqft ? ' · ' + r.sqft.toLocaleString() + ' sq ft' : ''}</span>
       </button>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <span class="text-xs px-1.5 py-0.5 rounded-full font-medium tabular-nums ${st.defect ? 'bg-[var(--error)]/15 text-[var(--error)]' : st.verify ? 'bg-[var(--warning)]/15 text-[var(--warning)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">${st.count}</span>
-        <button type="button" data-fly-room="${escapeHtml(r.id)}" class="text-xs px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] cursor-pointer">Fly</button>
-      </div>
+      <button type="button" class="go" data-fly-room="${id}" title="Go to ${escapeHtml(r.name)} in 3D" aria-label="Go to ${escapeHtml(r.name)} in 3D"><svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.2"/><path d="M8 1.2v3M8 11.8v3M1.2 8h3M11.8 8h3"/></svg></button>
     </div>
-
-    ${isOpen ? `
-    <div class="px-2.5 pb-2.5 pt-1 border-t border-[var(--border)]/70 space-y-2 bg-[var(--card)]/40">
-      <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-        <span class="truncate">${r.sqft ? r.sqft.toLocaleString() + ' sf · ' : ''}${escapeHtml(r.sheet)}</span>
-        <span class="shrink-0 font-medium ${r.scopeStatus === 'GC' ? 'text-[var(--warning)]' : 'text-[var(--success)]'}">${escapeHtml(r.scopeLabel)}</span>
-      </div>
-      <div class="flex items-center justify-between gap-2 text-xs">
-        <span class="text-[var(--muted-foreground)] truncate">${escapeHtml(r.procoreAlbum)}</span>
-        <a href="${escapeHtml(r.procoreUrl || PROCORE_BASE)}" target="_blank" rel="noopener noreferrer" class="shrink-0 font-medium text-[var(--link)] hover:underline whitespace-nowrap">Open Procore Album ↗</a>
-      </div>
-
+    ${isOpen ? `<div class="rb">
+      <div class="mt"><span>${escapeHtml(r.scopeLabel)}</span><span>${escapeHtml(r.sheet)}</span></div>
+      <div class="mt"><a href="${escapeHtml(r.procoreUrl || PROCORE_BASE)}" target="_blank" rel="noopener noreferrer">Procore: ${escapeHtml(r.procoreAlbum)}</a></div>
       ${pk ? `
-      <form data-note-form="${escapeHtml(r.id)}" class="rounded-md border border-[var(--primary)] bg-[var(--primary)]/10 p-2 space-y-1.5">
-        <div class="flex items-center justify-between gap-2 text-xs">
-          <span class="font-semibold text-[var(--primary)] truncate">Selected: ${escapeHtml(pk.elementLabel)} (+${fmtElevFt(pk.elevM)})</span>
-          <button type="button" data-clear-pick="1" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0">Clear</button>
+      <form class="nf" data-note-form="${id}">
+        <div class="r"><span>New note: ${escapeHtml(pk.elementLabel)} (+${fmtElevFt(pk.elevM)})</span><button type="button" class="lnk" data-clear-pick="1">Cancel</button></div>
+        <textarea name="desc" class="in" rows="3" required placeholder="What is the condition?" aria-label="Condition"></textarea>
+        <div class="two">
+          <select name="sev" class="in" aria-label="Type"><option value="DEFECT">Defect</option><option value="VERIFY">Verify on site</option><option value="PROTECT">Protect</option><option value="INFO">Info</option></select>
+          <select name="cat" class="in" aria-label="Category"><option>Pre-Existing Defect</option><option>Wallcovering / Paint</option><option>Protection</option><option>Flooring / Carpet</option><option>Ceiling / Lighting</option><option>Doors / Millwork</option><option>Field Markup</option></select>
         </div>
-        <div class="grid grid-cols-2 gap-1.5">
-          <select name="cat" class="px-1.5 py-1 text-xs rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
-            <option>Wallcovering / Paint</option><option>Pre-Existing Defect</option><option>Protection</option>
-            <option>Flooring / Carpet</option><option>Ceiling / Lighting</option><option>Doors / Millwork</option><option>Field Markup</option>
-          </select>
-          <select name="sev" class="px-1.5 py-1 text-xs rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
-            <option value="DEFECT">Defect</option><option value="VERIFY">Verify On-Site</option>
-            <option value="PROTECT">Protect</option><option value="INFO">Info</option>
-          </select>
+        <input name="ref" type="text" class="in" placeholder="Photo link or name (optional)" aria-label="Photo link or name" />
+        <button type="submit" class="btn main">Save note</button>
+      </form>` : ''}
+      ${notes.map(c => { const cid = escapeHtml(c.id), pin = Array.isArray(c.pin), t = escapeHtml(c.element || c.category); return `
+      <article class="note ${sevOf(c)} ${state.activeNoteId === c.id ? 'on' : ''}" id="note-${cid}">
+        <span class="sv">${SEV_NAME[sevOf(c)]}</span>
+        <h3>${pin ? `<button type="button" data-focus-note="${cid}" title="Show in 3D">${t}</button>` : t}</h3>
+        <p>${escapeHtml(c.desc)}</p>
+        <p class="src">${escapeHtml(c.category)} · ${escapeHtml(c.ref || 'Field note')}${c.elevM ? ` · ${fmtElevFt(c.elevM)} above floor` : ''}</p>
+        <div class="acts">
+          ${pin ? `<button type="button" data-focus-note="${cid}">Show in 3D</button>` : ''}
+          <a href="${escapeHtml(getConditionProcoreUrl(c, r))}" target="_blank" rel="noopener noreferrer">Photos</a>
+          <button type="button" data-copy-link="${cid}" title="Copy a link that opens this note, for Excel or SharePoint">Copy link</button>
+          ${c.custom ? `<button type="button" class="del" data-del-id="${cid}">Delete</button>` : ''}
         </div>
-        <textarea name="desc" rows="2" required placeholder="Condition note pinned directly to this 3D element…"
-          class="w-full px-2 py-1 text-xs rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)]"></textarea>
-        <input name="ref" type="text" placeholder="Procore photo URL (https://...) or label (optional)"
-          class="w-full px-2 py-1 text-xs rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)]" />
-        <button type="submit" class="w-full py-1 rounded text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">Save Note on Element</button>
-      </form>` : `
-      <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] bg-[var(--background)]/50 rounded px-2 py-1.5 border border-dashed border-[var(--border)]">
-        <span class="truncate">Click a wall, stair, or fixture in 3D to pin here</span>
-        <button type="button" data-quick-note="${escapeHtml(r.id)}" class="text-[var(--link)] hover:underline cursor-pointer shrink-0">+ Note</button>
-      </div>`}
-
-      <div class="space-y-1.5">
-        ${visibleConds.length ? visibleConds.map(c => `
-          <div class="rounded border ${state.activeNoteId === c.id ? 'border-[var(--primary)] bg-[var(--primary)]/5' : 'border-[var(--border)] bg-[var(--background)]/60'} p-2 text-xs space-y-1">
-            <div class="flex items-center justify-between gap-1.5">
-              <div class="flex items-center gap-1 flex-wrap min-w-0">
-                <span class="px-1.5 py-0 rounded border font-medium ${sevBadge(c.severity)}">${escapeHtml(c.severity)}</span>
-                ${c.element ? `<span class="px-1.5 py-0 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium truncate max-w-[180px]">${Array.isArray(c.pin) ? '● ' : ''}${escapeHtml(c.element)}</span>` : ''}
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${Array.isArray(c.pin) ? `<button type="button" data-focus-note="${escapeHtml(c.id)}" title="Fly 3D camera to this pinned spot" class="text-[var(--link)] hover:underline cursor-pointer">3D Pin</button>` : ''}
-                <button type="button" data-copy-link="${escapeHtml(c.id)}" title="Copy shareable 3D link to paste into Excel/SharePoint" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:underline cursor-pointer whitespace-nowrap">3D Link</button>
-                <a href="${escapeHtml(getConditionProcoreUrl(c, r))}" target="_blank" rel="noopener noreferrer" title="Open Procore photos in a new tab" class="text-[var(--primary)] hover:underline whitespace-nowrap">Procore ↗</a>
-                ${c.custom ? `<button type="button" data-del-id="${escapeHtml(c.id)}" class="text-[var(--error)] hover:underline cursor-pointer">Del</button>` : ''}
-              </div>
-            </div>
-            <p class="leading-relaxed">${escapeHtml(c.desc)}</p>
-            <p class="text-[var(--muted-foreground)]">${escapeHtml(c.category)} · ${escapeHtml(c.ref || 'Field note')}${c.elevM ? ` · +${fmtElevFt(c.elevM)}` : ''}</p>
-          </div>`).join('') : `<div class="text-xs text-[var(--muted-foreground)] italic px-1">No matching notes in this area.</div>`}
-      </div>
-
-      <!-- Nested Collapsible Scope & Protect Drawer -->
-      <div class="rounded border border-[var(--border)]/80 overflow-hidden">
-        <button type="button" data-toggle-scope="${escapeHtml(r.id)}" class="w-full px-2 py-1.5 flex items-center justify-between text-xs font-medium bg-[var(--background)]/60 hover:bg-[var(--background)] cursor-pointer">
-          <span>${isScopeOpen ? '▾' : '▸'} GC Scope &amp; Protect-in-Place (${r.scopeItems.length + r.protectItems.length})</span>
-          <span class="text-[var(--muted-foreground)]">Oct 15</span>
-        </button>
-        ${isScopeOpen ? `
-        <div class="p-2 text-xs space-y-2 border-t border-[var(--border)]/70">
-          <div class="space-y-1">
-            <div class="font-semibold text-[var(--warning)]">Scope</div>
-            ${r.scopeItems.map(i => `<div class="flex gap-1.5"><span>•</span><span>${escapeHtml(i)}</span></div>`).join('')}
-          </div>
-          <div class="space-y-1">
-            <div class="font-semibold text-[var(--success)]">Protect In Place</div>
-            ${r.protectItems.map(i => `<div class="flex gap-1.5"><span>✓</span><span>${escapeHtml(i)}</span></div>`).join('')}
-          </div>
-          <div class="text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]/60">Procore: <a href="${escapeHtml(r.procoreUrl || PROCORE_BASE)}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">${escapeHtml(r.procoreAlbum)} ↗</a></div>
-        </div>` : ''}
-      </div>
+      </article>`; }).join('') || '<p class="src">No notes here match the filters.</p>'}
+      ${pk ? '' : `<div class="add"><span>Click a surface in 3D to pin a note</span><button type="button" class="lnk" data-quick-note="${id}">Add note</button></div>`}
+      <details class="sc" data-scope-room="${id}" ${state.expandedScope.has(r.id) ? 'open' : ''}>
+        <summary>Scope and protection, per the Oct 15 GC scope</summary>
+        <h4>Scope</h4><ul>${r.scopeItems.map(i => `<li>${escapeHtml(i)}</li>`).join('')}</ul>
+        <h4>Protect in place</h4><ul>${r.protectItems.map(i => `<li>${escapeHtml(i)}</li>`).join('')}</ul>
+      </details>
     </div>` : ''}
-  </div>`;
+  </section>`;
 }
 
 function renderPanel() {
   const body = document.getElementById('panelBody');
   const q = state.search.trim().toLowerCase();
-  const filtered = ROOMS.filter(r => {
-    if (state.floor !== 'ALL' && r.floor !== state.floor) return false;
-    if (state.scopeFilter === 'GC' && r.scopeStatus !== 'GC') return false;
-    if (state.scopeFilter === 'PROTECT' && r.scopeStatus !== 'PROTECT') return false;
-    if (state.scopeFilter === 'DEFECT' && !hasRoomStats(r.id).defect) return false;
-    if (state.notesOnly && hasRoomStats(r.id).pinned === 0) return false;
-    if (q) {
-      const condText = getRoomConditions(r.id).map(c => `${c.element || ''} ${c.category} ${c.desc} ${c.ref || ''}`).join(' ');
-      const hay = [r.code, r.name, r.sheet, r.procoreAlbum, ...r.scopeItems, ...r.protectItems, condText].join(' ').toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-
-  const f1 = filtered.filter(r => r.floor === '1F');
-  const mz = filtered.filter(r => r.floor === 'MZ');
-  let html = '';
-  if (f1.length) {
-    html += `<div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] px-1 pt-1">1st Floor (${f1.length})</div>`;
-    html += f1.map(renderAreaCard).join('');
-  }
-  if (mz.length) {
-    html += `<div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] px-1 pt-2">Mezzanine (${mz.length})</div>`;
-    html += mz.map(renderAreaCard).join('');
-  }
-  if (!html) html = `<div class="p-6 text-center text-xs text-[var(--muted-foreground)]">No areas match current filter.</div>`;
+  const byNote = state.sevFilter !== 'ALL' || state.notesOnly;
+  const filtered = ROOMS.filter(r => (state.floor === 'ALL' || r.floor === state.floor)
+    && (state.scopeFilter === 'ALL' || r.scopeStatus === state.scopeFilter)
+    && (visibleNotes(r).length || (!byNote && (!q || roomText(r).includes(q)))));
+  const html = [['1F', '1st floor'], ['MZ', 'Mezzanine']].map(([f, t]) => {
+    const rs = filtered.filter(r => r.floor === f);
+    return rs.length ? `<h3 class="fl">${t}</h3>` + rs.map(renderAreaCard).join('') : '';
+  }).join('') || '<div class="none">Nothing matches these filters.</div>';
   body.innerHTML = html;
 
   body.querySelectorAll('[data-toggle-room]').forEach(b => b.addEventListener('click', () => {
@@ -2017,10 +2195,8 @@ function renderPanel() {
   body.querySelectorAll('[data-fly-room]').forEach(b => b.addEventListener('click', e => {
     e.stopPropagation(); focusRoom(b.dataset.flyRoom);
   }));
-  body.querySelectorAll('[data-toggle-scope]').forEach(b => b.addEventListener('click', () => {
-    const id = b.dataset.toggleScope;
-    if (state.expandedScope.has(id)) state.expandedScope.delete(id); else state.expandedScope.add(id);
-    renderPanel();
+  body.querySelectorAll('[data-scope-room]').forEach(d => d.addEventListener('toggle', () => {
+    state.expandedScope[d.open ? 'add' : 'delete'](d.dataset.scopeRoom);
   }));
   body.querySelectorAll('[data-clear-pick]').forEach(b => b.addEventListener('click', () => {
     state.pickedElement = null; updatePickChip(); renderPanel();
@@ -2870,7 +3046,7 @@ function exportXlsx() {
   const blob = buildXlsxBlob();
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'IC-Barclay-Public-Spaces-Pre-Construction-Conditions-v12.xlsx';
+  a.download = 'IC-Barclay-Public-Spaces-Pre-Construction-Conditions-v13.xlsx';
   a.click();
   URL.revokeObjectURL(a.href);
   showToast('Excel (.xlsx) downloaded — 2 tabs + clickable 3D links');
@@ -2889,7 +3065,7 @@ function exportCsv() {
   const csv = rows.map(row => row.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-  a.download = 'IC-Barclay-Public-Spaces-Existing-Conditions-v12.csv';
+  a.download = 'IC-Barclay-Public-Spaces-Existing-Conditions-v13.csv';
   a.click(); URL.revokeObjectURL(a.href); showToast('CSV exported with Open_in_3D links');
 }
 function copyTsv() {
@@ -2898,7 +3074,7 @@ function copyTsv() {
   copyText(tsv, 'TSV copied — press Ctrl+V in SharePoint Excel');
 }
 function copyMarkdown() {
-  const lines = ['# InterContinental New York Barclay — Public Spaces Existing Conditions Report (v12)', ''];
+  const lines = ['# InterContinental New York Barclay — Public Spaces Existing Conditions Report (v13)', ''];
   for (const r of ROOMS) {
     lines.push(`## ${r.code} ${r.name} (${r.floor === '1F' ? '1st Floor' : 'Mezzanine'}${r.sqft ? `, ${r.sqft.toLocaleString()} sq ft` : ''})`);
     lines.push(`- **Scope:** ${r.scopeLabel} | **Sheets:** ${r.sheet} | [Open Area in 3D](${buildRoomDeepLink(r)})`);
@@ -2937,10 +3113,7 @@ async function handleExcelFile(file) {
 /* ============================================================================
    9. WIRE CONTROLS & BOOT
    ============================================================================ */
-function syncToggleStyle(btn, on) {
-  btn.className = 'tgl-btn px-2 py-1 rounded-md font-medium cursor-pointer ' +
-    (on ? 'bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]');
-}
+function syncToggleStyle(btn, on) { btn.setAttribute('aria-pressed', !!on); }
 document.querySelectorAll('.floor-btn').forEach(b => b.addEventListener('click', () => setFloor(b.dataset.floor)));
 document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
 document.getElementById('tglCeilings').addEventListener('click', () => setCeilings(!state.showCeilings));
@@ -2963,11 +3136,12 @@ const excelDropZone = document.getElementById('excelDropZone');
 const excelFileInput = document.getElementById('excelFileInput');
 document.getElementById('btnExcelSync').addEventListener('click', () => excelModal.classList.remove('hidden'));
 document.getElementById('btnCloseExcelModal').addEventListener('click', () => excelModal.classList.add('hidden'));
+window.addEventListener('keydown', e => { if (e.key === 'Escape') excelModal.classList.add('hidden'); });
 excelModal.addEventListener('click', e => { if (e.target === excelModal) excelModal.classList.add('hidden'); });
 excelDropZone.addEventListener('click', () => excelFileInput.click());
 excelFileInput.addEventListener('change', e => { if (e.target.files && e.target.files[0]) handleExcelFile(e.target.files[0]); e.target.value = ''; });
-['dragover','dragenter'].forEach(ev => excelDropZone.addEventListener(ev, e => { e.preventDefault(); excelDropZone.classList.add('border-[var(--primary)]'); }));
-['dragleave','drop'].forEach(ev => excelDropZone.addEventListener(ev, e => { e.preventDefault(); excelDropZone.classList.remove('border-[var(--primary)]'); }));
+['dragover','dragenter'].forEach(ev => excelDropZone.addEventListener(ev, e => { e.preventDefault(); excelDropZone.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => excelDropZone.addEventListener(ev, e => { e.preventDefault(); excelDropZone.classList.remove('over'); }));
 excelDropZone.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files[0]) handleExcelFile(e.dataTransfer.files[0]); });
 const mainEl = canvas.parentElement;
 const dropOverlay = document.getElementById('dropOverlay');
@@ -2987,25 +3161,27 @@ document.getElementById('btnModalExportCsv').addEventListener('click', exportCsv
 document.getElementById('btnCopyTsv').addEventListener('click', copyTsv);
 document.getElementById('btnExpandAll').addEventListener('click', () => { ROOMS.forEach(r => state.expandedRooms.add(r.id)); renderPanel(); });
 document.getElementById('btnCollapseAll').addEventListener('click', () => { state.expandedRooms.clear(); renderPanel(); });
-document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; renderPanel(); });
-document.querySelectorAll('.scope-btn').forEach(b => b.addEventListener('click', () => {
-  state.scopeFilter = b.dataset.scope;
-  document.querySelectorAll('.scope-btn').forEach(x => {
-    const act = x.dataset.scope === state.scopeFilter;
-    x.className = 'scope-btn px-2 py-0.5 rounded-full font-medium cursor-pointer ' +
-      (act ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]');
-  });
+let openBefore = null;                                         // rooms open before filtering, restored when the filters clear
+function applyFilters() {
+  if (state.sevFilter !== 'ALL' || state.notesOnly || state.search.trim().length > 1) {
+    openBefore = openBefore || state.expandedRooms;
+    state.expandedRooms = new Set(ROOMS.filter(r => visibleNotes(r).length).map(r => r.id));
+  } else if (openBefore) { state.expandedRooms = openBefore; openBefore = null; }
   renderPanel();
+  document.getElementById('panelBody').scrollTop = 0;
+}
+document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; applyFilters(); });
+document.getElementById('scopeSelect').addEventListener('change', e => { state.scopeFilter = e.target.value; applyFilters(); });
+document.getElementById('btnNotesOnly').addEventListener('change', e => { state.notesOnly = e.target.checked; applyFilters(); });
+document.querySelectorAll('.sev-btn').forEach(b => b.addEventListener('click', () => {
+  state.sevFilter = state.sevFilter === b.dataset.sev ? 'ALL' : b.dataset.sev;
+  document.querySelectorAll('.sev-btn').forEach(x => syncToggleStyle(x, x.dataset.sev === state.sevFilter));
+  applyFilters();
 }));
-document.getElementById('btnNotesOnly').addEventListener('click', e => {
-  state.notesOnly = !state.notesOnly;
-  e.currentTarget.className = 'px-2 py-0.5 rounded-full font-medium cursor-pointer ' +
-    (state.notesOnly ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]');
-  renderPanel();
-});
 document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
 document.getElementById('btnCopyMd').addEventListener('click', copyMarkdown);
 document.getElementById('btnResetNotes').addEventListener('click', () => {
+  if (customConditions.length && !confirm(`Delete the ${customConditions.length} notes you added in this browser?`)) return;
   customConditions = []; saveCustomConditions(); rebuildSurfacePins(); renderPanel(); showToast('Custom notes cleared');
 });
 let mobilePanelTall = false;
@@ -3034,20 +3210,11 @@ document.getElementById('btnTogglePanel').addEventListener('click', () => {
   setMobilePanelOpen(panel.classList.contains('hidden'));
 });
 document.getElementById('btnClosePanelMobile').addEventListener('click', () => setMobilePanelOpen(false));
-document.getElementById('btnMobileFilters').addEventListener('click', e => {
-  const fw = document.getElementById('panelFilterWrap');
-  const opening = fw.classList.contains('hidden');
-  fw.classList.toggle('hidden', !opening);
-  fw.classList.toggle('block', opening);
-  e.currentTarget.className = 'lg:hidden px-2 py-0.5 rounded border font-medium cursor-pointer ' +
-    (opening ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]');
-});
 document.getElementById('btnResizePanelMobile').addEventListener('click', e => {
   const panel = document.getElementById('reportPanel');
   mobilePanelTall = !mobilePanelTall;
-  panel.classList.toggle('h-[34dvh]', !mobilePanelTall);
-  panel.classList.toggle('h-[60dvh]', mobilePanelTall);
-  e.currentTarget.textContent = mobilePanelTall ? '1/3' : 'Tall';
+  panel.classList.toggle('tall', mobilePanelTall);
+  e.currentTarget.textContent = mobilePanelTall ? 'Shorter' : 'Taller';
   setTimeout(resizeCanvas, 20);
 });
 document.getElementById('pickChipOpenNote').addEventListener('click', () => {
@@ -3058,16 +3225,12 @@ document.getElementById('pickChipOpenNote').addEventListener('click', () => {
   setMobilePanelOpen(true);
   setTimeout(() => {
     const formEl = document.querySelector(`[data-note-form="${rid}"]`);
-    const el = formEl || document.getElementById(`acc-${rid}`);
+    const el = formEl || document.getElementById('note-' + state.activeNoteId) || document.getElementById(`acc-${rid}`);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, 40);
 });
 document.getElementById('btnMobileViewMenu').addEventListener('click', e => {
-  const grp = document.getElementById('viewTogglesGroup');
-  const opening = grp.classList.contains('hidden');
-  grp.classList.toggle('hidden', !opening);
-  grp.classList.toggle('flex', opening);
-  e.currentTarget.textContent = opening ? 'View ▴' : 'View ▾';
+  e.currentTarget.setAttribute('aria-expanded', document.getElementById('viewTogglesGroup').classList.toggle('show'));
 });
 
 (async function boot() {
@@ -3081,7 +3244,8 @@ document.getElementById('btnMobileViewMenu').addEventListener('click', e => {
     return;
   }
   try {
-    initShaders(); initHelpers(); resizeCanvas();
+    initShaders(); initHelpers(); resizeCanvas(); initFx();
+    cam.dist = cam.tDist = fitDist(126); cam.pitch = cam.tPitch = 0.72;
     const onResize = () => {
       if (window.innerWidth >= 1024) {
         const panel = document.getElementById('reportPanel');
