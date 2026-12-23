@@ -908,7 +908,36 @@ def portal(ax, at, s, l0, l1):                                       # l0..l1 = 
     c_ = at + s * .60; (sg2.box(c_ - .01, c_ + .01, 8.58, 8.76, m_ - .18, m_ + .18) if ax == 0 else sg2.box(m_ - .18, m_ + .18, 8.58, 8.76, c_ - .01, c_ + .01))
 portal(0, 8.75, -1, 10.735, 12.565); portal(0, 8.75, -1, 15.025, 16.575); portal(1, 2.45, 1, -8.49, -6.94); portal(1, 2.45, 1, 3.03, 4.58)
 take('MZ_Arch_Exit_Signs', within((8.8, 9.0, 10, 17), (-9, 5, 2.2, 2.35)))
-put('MZ_Arch_Grand_Ballroom_Door_Surrounds', ds, c=(.61, .57, .54), r=.6); put('MZ_Arch_Grand_Ballroom_Door_Surrounds__Ornament', orn, c=(.68, .64, .60), r=.6); put('MZ_Arch_Exit_Signs__Ceiling_Hung', sg2, c=(.80, .08, .06), e=[.9, .10, .06], isCeiling=True)
+put('MZ_Arch_Grand_Ballroom_Door_Surrounds', ds, c=(.61, .57, .54), r=.6); put('MZ_Arch_Grand_Ballroom_Door_Surrounds__Ornament', orn, c=(.68, .64, .60), r=.6);
+# Empire Ballroom, south wall (Empire photos 1, 14, 15, 27, 33): same surround, plus brass closers, bolt rods and marble thresholds
+ds, orn, hw, th = G(), G(), G(), G()
+for l0, l1 in ((-4.83, -3.28), (3.03, 4.58)):
+    portal(1, -14.40, -1, l0, l1); m_ = (l0 + l1) / 2
+    B(th, 1, -14.40, -1, l0, l1, 4.80, 4.822, -.30, .06)
+    for q in (-1, 1):
+        e_ = m_ + q * (l1 - l0) / 2
+        for a, b, y0, y1, d in ((e_ - q * .05, e_ - q * .33, 7.22, 7.29, .06), (m_ + q * .045, m_ + q * .065, 5.86, 7.30, .025), (m_ + q * .035, m_ + q * .075, 7.20, 7.31, .04)): B(hw, 1, -14.40, -1, min(a, b), max(a, b), y0, y1, -.285, -.28 + d)
+take('MZ_Arch_Exit_Signs', within((-5, 5, -14.4, -14.2)))
+put('MZ_Arch_Empire_Ballroom_Door_Surrounds', ds, c=(.72, .67, .61), r=.6); put('MZ_Arch_Empire_Ballroom_Door_Surrounds__Ornament', orn, c=(.78, .73, .67), r=.6)
+put('MZ_Arch_Empire_Ballroom_Door_Surrounds__Brass', hw, 'MZ_Arch_Ballroom_Doors__Brass'); put('MZ_Arch_Empire_Ballroom_Door_Surrounds__Threshold', th, c=(.08, .08, .075), r=.3)
+put('MZ_Arch_Exit_Signs__Ceiling_Hung', sg2, c=(.80, .08, .06), e=[.9, .10, .06], isCeiling=True)
+
+# Hallway side of the same doors (Pre-Function photos 23-25, 28, 37-40): white surrounds; Empire doors in a shallow recess, Grand doors at the end of a short passage
+DT, DB = 'MZ_Arch_Ballroom_Doors__Trim', 'MZ_Arch_Ballroom_Doors__Brass'
+take(DT, within((-5.2, 5, -14.4, -14.2), (-5.2, 5, -14.10, -14.05), (-5.2, 5, -14.04, -13.8), (-9, 5, .3, 1.0), (-9, 5, 1.98, 2.02))); take(DB, within((-5.2, 5, -14.06, -13.9), (-9, 5, 1.9, 2.02)))
+take('MZ_Arch_Exit_Signs', within((-5, 5, -13.95, -13.8), (-9, 5, .4, .55)))
+ds, orn, keep_, sg2, wh, br2, dk2, pc = G(), G(), sg2, G(), G(), G(), G(), G()
+for l0, l1 in ((-4.83, -3.28), (3.03, 4.58)):
+    portal(1, -13.96, 1, l0, l1); door2(1, -14.0, 1, l0, l1, 2.54, pair=True)
+    ds.box(l0 - .33, l1 + .33, 7.36, 8.80, -14.30, -14.06)
+    for a, b in ((l0 - .33, l0), (l1, l1 + .33)): ds.box(a, b, 4.80, 7.36, -14.36, -14.0)
+for l0, l1, x0, x1 in ((-8.55, -6.88, -9.2, -6.2), (2.97, 4.64, 2.2, 5.3)):
+    portal(1, .49, -1, l0, l1); pc.box(x0, x1, 7.42, 7.46, .60, 1.95)
+for l0, l1 in ((-8.49, -6.94), (3.03, 4.58)): door2(1, 1.97, -1, l0, l1, 2.54, pair=True)
+sg2 = keep_
+for n_, g_, kw in (('', ds, dict(c=(.84, .81, .75), r=.6)), ('__Ornament', orn, dict(c=(.76, .73, .67), r=.6)), ('__Leaves', wh, dict(c=(.86, .83, .77), r=.6)), ('__Brass', br2, dict(like=DB)), ('__Astragal', dk2, dict(c=(.06, .06, .06), r=.6)), ('__Passage_Ceiling', pc, dict(c=(.84, .81, .75), r=.8, isCeiling=True))):
+    put('MZ_Arch_Prefunction_Door_Surrounds' + n_, g_, **kw)
+    if n_ in ('__Leaves', '__Brass', '__Astragal'): v_ = M['MZ_Arch_Prefunction_Door_Surrounds' + n_]['v']; v_[:, 1] += 4.80
 
 # ---------- write ----------
 def weld(v, i):
