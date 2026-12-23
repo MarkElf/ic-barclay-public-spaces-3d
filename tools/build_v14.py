@@ -939,6 +939,58 @@ for n_, g_, kw in (('', ds, dict(c=(.84, .81, .75), r=.6)), ('__Ornament', orn, 
     put('MZ_Arch_Prefunction_Door_Surrounds' + n_, g_, **kw)
     if n_ in ('__Leaves', '__Brass', '__Astragal'): v_ = M['MZ_Arch_Prefunction_Door_Surrounds' + n_]['v']; v_[:, 1] += 4.80
 
+# ---------- grand stair rails and first step (staircase photos 1-7, 12, 14, 15, 26, 31) ----------
+GS = '1F_Arch_Grand_Stair_'; IRN, BRS = GS + 'Filigree__Wrought_Iron.002', GS + 'Filigree__Brass_Handrail.001'
+# the first riser is carpeted; the black strip in front of it shared a plane with the marble tread and flickered
+assert len(take(GS + 'Spandrel__Base', within((-1.70, -1.66, -1.4, -1.1)))) == 1
+# the plaster core under each step was level with the top of the marble tread: sink it 20 mm so only the marble shows
+tm = M[GS + 'Marble']['v'][M[GS + 'Marble']['i']]; tops = np.unique(np.round(tm[(np.ptp(tm[:, :, 1], axis=1) < .001)][:, 0, 1], 3))
+v_ = M[GS + 'Spandrel__Cream']['v'] = M[GS + 'Spandrel__Cream']['v'].copy(); lv_ = v_[:, 1] > .1
+sink = lv_ & (np.abs(v_[:, 1:2] - tops[None]).min(1) < .004); v_[sink, 1] -= .02; print('core corners lowered', int(sink.sum()))
+v_ = M[GS + 'Spandrel__Base']['v'] = M[GS + 'Spandrel__Base']['v'].copy()   # side plinths also met the first tread at the same height
+v_[(np.abs(v_[:, 1] - .18) < .004) & (v_[:, 0] > -3.3) & (v_[:, 0] < -1.6) & (v_[:, 2] > -2.3), 1] = .17
+def flight(ax, at, a0, a1, y0, y1, steps, posts):                    # rail a0,y0 -> a1,y1 (brass centre); steps = (from, to, tread height)
+    P3 = lambda a, y: (at, y, a) if ax == 0 else (a, y, at)
+    top = lambda a: y0 + (y1 - y0) * (a - a0) / (a1 - a0) - .03
+    beam(iron, P3(a0, top(a0) - .008), P3(a1, top(a1) - .008), .03, .018)
+    bx = lambda g, a, y, w, h, d: g.box(at - d, at + d, y - h, y + h, a - w, a + w) if ax == 0 else g.box(a - w, a + w, y - h, y + h, at - d, at + d)
+    for a in posts:
+        h = next(t for lo, hi, t in steps if min(lo, hi) <= a <= max(lo, hi)); bx(iron, a, (h + top(a)) / 2, .02, (top(a) - h) / 2, .02)
+    cs = []
+    for lo, hi, h in steps:
+        lo, hi = sorted((lo, hi)); q = (hi - lo) / 4; cs += [(c, h, q) for c in (lo + q, hi - q) if min(a0, a1) + .05 < c < max(a0, a1) - .05]
+    cs.sort()
+    for c, h, q in cs:
+        yt = top(c) - .012
+        for sg in (-1, 1):
+            pts = [P3(c + sg * (q + .006) * np.sin(np.pi * t), h + (yt - h) * t) for t in np.linspace(0, 1, 9)]
+            for p, r in zip(pts, pts[1:]):                           # square bar, offset level so upright bars keep their thickness
+                o = [P3(da, 0) for da in (-.008, .008)]; k_ = [(u[0] - at + d if ax == 0 else u[0], 0, u[2] if ax == 0 else u[2] - at + d) for u, d in ((o[0], -.007), (o[1], -.007), (o[1], .007), (o[0], .007))]
+                A, C = [tuple(np.add(p, v)) for v in k_], [tuple(np.add(r, v)) for v in k_]
+                for j in range(4): iron.quad(A[j], A[(j + 1) % 4], C[(j + 1) % 4], C[j])
+        bx(iron, c, h + .008, .02, .008, .014)
+    for (c, h, q), (c2, h2, q2) in zip(cs, cs[1:]):
+        if c2 - c < q + q2 + .03 and not any(c < a < c2 for a in posts): bx(brass, (c + c2) / 2, ((h + top(c)) + (h2 + top(c2))) / 4, .02, .025, .016)
+iron, brass = G(), G()
+d_ = M[IRN]; c_ = d_['v'][d_['i']].mean(1); X, Z = c_[:, 0], c_[:, 2]
+cut = ((Z > -2.3) & (X > -3.235)) | ((X < -2.95) & (Z > -3.585) & (Z < -2.3)) | ((Z < -6.655) & (X > -3.03) & ((X < -.455) | (X > 1.215)))
+d_['i'] = d_['i'][~cut]
+take(BRS, lambda x, z, s, L_: L_ < .1 and ((z > -2.3 and x > -3.2) or (x < -2.95 and -3.585 < z < -2.3) or (z < -6.655 and x > -2.95 and not -.455 < x < 1.215)))
+F1 = [(-3.21, -2.87, .89), (-2.87, -2.56, .71), (-2.56, -2.27, .535), (-2.27, -1.97, .36), (-1.97, -1.665, .18)]
+for z_ in (-.365, -2.19): flight(1, z_, -3.19, -1.71, 1.89, .975, F1, (-3.19, -1.71))
+flight(0, -3.05, -2.41, -3.59, 1.87, 2.60, [(-2.37, -2.67, 1.07), (-2.67, -2.96, 1.25), (-2.96, -3.27, 1.425), (-3.27, -3.61, 1.60)], (-2.41, -3.59))
+nx = [-3.04, -2.67, -2.31, -1.96, -1.59, -1.24, -.88, -.47]; F3 = [(a, b, 1.78 + .1783 * k) for k, (a, b) in enumerate(zip(nx, nx[1:]))]
+flight(1, -6.69, -3.0, -.48, 2.59, 3.845, F3, (-2.99, -1.74, -.49))
+nx = [1.21, 1.56, 1.93, 2.29, 2.65, 3.00, 3.37, 3.73, 4.08, 4.45, 4.80, 5.22]; F4 = [(a, b, 3.025 + .1777 * k) for k, (a, b) in enumerate(zip(nx, nx[1:]))]
+flight(1, -6.69, 1.24, 5.19, 3.84, 5.80, F4, (1.24, 2.56, 3.88, 5.19))
+# short rail on the wall side of the four steps: brass on two iron posts
+n_ = len(take(GS + 'Runner__BrassRods', within((-5.3, -5.1, -3.7, -2.2)))); print('wall rail pieces', n_); assert 0 < n_ < 5
+hr = [(-5.16, 1.79, -2.24), (-5.16, 1.79, -2.42), (-5.16, 2.50, -3.60), (-5.16, 2.50, -3.78)]
+for p, q in zip(hr, hr[1:]): beam(brass, p, q, .045, .03)
+for y, h, z in ((.89, 1.79, -2.30), (1.60, 2.50, -3.72)):
+    iron.box(-5.174, -5.146, y, h - .01, z - .014, z + .014); iron.box(-5.182, -5.138, y, y + .02, z - .022, z + .022)
+iron.add(d_['v'], d_['i']); put(IRN, iron, IRN); brass.add(M[BRS]['v'], M[BRS]['i']); put(BRS, brass, BRS)
+
 # ---------- write ----------
 def weld(v, i):
     q = np.round(v * SCALE).astype('<i2'); u, inv = np.unique(q, axis=0, return_inverse=True); i = inv.reshape(-1)[i]

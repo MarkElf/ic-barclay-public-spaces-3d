@@ -10,6 +10,7 @@ Live: https://markelf.github.io/ic-barclay-public-spaces-3d/
 - **1st floor halls.** Barclay Salon doors, mirrors and console; the north hallway with its bronze street doors, coat check and side Salon doors; the restroom vestibule; and the east elevator hall with bronze street doors. The marble pattern now runs through all of them with its black border.
 - **Mezzanine outside wall.** 23 missing pieces between windows are filled, including at Astor and Vanderbilt.
 - **Grand and Empire Ballroom doors.** Taupe pilasters, carved frieze and cornices replace a plain box on both the ballroom and hallway sides. Exit signs hang from the ceiling.
+- **Grand stair rails and steps.** Railing bars land on each marble tread instead of cutting through the steps. The wall-side handrail stands on its two iron posts. Overlapping surfaces that flickered are gone, and the first riser is carpeted.
 - **Views.** Added Entrance, Salon hall and Elevators.
 
 ## What changed in v13
