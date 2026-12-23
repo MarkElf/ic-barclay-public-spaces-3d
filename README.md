@@ -1,7 +1,16 @@
-# InterContinental New York Barclay — Public Spaces Existing Conditions 3D Report (v13)
+# InterContinental New York Barclay — Public Spaces Existing Conditions 3D Report (v14)
 
 Self-contained WebGL2 viewer and existing-conditions report for the 1st floor and mezzanine public spaces.
 Live: https://markelf.github.io/ic-barclay-public-spaces-3d/
+
+## What changed in v14
+- **Notes can be edited and cleared.** Every note, including the built-in ones, has Edit and Mark checked / Clear note, with room for what was found. Cleared notes leave the list, counts and pins but can be shown again, reopened or restored. **Changes are saved only in the browser they were made in.** To share them, download the .xlsx from Excel sync and import it on the other computer. Exports have three new columns: `Field_Status`, `Field_Finding` and `Field_Date`.
+- **Grand stair dome rebuilt** from staircase photos 61-68: 16 ribs, two rows of papered panels, a plain centre oval and stepped plaster rings. 12 notes cover open seams, a slit, scuffs, scratches and plaster cracks, with the marks drawn on the ceiling. The photos show damage only where light catches the paper, so the other panels are not confirmed clean.
+- **Front entrance.** Bronze double doors with side lights on both sides, the revolving door, mats and sconces.
+- **1st floor halls.** Barclay Salon doors, mirrors and console; the north hallway with its bronze street doors, coat check and side Salon doors; the restroom vestibule; and the east elevator hall with bronze street doors. The marble pattern now runs through all of them with its black border.
+- **Mezzanine outside wall.** 23 missing pieces between windows are filled, including at Astor and Vanderbilt.
+- **Grand Ballroom doors.** Taupe pilasters, carved frieze and cornices replace a plain box. Exit signs hang from the ceiling.
+- **Views.** Added Entrance, Salon hall and Elevators.
 
 ## What changed in v13
 Display only. Geometry, finishes and note text are the same as v12. Two pins that were buried in the model (lobby floor and stair runner) moved to the surface.
@@ -72,10 +81,12 @@ Display only. Geometry, finishes and note text are the same as v12. Two pins tha
 - Rockefeller and Astor chandeliers, the positions of the Vanderbilt fixtures, and all suite sconces, are placed from the **proposed** ceiling plan GA-230-04. The existing Rockefeller and Astor fixtures were not photographed.
 - Mirror-bay spacing, existing rug edges and defect pins marked "approximate" are not surveyed.
 - Not for dimensional take-off. Verify in the field.
+- Entrance and 1st floor hall positions are from GA-100-01; their heights are estimated from photos. The outer street doors, the entrance vestibule, the steps past the elevator hall doors and the wall behind the Concierge were not photographed. Those steps are not modeled.
+- Dome ring proportions, heights and defect positions are estimated from photos taken at the south rail.
 
 ## Rebuild
-`tools/build_v13.py` regenerates the v13 GLB and the embedded model from the v7 GLB (Python 3 and numpy):
+`tools/build_v14.py` regenerates the v14 GLB and the embedded model from the v7 GLB (Python 3 and numpy):
 
 ```
-python tools/build_v13.py <v7.glb> <v13.glb> index.html
+python tools/build_v14.py <v7.glb> <v14.glb> index.html
 ```

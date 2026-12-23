@@ -1,6 +1,6 @@
-"""Build v13 from the v7 GLB: writes the v13 GLB and swaps MODEL_PAYLOAD in index.html.
+"""Build v14 from the v7 GLB: writes the v14 GLB and swaps MODEL_PAYLOAD in index.html.
 
-  python tools/build_v13.py <v7.glb> <v13.glb> index.html
+  python tools/build_v14.py <v7.glb> <v14.glb> index.html
 Units are metres, x east, y up, z south. Needs numpy only.
 """
 import base64, json, os, re, struct, subprocess, sys, zlib
@@ -645,6 +645,271 @@ for r_ in P1['raised']:
     if r_['y'] > 1.5: prism(g, r_['polys'], 0, 1.612)
 put('1F_Arch_Grand_Stair_Runner__Carpet', g, '1F_Arch_Grand_Stair_Runner__Carpet')
 
+# ---------- grand stair ceiling: oval dome rebuilt from the Dec 22 photos ----------
+# 16 ribs and two rows of silver-papered panels around a plain centre oval. Angles are oval angles from due south,
+# + to the east, measured on photos 61-68. Outer size is v7's; ring proportions and heights are read off the photos.
+DX, DZ, DA, DB, PY = -.12, -6.06, 5.15, 3.28, 9.10
+R3, R2, R1 = (DA - .70, DB - .70), (2.90, 1.58), (1.36, .66)
+RIBS = [0, 12.5, 34, 56, 90]; RIBS = sorted({s * a if k == 0 else s * (180 - a) for a in RIBS for s in (1, -1) for k in (0, 1)} - {-0.0, -180})
+def el(ab, t, y): t = np.radians(t); return (DX + ab[0] * np.sin(t), y, DZ + ab[1] * np.cos(t))
+def mixr(a, b, f): return tuple(p + (q - p) * f for p, q in zip(a, b))
+def inset(d): return DA - d, DB - d
+TT = np.linspace(-180, 180, 73)
+def sweep(g, prof, ts=TT):                                           # prof: [((a, b), y), ...] swept round the oval
+    for (r0, y0), (r1, y1) in zip(prof, prof[1:]):
+        for t0, t1 in zip(ts, ts[1:]): g.quad(el(r0, t0, y0), el(r1, t0, y1), el(r1, t1, y1), el(r0, t1, y0))
+FR = 'MZ_Ceiling_Atrium_Rotunda__Frame'; v, i = M[FR]['v'], M[FR]['i']
+i = i[(v[i][:, :, 1] < 8.81).all(1) & ((abs(v[i][:, :, 1] - 8.44) < .02) | (abs(v[i][:, :, 1] - 8.80) < .02)).all(1)]
+u_, q_ = np.unique(i, return_inverse=True); g = G(); g.add(v[u_], q_.reshape(-1, 3))      # keep the square beam surround
+X0, X1, Z0, Z1 = -5.58, 5.34, -9.38, -2.74
+g.ring((X0, X1, Z0, Z1), .10, 8.50, 8.62)
+def edge(t):                                                         # where the ray from the centre meets the square opening
+    x, _, z = el((DA, DB), t, 0); dx, dz = x - DX, z - DZ
+    k = min(((X1 if dx > 0 else X0) - DX) / dx if abs(dx) > 1e-6 else 9e9, ((Z1 if dz > 0 else Z0) - DZ) / dz if abs(dz) > 1e-6 else 9e9); return DX + dx * k, 8.62, DZ + dz * k
+cor = [np.degrees(np.arctan2((x - DX) / DA, (z - DZ) / DB)) for x in (X0, X1) for z in (Z0, Z1)]; ts = sorted([*TT, *cor])
+for t0, t1 in zip(ts, ts[1:]): g.quad(el((DA, DB), t0, 8.62), edge(t0), edge(t1), el((DA, DB), t1, 8.62))
+o = inset
+sweep(g, [(o(-.05), 8.62), (o(-.05), 8.585), (o(.03), 8.585), (o(.03), 8.78), (o(.34), 8.78), (o(.34), 8.75), (o(.40), 8.75), (o(.40), 8.94), (o(.66), 8.94), (o(.66), 8.91), (o(.72), 8.91), (o(.72), PY), (o(.78), PY - .03), (o(.78), PY)])
+for r_, w_ in ((R2, .045), (R1, .05)): sweep(g, [((r_[0] + w_, r_[1] + w_), PY), ((r_[0] + w_ * .6, r_[1] + w_ * .6), PY - .045), ((r_[0] - w_ * .6, r_[1] - w_ * .6), PY - .045), ((r_[0] - w_, r_[1] - w_), PY)])
+for t in RIBS: a, b = el(R1, t, PY - .02), el(o(.74), t, PY - .02); beam(g, a, b, .075, .04)
+sweep(g, [((DA + .05, DB + .05), 8.62), ((DA + .05, DB + .05), 9.17), ((0, 0), 9.17)])
+put(FR, g, FR); drop('MZ_Ceiling_Atrium_Rotunda__Cove')
+g = G(); sweep(g, [(o(.72), PY), ((0, 0), PY)]); put('MZ_Ceiling_Atrium_Rotunda__Wallcovering', g, c=(.69, .645, .585), m=.25, r=.42, isCeiling=True)
+# damage marks, drawn at roughly true length and a little wide so they can be found
+def dome(row, f, t, y=PY): return el(mixr(R2, o(.72), f) if row == 'outer' else mixr(R1, R2, f), t, y)
+mk, pale = G(), G()
+def stroke(g, pts, w=.012):
+    for a, b in zip(pts, pts[1:]): beam(g, (a[0], a[1] - .005, a[2]), (b[0], b[1] - .005, b[2]), w, .012)
+stroke(mk, [dome('outer', .38, t) for t in np.linspace(-11.3, -1.0, 8)]); stroke(mk, [dome('outer', .38, t) for t in np.linspace(1.0, 8.0, 6)])
+stroke(mk, [dome('outer', .90, 3.7), dome('outer', .80, 3.1)], .016)
+for d in ((-.05, -.05), (.05, -.04), (0, .06)): p = dome('outer', .85, 5.7); stroke(mk, [p, (p[0] + d[0], p[1], p[2] + d[1])], .014)
+for p in (dome('outer', .58, -2.1), dome('inner', .85, 1.7), dome('inner', .74, 1.7)): mk.box(p[0] - .018, p[0] + .018, PY - .012, PY, p[2] - .018, p[2] + .018)
+stroke(pale, [dome('outer', .98, -10.3), dome('outer', .83, -10.7)], .014)
+ringA = lambda t: [el(o(d), t, 8.78) for d in (.04, .33)]
+stroke(mk, ringA(.3), .014); stroke(mk, ringA(37), .008); stroke(mk, ringA(-94), .008)
+cr = [(1.05, 0), (1.35, .005), (1.42, -.01), (1.75, .01), (2.10, -.005), (2.45, .01)]
+stroke(mk, [(x, 8.445, -2.70 + d) for x, d in cr], .014); stroke(mk, [(x, 8.445, -6.95 + .01 * k) for k, x in enumerate((-6.75, -6.45))]); stroke(mk, [(x, 8.445, -6.93 + .01 * k) for k, x in enumerate((-6.20, -5.66))])
+put('MZ_Ceiling_Atrium_Rotunda__Damage', mk, c=(.16, .10, .07), r=.9, isCeiling=True); put('MZ_Ceiling_Atrium_Rotunda__Scratch', pale, c=(.97, .95, .90), r=.9, isCeiling=True)
+for k_, p in dict(seamW=dome('outer', .38, -6), seamE=dome('outer', .38, 6), slash=dome('outer', .85, 3.4), scuff=dome('outer', .85, 5.7), spotW=dome('outer', .58, -2.1), spotIn=dome('inner', .80, 1.7), scratch=dome('outer', .9, -10.5), ring=ringA(.3)[0], ring2=ringA(37)[0], tone=dome('outer', .5, -73), centre=el(mixr((0, 0), R1, .6), 50, PY)).items(): print('  dome', k_, [round(float(q), 2) for q in p])
+
+# ---------- front entrance: bronze storefront and revolving door (GA-100-01 for plan, lobby photos 48-49 for the rest) ----------
+bz, gl, wl, mat_, mb, dk, ex = (G() for _ in range(7)); HD, TR, HH, ZE = 2.30, 2.42, 3.02, 22.11
+def ob(g, p, q, y0, y1, t):                                          # upright slab between two plan points, t thick
+    beam(g, (p[0], (y0 + y1) / 2, p[1]), (q[0], (y0 + y1) / 2, q[1]), t, y1 - y0)
+def lerp(p, q, f): return p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f
+def glazed(p, q, y0, y1, cols=2, rows=5, st=.07, bot=.24, top=.09, t=.05, bars=True):
+    L = np.hypot(q[0] - p[0], q[1] - p[1]); s = st / L
+    ob(bz, p, lerp(p, q, s), y0, y1, t); ob(bz, lerp(p, q, 1 - s), q, y0, y1, t); a, b = lerp(p, q, s), lerp(p, q, 1 - s)
+    ob(bz, a, b, y0, y0 + bot, t); ob(bz, a, b, y1 - top, y1, t); ob(gl, a, b, y0 + bot, y1 - top, .01)
+    if bars:
+        for k in range(1, cols): m_ = lerp(a, b, k / cols); h_ = .011 / L; ob(bz, lerp(a, b, k / cols - h_), lerp(a, b, k / cols + h_), y0 + bot, y1 - top, .03)
+        for k in range(1, rows): y = y0 + bot + (y1 - top - y0 - bot) * k / rows; ob(bz, a, b, y - .011, y + .011, .03)
+def post(x, z, w=.09, y1=HH): bz.box(x - w / 2, x + w / 2, 0, y1, z - w / 2, z + w / 2)
+for s in (-1, 1):                                                    # pair of doors between fixed lights on each side of the revolving door
+    P_ = lambda x: (s * x, ZE)
+    for x in (3.12, 4.20, 6.16, 7.24): post(s * x, ZE, .11)
+    glazed(P_(3.17), P_(4.15), 0, HD, 3); glazed(P_(6.21), P_(7.19), 0, HD, 3); glazed(P_(4.255), P_(5.17), .01, HD - .01, 2, st=.10); glazed(P_(5.19), P_(6.105), .01, HD - .01, 2, st=.10)
+    ob(bz, P_(3.12), P_(7.24), HD, TR, .12); ob(bz, P_(3.12), P_(7.24), HH - .09, HH, .12)
+    for a, b in ((3.17, 4.15), (4.25, 6.11), (6.21, 7.19)): glazed(P_(a), P_(b), TR, HH - .09, st=.04, bot=.04, top=.04, bars=False)
+    for x in (5.10, 5.26): bz.box(s * x - .012, s * x + .012, .85, 1.25, ZE - .07, ZE - .045)
+    a, b = sorted((s * 3.06, s * 7.31)); wl.box(a, b, HH, 4.5, ZE - .16, ZE + .16)
+    ex.box(s * 4.9 - .16, s * 4.9 + .16, 2.62, 2.82, ZE - .10, ZE - .07)
+    a, b = sorted((s * 3.35, s * 7.05)); mat_.box(a + .06, b - .06, .012, .022, 20.46, 21.94); mb.box(a, b, .012, .017, 20.40, 22.0)
+    glazed((s * 1.38, ZE), (s * 2.0, ZE), 0, HD, 2); post(s * 2.0, ZE, .07); post(s * 1.34, ZE, .11)
+    ob(bz, (s * 1.34, ZE), (s * 2.03, ZE), HD, TR, .12); glazed((s * 1.38, ZE), (s * 2.0, ZE), TR, HH, st=.04, bot=.02, top=.09, bars=False)
+    p, q = (s * 1.30, ZE + .05), (s * .74, 22.86)                    # angled bronze panel into the revolving door
+    ob(bz, p, q, 0, HD, .10); ob(bz, lerp(p, q, .10), lerp(p, q, .90), .24, HD - .14, .13); ob(bz, p, q, HD, TR, .14); glazed(p, q, TR, HH, st=.07, bot=.02, top=.08, bars=False); post(s * .70, 22.88, .13)
+    post(s * .70, 25.10, .13); ob(bz, (s * 1.03, 25.15), (s * 1.03, 25.82), 0, HH, .10); ob(bz, (s * .70, 25.12), (s * 1.03, 25.18), 0, HH, .10)
+    for k in range(10):                                              # curved drum wall
+        a, b = [(s * 1.20 * np.sin(np.radians(t)), 23.98 - 1.20 * np.cos(np.radians(t))) for t in (30 + 12 * k, 42 + 12 * k)]
+        for y0, y1 in ((0, .24), (HD - .14, 2.62)): ob(bz, a, b, y0, y1, .06)
+        ob(gl, a, b, .24, HD - .14, .012); ob(bz, a, b, .98, 1.02, .04)
+        if k % 5 == 0: post(*a, .07, HD)
+    x = s * 2.55; dk.box(x - .02, x + .02, 1.62, 1.86, 21.55, 21.60)
+    for d in (-.10, .10): bz.box(x + d - .012, x + d + .012, 1.74, 1.86, 21.50, 21.525); bz.box(min(x, x + d), max(x, x + d), 1.73, 1.75, 21.50, 21.56); lathe(dk, x + d, 21.512, [(.065, 1.86), (.045, 1.98)], 10)
+for t in (30, 150, 270):                                             # three wings
+    a = np.radians(t); glazed((.03 * np.sin(a), 23.98 - .03 * np.cos(a)), (1.15 * np.sin(a), 23.98 - 1.15 * np.cos(a)), .02, HD - .05, st=.06, bot=.22, bars=False); ob(bz, (.05 * np.sin(a), 23.98 - .05 * np.cos(a)), (1.1 * np.sin(a), 23.98 - 1.1 * np.cos(a)), .98, 1.02, .05)
+lathe(bz, 0, 23.98, [(.035, 0), (.035, HD)], 10); lathe(bz, 0, 23.98, [(1.2, HD - .02), (0, HD - .02)], 30); lathe(bz, 0, 23.98, [(1.23, 2.62), (0, 2.62)], 30)
+ob(bz, (-.70, 22.86), (.70, 22.86), HD, HH, .10); ob(bz, (-.70, 25.12), (.70, 25.12), HD, HH, .10)
+wl.box(-2.06, 2.06, HH, 4.5, ZE - .16, ZE + .16); wl.box(-.84, .84, HH, 4.5, 25.82, 26.14)
+sf = G(); sf.quad((-1.34, HH, 22.2), (1.34, HH, 22.2), (.70, HH, 22.9), (-.70, HH, 22.9)); wl.add(sf.v, sf.i)
+mat_.box(-1.94, 1.94, .012, .022, 20.06, 21.94); mb.box(-2.0, 2.0, .012, .017, 20.0, 22.0)
+put('1F_Arch_Entry_Doors__Bronze', bz, c=(.56, .40, .20), m=.55, r=.38); put('1F_Arch_Entry_Doors__Glass', gl, '1F_Windows_Glass'); put('1F_Arch_Entry_Wall_Over_Doors', wl, c=(.89, .86, .80))
+put('1F_Arch_Entry_Mats__Field', mat_, c=(.36, .33, .30), r=.95); put('1F_Arch_Entry_Mats__Border', mb, c=(.13, .12, .12), r=.95)
+put('1F_Arch_Entry_Sconces', dk, c=(.10, .09, .08)); put('1F_Arch_Entry_Exit_Signs', ex, c=(.80, .08, .06), e=[.9, .10, .06])
+
+# ---------- 1st floor halls: Salon front, 49th-side corridor, restroom vestibule, east elevator hall (GA-100-01; Lobby photos 13-15, 30-42) ----------
+# Plan positions come from GA-100-01; heights and trim are read off the photos.
+wh, br2, dk2, mir, lea2, grn, tl, shd, bk, wall_, lit, red2 = (G() for _ in range(12)); hb, hg = G(), G()
+def B(g, ax, at, s, a0, a1, y0, y1, d0, d1):                         # box d0..d1 in front of a face at x (ax 0) or z (ax 1) = at, facing s
+    p, q = sorted((at + s * d0, at + s * d1)); a0, a1 = sorted((a0, a1)); g.box(p, q, y0, y1, a0, a1) if ax == 0 else g.box(a0, a1, y0, y1, p, q)
+def frame4(g, ax, at, s, a0, a1, y0, y1, w, d0, d1):
+    a0, a1 = sorted((a0, a1)); B(g, ax, at, s, a0, a1, y0, y0 + w, d0, d1); B(g, ax, at, s, a0, a1, y1 - w, y1, d0, d1); B(g, ax, at, s, a0, a0 + w, y0 + w, y1 - w, d0, d1); B(g, ax, at, s, a1 - w, a1, y0 + w, y1 - w, d0, d1)
+def leaf2(ax, at, s, a0, a1, H, kick=False, knob=1):                 # white panelled leaf: tall panel, three grooves, lower panel
+    a0, a1 = sorted((a0, a1)); m_ = .13 * (a1 - a0); B(wh, ax, at, s, a0, a1, .01, H, -.05, 0)
+    frame4(wh, ax, at, s, a0 + m_, a1 - m_, .47 * H, H - .14, .03, 0, .015); frame4(wh, ax, at, s, a0 + m_, a1 - m_, .16, .29 * H, .03, 0, .015)
+    for k in range(3): B(wh, ax, at, s, a0 + m_, a1 - m_, (.33 + .04 * k) * H, (.33 + .04 * k) * H + .02, 0, .012)
+    if kick: B(br2, ax, at, s, a0 + .02, a1 - .02, .02, .22, 0, .008)
+    u = a1 - .07 if knob > 0 else a0 + .07; B(br2, ax, at, s, u - .02, u + .02, .92, 1.12, 0, .03); B(br2, ax, at, s, u - .02 - knob * .07, u + .02, 1.0, 1.025, .03, .05)
+def door2(ax, at, s, a0, a1, H=2.4, pair=False, kick=False, case=.10, knob=1):
+    a0, a1 = sorted((a0, a1)); m_ = (a0 + a1) / 2
+    if pair: leaf2(ax, at, s, a0, m_ - .025, H, kick, 1); leaf2(ax, at, s, m_ + .025, a1, H, kick, -1); B(dk2, ax, at, s, m_ - .025, m_ + .025, .01, H, -.04, .02)
+    else: leaf2(ax, at, s, a0, a1, H, kick, knob)
+    for a, b in ((a0 - case, a0), (a1, a1 + case)): B(wh, ax, at, s, a, b, 0, H + case, -.05, .045)
+    B(wh, ax, at, s, a0, a1, H, H + case, -.05, .045)
+def sconce2(ax, at, s, u, y=1.75, two=True):
+    B(br2, ax, at, s, u - .025, u + .025, y - .16, y + .10, 0, .03)
+    for d in ((-.11, .11) if two else (0,)):
+        B(br2, ax, at, s, min(u, u + d) - .01, max(u, u + d) + .01, y - .02, y, .03, .10); c_ = at + s * .10
+        x, z = (c_, u + d) if ax == 0 else (u + d, c_); lathe(shd, x, z, [(.075, y + .04), (.05, y + .18)], 10); lathe(lit, x, z, [(.045, y + .17), (0, y + .17)], 10)
+def plaque(ax, at, s, u, y, w=.16, h=.22): B(dk2, ax, at, s, u - w / 2, u + w / 2, y - h / 2, y + h / 2, 0, .015)
+def cabinet(ax, at, s, u): frame4(br2, ax, at, s, u - .19, u + .19, 1.02, 1.72, .06, 0, .02); B(red2, ax, at, s, u - .06, u + .06, 1.10, 1.52, 0, .012)   # extinguisher cabinet
+def wing(x, z, f):                                                   # tufted wing chair, f = (dx, dz) it faces
+    fx, fz = f
+    def q(g, a0, a1, y0, y1, d0, d1):
+        xs = sorted((x + fx * d0 + fz * a0, x + fx * d1 + fz * a1)); zs = sorted((z + fz * d0 + fx * a0, z + fz * d1 + fx * a1)); g.box(xs[0], xs[1], y0, y1, zs[0], zs[1])
+    q(lea2, -.36, .36, .20, .47, -.34, .36); q(lea2, -.36, .36, .47, 1.22, -.40, -.24)
+    for a in (-.38, .28): q(lea2, a, a + .10, .20, .66, -.34, .34); q(lea2, a, a + .10, .66, 1.18, -.36, -.10)
+    for a in (-.34, .28):
+        for d in (-.34, .28): q(dk2, a, a + .06, 0, .20, d, d + .06)
+def plant(x, z, y):
+    lathe(dk2, x, z, [(.07, y), (.13, y + .12), (.10, y + .30), (.11, y + .32)], 12)
+    for k in range(11):
+        t = k * 2.4; r_ = .16 + .03 * (k % 3); h_ = .22 + .05 * (k % 4); a = (x + .02 * np.cos(t), y + .30, z + .02 * np.sin(t)); m_ = (x + r_ * .6 * np.cos(t), y + .30 + h_, z + r_ * .6 * np.sin(t)); e_ = (x + r_ * 1.3 * np.cos(t), y + .30 + h_ * .8, z + r_ * 1.3 * np.sin(t))
+        beam(grn, a, m_, .012, .012); beam(grn, m_, e_, .06, .008)
+GLY = dict(T=[[(0, 1), (.62, 1)], [(.31, 1), (.31, 0)]], B=[[(0, 0), (0, 1), (.5, 1), (.6, .78), (.5, .54), (0, .54)], [(.5, .54), (.65, .28), (.5, 0), (0, 0)]], A=[[(0, 0), (.35, 1), (.7, 0)], [(.13, .36), (.57, .36)]], R=[[(0, 0), (0, 1), (.5, 1), (.62, .76), (.5, .5), (0, .5)], [(.3, .5), (.65, 0)]],
+           C=[[(.65, .85), (.4, 1), (.12, .85), (0, .5), (.12, .15), (.4, 0), (.65, .15)]], L=[[(0, 1), (0, 0), (.55, 0)]], Y=[[(0, 1), (.33, .5), (.66, 1)], [(.33, .5), (.33, 0)]], S=[[(.55, .87), (.3, 1), (.05, .8), (.3, .52), (.58, .24), (.3, 0), (.02, .14)]],
+           O=[[(.35, 1), (.06, .8), (0, .5), (.06, .2), (.35, 0), (.64, .2), (.7, .5), (.64, .8), (.35, 1)]], N=[[(0, 0), (0, 1), (.62, 0), (.62, 1)]], H=[[(0, 0), (0, 1)], [(.6, 0), (.6, 1)], [(0, .5), (.6, .5)]], E=[[(.55, 1), (0, 1), (0, 0), (.55, 0)], [(0, .52), (.45, .52)]], K=[[(0, 0), (0, 1)], [(.6, 1), (0, .45)], [(.18, .6), (.6, 0)]])
+def letter(txt, ax, at, s, mid, y, h):                               # simple stroke lettering on a wall
+    w_ = .92 * h; u = -w_ * len(txt) / 2; r_ = s if ax == 1 else -s
+    for ch in txt:
+        for pl_ in GLY.get(ch, []):
+            for (a, b), (c, d) in zip(pl_, pl_[1:]):
+                L_ = max(np.hypot(c - a, d - b), .01); n_ = max(1, int(L_ * h / .02))
+                for k in range(n_ + 1): p, q = a + (c - a) * k / n_, b + (d - b) * k / n_; v_ = mid + r_ * (u + p * h); B(br2, ax, at, s, v_ - .008, v_ + .008, y + q * h - .008, y + q * h + .008, 0, .012)
+        u += w_
+# clear what the photos contradict: plan-only consoles, open door leaves, the cabinet block sticking out behind the Concierge
+for n_ in (TAB, BAK, FAB):
+    if n_ in M: take(n_, within((-1.2, 9.2, -12.75, -11.75)))
+for n_ in ('1F_Millwork_Desks__Wood_Walnut', '1F_Millwork_Desks__Stone_Countertop'):
+    if n_ in M: take(n_, within((13.5, 16.2, -3.3, -2.6)))
+for n_ in ('1F_Doors__Wood_Door', '1F_Doors__Wood_Door_BOH', '1F_Doors__Bronze', '1F_Doors__Bronze_BOH'):
+    if n_ in M: take(n_, within((12.0, 13.2, -19.8, -18.5), (13.2, 14.5, -12.6, -11.4), (13.4, 22.0, -4.4, -2.4)))
+for n_ in [k for k in M if k.startswith('1F_Furniture') or k.startswith('1F_Millwork')]: take(n_, within((13.4, 18.4, -4.4, -2.98)))   # open cabinet leaves read as furniture
+# Salon front: door niche, lettering, plant stands, mirrors, console
+ZS = -14.06; door2(1, ZS, 1, 3.0, 4.8, 2.40, pair=True); wall_.box(2.0, 5.8, 2.50, 4.5, -14.19, ZS); letter('BARCLAY SALON', 1, ZS, 1, 3.9, 2.74, .105)
+sof = G(); sof.box(1.9, 5.92, 3.25, 3.29, -14.05, -12.95); wall_.box(1.86, 5.94, 3.25, 4.5, -12.93, -12.66)
+for x in (2.38, 5.42):
+    sconce2(1, ZS, 1, x, 1.85)
+    for a in (-.15, .13):
+        for b in (-.15, .13): dk2.box(x + a, x + a + .02, 0, .88, -13.72 + b, -13.70 + b)
+    dk2.box(x - .16, x + .16, .88, .91, -13.88, -13.56); dk2.box(x - .15, x + .15, .12, .135, -13.87, -13.57); plant(x, -13.72, .91)
+ZM = -12.64
+for a0, a1 in ((-1.05, 1.45), (6.25, 9.35)):
+    frame4(dk2, 1, ZM, 1, a0, a1, .42, 3.15, .05, 0, .05); B(mir, 1, ZM, 1, a0 + .05, a1 - .05, .47, 3.10, 0, .02)
+    for k in (1, 2, 3): u = a0 + (a1 - a0) * k / 4; B(dk2, 1, ZM, 1, u - .004, u + .004, .47, 3.10, .02, .026)
+    for k in (1, 2): y = .47 + 2.63 * k / 3; B(dk2, 1, ZM, 1, a0 + .05, a1 - .05, y - .004, y + .004, .02, .026)
+wood2 = G(); wood2.box(6.65, 8.65, .12, .88, -12.52, -11.98); tl.box(6.62, 8.68, .88, .92, -12.54, -11.95)
+for x in (6.68, 7.62, 8.56): wood2.box(x, x + .06, 0, .12, -12.02, -11.96); wood2.box(x, x + .06, 0, .12, -12.52, -12.46)
+for x in (6.74, 7.70): frame4(wood2, 1, -11.98, 1, x, x + .86, .18, .82, .04, 0, .012)
+for x in (6.95, 7.45, 7.95): lathe(dk2, x, -12.22, [(.07, .92), (.05, 1.0), (.03, 1.10), (.05, 1.18), (.012, 1.30)], 12); lathe(shd, x, -12.22, [(.15, 1.24), (.11, 1.44)], 14)
+dk2.box(8.12, 8.66, .93, 1.90, -12.50, -12.44)
+# corridor to the north street door: bronze doors, two more Salon doors, closed service doors, coat check, sconces, chairs
+def pane(p, q, y0, y1, **k):                                         # reuse the storefront builder on this area's meshes
+    global bz, gl; b0, g0 = bz, gl; bz, gl = hb, hg; glazed(p, q, y0, y1, **k); bz, gl = b0, g0
+def bronze(ax, at, a0, a1, H=2.35, T=3.05, side=0.0, rows=5):        # pair of glazed bronze doors in a frame with a transom
+    P_ = (lambda u: (at, u)) if ax == 0 else (lambda u: (u, at)); m_ = (a0 + a1) / 2; l0, l1 = a0 + side, a1 - side
+    for u in sorted({a0, l0, l1, a1}): c = P_(u); hb.box(c[0] - .05, c[0] + .05, 0, T, c[1] - .05, c[1] + .05)
+    pane(P_(l0 + .05), P_(m_ - .01), .01, H, cols=2, rows=rows, st=.10); pane(P_(m_ + .01), P_(l1 - .05), .01, H, cols=2, rows=rows, st=.10)
+    ob(hb, P_(a0), P_(a1), H, H + .14, .12); ob(hb, P_(a0), P_(a1), T, T + .08, .14); pane(P_(l0 + .05), P_(l1 - .05), H + .14, T, cols=5, rows=1, st=.05, bot=.05, top=.05)
+    if side:
+        for u, w in ((a0, l0), (l1, a1)): pane(P_(u + .05), P_(w - .05), 0, H, cols=1, rows=rows, st=.03); pane(P_(u + .05), P_(w - .05), H + .14, T, bars=False, st=.03, bot=.03, top=.03)
+    for u in (m_ - .06, m_ + .06):
+        for s_ in (-1, 1): B(hb, ax, at, s_, u - .012, u + .012, .9, 1.25, .045, .07)
+bronze(1, -26.42, 9.98, 11.76); wall_.box(9.80, 11.92, 3.13, 4.5, -26.52, -26.32); bronze(1, -30.15, 10.05, 11.88); wall_.box(10.0, 11.92, 3.13, 4.5, -30.25, -30.05)
+for a0, a1 in ((-25.30, -23.45), (-21.28, -19.45)): door2(0, 9.26, 1, a0, a1, 2.40, pair=True, case=.07); wall_.box(9.13, 9.84, 2.72, 4.5, a0 - .06, a1 + .06)
+door2(0, 12.96, -1, -19.58, -18.75, 2.40); door2(0, 13.36, -1, -12.44, -11.56, 2.40)
+wall_.box(12.865, 13.115, 2.40, 4.5, -19.62, -18.71); wall_.box(13.325, 13.575, 2.40, 4.5, -12.46, -11.54)
+wall_.box(13.37, 13.50, 0, 1.02, -17.22, -15.38); wall_.box(13.37, 13.50, 2.12, 4.5, -17.22, -15.38); B(wh, 0, 13.37, -1, -17.24, -15.36, 1.02, 1.07, -.1, .10)
+for k in range(24): wood2.box(13.41, 13.44, 1.07 + k * .044, 1.10 + k * .044, -17.20, -15.40)
+for u in (-17.2, -16.75, -16.3, -15.85, -15.42): wood2.box(13.39, 13.45, 1.07, 2.12, u - .02, u + .02)
+wall_.box(13.28, 13.33, 0, 4.5, -17.96, -17.20); wall_.box(13.28, 13.33, 0, 4.5, -15.40, -14.58)
+rf = G(); rf.flat(12.95, 13.40, -17.95, -14.58, .014); put('1F_Arch_Halls_Floor_Coat_Check', rf, '1F_Floor_Public_General')
+letter('COAT CHECK', 0, 13.37, -1, -16.3, 2.28, .08); B(wh, 0, 13.0, -1, -17.94, -14.62, 2.62, 2.66, -.36, .03)
+for u in (-25.83, -22.30, -18.55): sconce2(0, 9.86, 1, u, 1.85, two=False)
+cabinet(0, 12.97, -1, -13.35); plaque(0, 12.97, -1, -14.1, 1.5); plaque(0, 12.97, -1, -18.3, 1.5)
+wing(10.35, -13.65, (1, 0)); wing(10.35, -15.20, (1, 0)); wing(12.42, -8.60, (-1, 0))
+# restroom vestibule at the west end, and the fountain niche beside it
+door2(0, -3.27, 1, -11.14, -10.34, 2.35, kick=True, knob=-1); door2(1, -12.66, 1, -2.95, -2.08, 2.35, kick=True)
+wall_.box(-3.42, -3.27, 2.35, 4.5, -11.25, -10.2); wall_.box(-3.0, -2.0, 2.35, 4.5, -12.79, -12.66); wall_.box(-1.52, -1.36, 2.45, 4.5, -12.25, -10.65)
+for u in (-12.12, -10.78): B(wh, 0, -1.36, 1, u - .05, u + .05, 0, 2.5, -.17, .02)
+B(wh, 0, -1.36, 1, -12.17, -10.73, 2.45, 2.55, -.17, .02); plaque(0, -3.27, 1, -11.55, 1.6, .15, .18); plaque(0, -3.27, 1, -11.55, 1.38, .26, .14); cabinet(0, -1.37, 1, -10.35)
+steel = G(); steel.box(-.75, -.30, .72, 1.02, -9.62 - .34, -9.60); steel.box(-.72, -.33, 1.02, 1.55, -9.70, -9.60); dk2.box(-.95, -.05, .012, .02, -10.75, -9.75)
+# east elevator hall
+ZL = -7.225
+for a, b in ((14.375, 15.545), (16.765, 17.935), (19.205, 20.375)):
+    for u, w in ((a - .17, a + .02), (b - .02, b + .17)): B(steel, 1, ZL, 1, u, w, 0, 2.49, -.03, .03)
+    B(steel, 1, ZL, 1, a - .17, b + .17, 2.32, 2.49, -.03, .03); m_ = (a + b) / 2
+    for y, r_ in ((2.98, .10),):
+        for k in range(16): t0, t1 = k * np.pi / 8, (k + 1) * np.pi / 8; (br2 if b < 20 else lit).add([(m_, y, ZL + .03), (m_ + r_ * np.cos(t0), y + r_ * np.sin(t0), ZL + .03), (m_ + r_ * np.cos(t1), y + r_ * np.sin(t1), ZL + .03)], [[0, 1, 2]])
+plaque(1, ZL, 1, 16.15, 1.62, .22, .32); plaque(1, ZL, 1, 18.45, 1.70, .19, .26); plaque(1, ZL, 1, 18.68, 1.70, .19, .26); B(br2, 1, ZL, 1, 18.52, 18.61, 1.16, 1.44, 0, .02); plaque(0, 12.85, -1, -9.05, 1.5, .28, .60)
+d_ = M['1F_Elevators__Doors']; q_ = d_['v'][d_['i']]; ea = q_[:, :, 0].min(1) > 0
+g = G(); g.add(q_[ea].reshape(-1, 3), np.arange(ea.sum() * 3).reshape(-1, 3)); put('1F_Elevators_East__Doors', g, c=(.42, .27, .13), m=.6, r=.36)
+g = G(); g.add(q_[~ea].reshape(-1, 3), np.arange((~ea).sum() * 3).reshape(-1, 3)); put('1F_Elevators__Doors', g, '1F_Elevators__Doors')
+hm, hmb = G(), G(); hmb.box(13.9, 21.2, .012, .017, -6.80, -5.62); hm.box(13.96, 21.14, .012, .022, -6.74, -5.68)
+bronze(0, 22.25, -6.62, -4.02, H=2.35, T=3.05, side=.42); XE = 22.25
+for k in range(8):                                                   # crossed lattice band over the doors
+    u = -6.55 + k * .31; beam(hb, (XE - .03, 3.14, u), (XE - .03, 3.50, u + .31), .02, .02); beam(hb, (XE - .03, 3.50, u), (XE - .03, 3.14, u + .31), .02, .02)
+ob(hb, (XE, -6.66), (XE, -3.98), 3.50, 3.60, .14); ob(hg, (XE, -6.62), (XE, -4.02), 3.13, 3.50, .01); wall_.box(22.13, 22.37, 3.60, 4.5, -7.45, -3.05)
+bmb = G(); bmb.box(22.02, 22.30, 0, 3.60, -7.42, -6.68); bmb.box(22.02, 22.30, 0, 3.60, -3.96, -3.04)
+ZC = -3.09; wall_.box(13.80, 18.35, 2.42, 4.5, ZC, -2.96); wall_.box(19.0, 20.6, 2.42, 4.5, ZC, -2.96); wh.box(13.80, 18.35, 0, 2.42, ZC + .02, -2.98); wh.box(19.0, 20.6, 0, 2.42, ZC + .02, -2.98)
+for a in (13.95, 14.97, 15.99): frame4(wh, 1, ZC + .02, -1, a, a + .94, .16, 2.34, .03, 0, .02)
+door2(1, ZC, -1, 17.08, 18.22, 2.30, pair=True, case=.07); door2(1, ZC, -1, 19.25, 20.35, 2.30, case=.07)
+xs2 = G()
+for x0_, x1_, z0_, z1_, y in ((22.0, 22.04, -5.5, -5.14, 3.70), (10.72, 11.06, -26.28, -26.24, 3.25)): xs2.box(x0_, x1_, y, y + .18, z0_, z1_)
+for n_, g, k in (('Doors__White', wh, dict(c=(.90, .87, .80), r=.45)), ('Walls', wall_, dict(c=(.89, .86, .80))), ('Brass', br2, dict(c=(.62, .47, .22), m=.6, r=.35)), ('Black_Metal', dk2, dict(c=(.10, .09, .08), r=.5)), ('Mirror', mir, 'MZ_Arch_Grand_Ballroom_Details__Mirrors'),
+                 ('Wing_Chairs__Leather', lea2, dict(c=(.17, .11, .09), r=.45)), ('Plants', grn, dict(c=(.20, .33, .14))), ('Console__Top', tl, dict(c=(.30, .42, .40), r=.2)), ('Lamp_Shades', shd, dict(c=(.09, .08, .08))), ('Console__Wood', wood2, dict(c=(.27, .13, .08), r=.4)),
+                 ('Lights', lit, dict(c=(1, .85, .6), e=[.9, .65, .35])), ('Extinguishers', red2, dict(c=(.62, .10, .08))), ('Stone_Trim', steel, dict(c=(.36, .40, .40), r=.25)), ('Black_Marble', bmb, dict(c=(.09, .10, .10), r=.15)), ('Bronze_Doors', hb, dict(c=(.56, .40, .20), m=.55, r=.38)),
+                 ('Mat__Field', hm, dict(c=(.36, .33, .30), r=.95)), ('Mat__Border', hmb, dict(c=(.13, .12, .12), r=.95)), ('Exit_Signs', xs2, dict(c=(.80, .08, .06), e=[.9, .10, .06]))):
+    put(f'1F_Arch_Halls_{n_}', g, k) if isinstance(k, str) else put(f'1F_Arch_Halls_{n_}', g, **k)
+put('1F_Arch_Halls_Glass', hg, '1F_Windows_Glass'); put('1F_Arch_Halls_Ceiling_Salon_Niche', sof, c=(.93, .91, .86), isCeiling=True)
+
+# ---------- mezzanine outside wall: piers missing between windows (GA-200-01 shows solid wall there) ----------
+W_ = 'MZ_Walls_Exterior'; g = G(); g.add(M[W_]['v'], M[W_]['i'])
+T_ = np.concatenate([M[k]['v'][M[k]['i']] for k in (W_, 'MZ_Windows__Wall_Exterior')]); nfill = 0
+for ax, lo, hi, d0, d1, spans in ((2, -31.2, -30.2, -30.72, -30.30, [(-30.6, 30.6)]), (2, 30.2, 30.9, 30.30, 30.62, [(-31.0, -13.4), (13.0, 31.0)]), (0, -31.6, -30.9, -31.30, -30.96, [(-30.5, 30.5)]), (0, 30.8, 31.5, 30.86, 31.16, [(-30.5, 30.5)])):
+    t = T_[(T_[:, :, ax].min(1) < hi) & (T_[:, :, ax].max(1) > lo)][:, :, 2 - ax]; iv = sorted(zip(t.min(1), t.max(1)))
+    for s0, s1 in spans:
+        c = s0
+        for a, b in [*iv, (s1, s1)]:
+            if a > c + .06 and c < s1: e_ = min(a, s1) + .02; (g.box(c - .02, e_, MZ, 8.8, d0, d1) if ax == 2 else g.box(d0, d1, MZ, 8.8, c - .02, e_)); nfill += 1
+            c = max(c, b)
+put(W_, g, W_); print('exterior piers filled', nfill)
+
+# ---------- Grand Ballroom door surrounds (ballroom photos 30, 31, 37): taupe pilasters, carved frieze, two cornices, sign on the ceiling ----------
+ds, orn, sg2 = G(), G(), G()
+def portal(ax, at, s, l0, l1):                                       # l0..l1 = door leaves; at = wall face
+    F = lambda *a: B(ds, ax, at, s, *a); m_ = (l0 + l1) / 2
+    F(l0 - .33, l1 + .33, 7.36, 8.80, -.12, .02)
+    for a0, a1 in ((l0 - .33, l0 - .08), (l1 + .08, l1 + .33)):
+        F(a0, a1, 4.80, 8.80, -.06, .045); F(a0 - .02, a1 + .02, 4.80, 5.12, .045, .09); F(a0 - .01, a1 + .01, 5.12, 5.17, .045, .075)
+        for k in range(5): u = a0 + .03 + k * .0425; F(u, u + .02, 5.20, 7.86, .045, .062); F(u, u + .02, 8.14, 8.66, .045, .062)
+        F(a0 - .015, a1 + .015, 7.86, 7.92, .045, .085); F(a0 - .03, a1 + .03, 7.92, 7.98, .045, .11)
+    for a0, a1 in ((l0 - .08, l0), (l1, l1 + .08)): F(a0, a1, 4.80, 7.42, -.10, .035)
+    F(l0, l1, 7.34, 7.42, -.10, .035); frame4(ds, ax, at, s, l0 - .06, l1 + .06, 7.46, 7.92, .03, .02, .045)
+    F(l0 - .38, l1 + .38, 7.98, 8.04, .02, .13); F(l0 - .42, l1 + .42, 8.04, 8.10, .02, .19); F(l0 - .36, l1 + .36, 8.66, 8.72, .02, .11); F(l0 - .40, l1 + .40, 8.72, 8.80, .02, .16)
+    us = [l0 + .06 + (l1 - l0 - .12) * k / 4 for k in range(5)]; O = lambda *a: B(orn, ax, at, s, *a)
+    for u in us:
+        O(u - .03, u + .03, 7.66, 7.72, .02, .04); O(u - .008, u + .008, 7.55, 7.83, .02, .032); O(u - .085, u + .085, 7.682, 7.698, .02, .032)
+    for a, b in zip(us, us[1:]):
+        for k in range(1, 14):
+            t = k / 14; u = a + (b - a) * t; h_ = .105 * np.sin(np.pi * t)
+            for y in (7.69 + h_, 7.69 - h_): O(u - .011, u + .011, y - .009, y + .009, .02, .034)
+    c_ = at + s * .60; (sg2.box(c_ - .01, c_ + .01, 8.58, 8.76, m_ - .18, m_ + .18) if ax == 0 else sg2.box(m_ - .18, m_ + .18, 8.58, 8.76, c_ - .01, c_ + .01))
+portal(0, 8.75, -1, 10.735, 12.565); portal(0, 8.75, -1, 15.025, 16.575); portal(1, 2.45, 1, -8.49, -6.94); portal(1, 2.45, 1, 3.03, 4.58)
+take('MZ_Arch_Exit_Signs', within((8.8, 9.0, 10, 17), (-9, 5, 2.2, 2.35)))
+put('MZ_Arch_Grand_Ballroom_Door_Surrounds', ds, c=(.61, .57, .54), r=.6); put('MZ_Arch_Grand_Ballroom_Door_Surrounds__Ornament', orn, c=(.68, .64, .60), r=.6); put('MZ_Arch_Exit_Signs__Ceiling_Hung', sg2, c=(.80, .08, .06), e=[.9, .10, .06], isCeiling=True)
+
 # ---------- write ----------
 def weld(v, i):
     q = np.round(v * SCALE).astype('<i2'); u, inv = np.unique(q, axis=0, return_inverse=True); i = inv.reshape(-1)[i]
@@ -671,7 +936,7 @@ def gmat(k, m):
     return o
 # the new-carpet layer sits under its own parent so it can be hidden in Blender
 new = [k for k, x in enumerate(nodes) if M[x['name']]['meta'].get('layer')]; nodes.append(dict(name='NEW_CARPET_CUK14811', children=new))
-js = json.dumps(dict(asset=dict(version='2.0', generator='build_v13.py'), scene=0, scenes=[dict(nodes=[k for k in range(len(nodes)) if k not in new])], nodes=nodes,
+js = json.dumps(dict(asset=dict(version='2.0', generator='build_v14.py'), scene=0, scenes=[dict(nodes=[k for k in range(len(nodes)) if k not in new])], nodes=nodes,
      meshes=gm, materials=[gmat(k, m) for k, m in enumerate(mats)], accessors=acs, bufferViews=bvs, buffers=[dict(byteLength=len(gb))]), separators=(',', ':')).encode()
 js += b' ' * (-len(js) % 4)
 open(DST, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(gb)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(gb), 0x004E4942) + gb)
