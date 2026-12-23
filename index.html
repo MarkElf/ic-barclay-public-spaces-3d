@@ -162,7 +162,7 @@
 
     .m { display: none !important; }
     @media (max-width: 700px) { .w { display: none; } }
-    @media (max-width: 1240px) { #hint { display: none; } }
+    @media (max-width: 1240px) { #hint:not(.fly) { display: none; } }
     @media (min-width: 1024px) { #presets { flex-wrap: wrap; } }
     @media (max-width: 1023px) {
       .m { display: inline-flex !important; } .d { display: none !important; }
@@ -248,7 +248,7 @@
           <button data-preset="ballrooms" class="preset-btn" type="button">Ballrooms</button>
           <button data-preset="vanderbilt" class="preset-btn" type="button">Vanderbilt</button>
         </div>
-        <div id="hint">Drag to orbit, right-drag to pan, click a surface to add a note</div>
+        <div id="hint">Drag to orbit, right-drag to pan, WASD or arrows to fly, click a surface to add a note</div>
       </div>
       <div id="toast" role="status"></div>
     </main>
@@ -1872,7 +1872,8 @@ canvas.addEventListener('pointermove', e => {
   travelPx += Math.hypot(dx, dy);
   if (travelPx > 5) canvas.classList.add('dragging');
   lastX = e.clientX; lastY = e.clientY;
-  if (dragMode === 'orbit') {
+  if (fly.on && !(e.buttons & 6)) flyLook(dx, dy);
+  else if (dragMode === 'orbit') {
     cam.tYaw -= dx * 0.0068;
     cam.tPitch = Math.max(state.showCeilings ? -1.2 : 0.05, Math.min(1.52, cam.tPitch + dy * 0.0062));
   } else {
@@ -1883,6 +1884,48 @@ canvas.addEventListener('pointermove', e => {
     cam.tTarget[2] += (-dx * rz + dy * fz) * ps;
   }
 });
+// Free camera: WASD or arrows fly, Q/E go down and up, Shift is faster, dragging looks around from where you stand.
+// The eye drives; the orbit target is kept in front of it, so orbiting picks up from the same view afterwards.
+const FLY = { KeyW: [0, 1, 0], ArrowUp: [0, 1, 0], KeyS: [0, -1, 0], ArrowDown: [0, -1, 0], KeyA: [-1, 0, 0], ArrowLeft: [-1, 0, 0], KeyD: [1, 0, 0], ArrowRight: [1, 0, 0], KeyQ: [0, 0, -1], KeyE: [0, 0, 1] };
+const fly = { on: false, keys: new Set(), fast: false, vel: [0, 0, 0], eye: [0, 0, 0], sig: '' };
+const hintEl = document.getElementById('hint'), HINT_ORBIT = hintEl.textContent, HINT_FLY = 'WASD or arrows to move, Q/E down and up, Shift faster, drag to look, Esc to stop';
+const viewDir = () => [Math.cos(cam.pitch) * Math.sin(cam.yaw), Math.sin(cam.pitch), Math.cos(cam.pitch) * Math.cos(cam.yaw)];   // target to eye
+const flySig = () => [cam.tYaw, cam.tPitch, cam.tDist, ...cam.tTarget].join();
+function flyPlace() {                                          // put the view at fly.eye with no easing
+  const d = viewDir();
+  for (let i = 0; i < 3; i++) cam.target[i] = fly.eye[i] - cam.dist * d[i];
+  cam.tYaw = cam.yaw; cam.tPitch = cam.pitch; cam.tDist = cam.dist; cam.tTarget = [...cam.target]; fly.sig = flySig();
+}
+function flyStart() {
+  const d = viewDir(); fly.on = true; fly.vel = [0, 0, 0];
+  for (let i = 0; i < 3; i++) fly.eye[i] = cam.target[i] + cam.dist * d[i];
+  flyPlace(); hintEl.textContent = HINT_FLY; hintEl.classList.add('fly');
+}
+function flyStop() { fly.on = false; fly.keys.clear(); hintEl.textContent = HINT_ORBIT; hintEl.classList.remove('fly'); }
+function flyLook(dx, dy) { cam.yaw -= dx * 0.0042; cam.pitch = Math.max(-1.5, Math.min(1.52, cam.pitch + dy * 0.0038)); flyPlace(); }
+function flyStep(dt) {
+  if (!fly.on) return;
+  if (flySig() !== fly.sig) { flyStop(); return; }             // a view button, a note, the wheel or a pan took over
+  const base = state.floor === 'MZ' ? 4.8 + state.explodeY : 0, h = Math.max(0.5, fly.eye[1] - base);
+  const speed = Math.min(30, 1.6 + h * 0.9) * (fly.fast ? 2.5 : 1), want = [0, 0, 0], d = viewDir(), rt = [Math.cos(cam.yaw), 0, -Math.sin(cam.yaw)];
+  const m = [0, 0, 0]; for (const k of fly.keys) FLY[k].forEach((v, i) => { m[i] += v; });
+  for (let i = 0; i < 3; i++) want[i] = rt[i] * m[0] - d[i] * m[1] + (i === 1 ? m[2] : 0);
+  const len = Math.hypot(...want), a = 1 - Math.exp(-dt * 10);
+  for (let i = 0; i < 3; i++) { fly.vel[i] += ((len > 0.01 ? want[i] / len * speed : 0) - fly.vel[i]) * a; if (Math.abs(fly.vel[i]) < 0.002) fly.vel[i] = 0; }
+  if (!fly.keys.size && !fly.vel.some(v => v)) return;
+  for (let i = 0; i < 3; i++) fly.eye[i] = Math.max(i === 1 ? base + 0.5 : -120, Math.min(120, fly.eye[i] + fly.vel[i] * dt));
+  const near = Math.max(1.5, Math.min(cam.dist, h * 1.4));     // orbit distance shrinks as you come down, which also fades the sun shadows
+  cam.dist += (near - cam.dist) * (1 - Math.exp(-dt * 3)); flyPlace();
+}
+const typing = el => el && (el.isContentEditable || /^(TEXTAREA|SELECT)$/.test(el.tagName) || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|file)$/.test(el.type)));
+window.addEventListener('keydown', e => {
+  fly.fast = e.shiftKey;
+  if (e.key === 'Escape' && fly.on) { flyStop(); return; }
+  if (!FLY[e.code] || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || !document.getElementById('excelSyncModal').classList.contains('hidden')) return;
+  e.preventDefault(); if (!fly.on) flyStart(); fly.keys.add(e.code);
+});
+window.addEventListener('keyup', e => { fly.fast = e.shiftKey; fly.keys.delete(e.code); });
+window.addEventListener('blur', () => { fly.keys.clear(); fly.fast = false; });
 function endPtr(e) {
   activePointers.delete(e.pointerId);
   const wasClick = isDragging && activePointers.size === 0 && e.button === 0 && travelPx < 6 && dragMode === 'orbit';
@@ -2102,6 +2145,7 @@ function render(now) {
   requestAnimationFrame(render);
   const gap = now - lastTime, dt = Math.min(0.05, gap / 1000); lastTime = now;
   const k = 1.0 - Math.exp(-dt * 8.5);
+  flyStep(dt);
   const ease = (a, b, f) => Math.abs(b - a) < 0.0004 ? b : a + (b - a) * f;
   cam.yaw = ease(cam.yaw, cam.tYaw, k); cam.pitch = ease(cam.pitch, cam.tPitch, k); cam.dist = ease(cam.dist, cam.tDist, k);
   for (let i = 0; i < 3; i++) cam.target[i] = ease(cam.target[i], cam.tTarget[i], k);
