@@ -991,6 +991,254 @@ for y, h, z in ((.89, 1.79, -2.30), (1.60, 2.50, -3.72)):
     iron.box(-5.174, -5.146, y, h - .01, z - .014, z + .014); iron.box(-5.182, -5.138, y, y + .02, z - .022, z + .022)
 iron.add(d_['v'], d_['i']); put(IRN, iron, IRN); brass.add(M[BRS]['v'], M[BRS]['i']); put(BRS, brass, BRS)
 
+# ---------- Parlour and bar seating (plan positions from GA-100-01; styles from Club photos 01, 14) ----------
+# The chairs were plan symbols pulled straight up, so seats, arms and backs ran through each other.
+PF = .381                                                            # Parlour floor
+def hexa(g, C, f, lo, hi, fl):                                       # lo, hi = 4 local corners (across, y, depth) in the same order; f = way the sitter faces
+    P8 = np.array([(C[0] - f[1] * a + f[0] * d, fl + y, C[1] + f[0] * a + f[1] * d) for a, y, d in (*lo, *hi)]); m = P8.mean(0); T = []
+    for q in ((0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+        for t in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
+            a, b, c = P8[list(t)]; T.append(t if np.dot(np.cross(b - a, c - a), (a + b + c) / 3 - m) > 0 else (t[0], t[2], t[1]))
+    g.add([p for t in T for p in P8[list(t)]], np.arange(36).reshape(-1, 3))
+def bar_(g, C, f, fl, a0, a1, y0, y1, d0, d1, lean=0, tap=0):         # box; top shifted back by lean, narrowed by tap
+    r = lambda y, s_, k: [(a0 + k, y, d0 - s_), (a1 - k, y, d0 - s_), (a1 - k, y, d1 - s_), (a0 + k, y, d1 - s_)]
+    hexa(g, C, f, r(y0, 0, 0), r(y1, lean, tap), fl)
+def arc_(g, C, f, fl, r0, r1, t0, t1, y0, top, n_, out=0):           # curved shell round the back; t = 0 is straight behind the sitter
+    ts = np.radians(np.linspace(t0, t1, n_ + 1)); q = lambda t, r_, y: (r_ * np.sin(t), y, -r_ * np.cos(t))
+    for t, u in zip(ts, ts[1:]):
+        hexa(g, C, f, [q(t, r0, y0), q(t, r1, y0), q(u, r1, y0), q(u, r0, y0)], [q(t, r0 + out, top(t)), q(t, r1 + out, top(t)), q(u, r1 + out, top(u)), q(u, r0 + out, top(u))], fl)
+def disc_(g, C, fl, r_, y0, y1, n_=16):
+    solid(g, [(C[0] + r_ * np.cos(t), C[1] + r_ * np.sin(t)) for t in np.linspace(0, 2 * np.pi, n_ + 1)[:-1]][::-1], fl + y0, fl + y1)
+def legs4(g, C, f, fl, w, d0, d1, h):
+    for a in (-w, w - .04):
+        for d, k in ((d0, .05), (d1 - .04, 0)): hexa(g, C, f, [(a, 0, d - k), (a + .04, 0, d - k), (a + .04, 0, d + .04 - k), (a, 0, d + .04 - k)], [(a, h, d), (a + .04, h, d), (a + .04, h, d + .04), (a, h, d + .04)], fl)
+ST, SB, SD, SW, HC, BC = (G() for _ in range(6))                      # stool leather, stool bronze, taupe seats, dark frames, cream host chairs, cognac barrel chairs
+def stool(C, f):
+    disc_(SB, C, PF, .23, 0, .03); disc_(SB, C, PF, .03, .03, .64, 8); arc_(SB, C, f, PF, .17, .19, -180, 180, .27, lambda t: .29, 16)
+    for a in (0, 90): t = np.radians(a); u = (f[0] * np.cos(t) - f[1] * np.sin(t), f[1] * np.cos(t) + f[0] * np.sin(t)); bar_(SB, C, u, PF, -.01, .01, .272, .288, -.18, .18)
+    disc_(ST, C, PF, .225, .64, .75); arc_(ST, C, f, PF, .20, .245, -112, 112, .66, lambda t: .84 + .24 * max(0, np.cos(t * .8)) ** 1.5, 12, .025)
+def side(C, f, fl=PF, w=.24):
+    legs4(SW, C, f, fl, w, -.23, .23, .36); bar_(SW, C, f, fl, -w, w, .36, .41, -.23, .23); bar_(SD, C, f, fl, -w + .01, w - .01, .41, .48, -.19, .225)
+    bar_(SW, C, f, fl, -w, w, .41, .93, -.235, -.21, .07); bar_(SD, C, f, fl, -w + .02, w - .02, .47, .91, -.21, -.165, .06)
+def host(C, f, fl=PF, w=.28):                                         # winged, button-back chair with a ring on the back
+    legs4(SW, C, f, fl, w - .03, -.22, .25, .33); bar_(HC, C, f, fl, -w, w, .33, .49, -.24, .28); bar_(HC, C, f, fl, -w, w, .49, 1.03, -.30, -.20, .06, -.02)
+    for a0, a1 in ((-w, -w + .05), (w - .05, w)): hexa(HC, C, f, [(a0, .49, -.20), (a1, .49, -.20), (a1, .49, .04), (a0, .49, .04)], [(a0, 1.01, -.26), (a1, 1.01, -.26), (a1, 1.01, -.16), (a0, 1.01, -.16)], fl)
+def barrel(C, f, fl=PF, k=1.0):
+    legs4(SW, C, f, fl, .22 * k, -.2 * k, .24 * k, .26); disc_(BC, C, fl, .25 * k, .26, .46); bar_(BC, C, f, fl, -.25 * k, .25 * k, .26, .46, 0, .27 * k)
+    arc_(BC, C, f, fl, .25 * k, .31 * k, -105, 105, .26, lambda t: .64 + .24 * max(0, np.cos(t * .85)) ** 1.5, 14, .02)
+    for a0, a1 in ((-.31 * k, -.25 * k), (.25 * k, .31 * k)): bar_(BC, C, f, fl, a0, a1, .26, .645, .05, .22 * k)
+unit = lambda a, b: tuple(np.array([b[0] - a[0], b[1] - a[1]]) / np.hypot(b[0] - a[0], b[1] - a[1]))
+SEATS = [(-19, -13.3, 6.5, 18.7), (-12.9, -6.5, 7.4, 17.2), (-10.6, -7.1, 17.5, 20.0), (-11.0, -8.2, 2.5, 6.6), (-6.5, -4.95, 7.9, 16.0), (-6.9, -4.2, 2.5, 5.4)]
+print('old seat pieces', sum(len(take(n_, within(*SEATS))) for n_ in (FAB, BAK, LEA) if n_ in M))
+# bar stools, turned to the counter and stood just clear of it
+for a, b in ((612, 300), (566, 391), (547, 452), (540, 508), (538, 609), (550, 675), (566, 736), (614, 819), (668, 869), (838, 303), (887, 391), (905, 452), (909, 508), (911, 614), (899, 677), (885, 740), (832, 822), (781, 871)):
+    t = np.arctan2((b / 70 + 4 - 12.0) / 4.69, (a / 70 - 20 + 9.63) / 2.61); p = np.array([-9.63 + 2.61 * np.cos(t), 12.0 + 4.69 * np.sin(t)])
+    n_ = np.array([np.cos(t) / 2.61, np.sin(t) / 4.69]); n_ /= np.hypot(*n_); stool(tuple(p + .26 * n_), tuple(-n_))
+for tz in (8.19, 11.99, 15.78):                                       # dining side: round tables, pairs, banquette
+    for a in (-1, 1):
+        for b in (-1, 1): side((-14.71 + a * .56, tz + b * .56), (-a * .7071, -b * .7071))
+for x, z in ((-14.99, 10.0), (-14.99, 14.0), (-15.40, 18.0)):
+    for a in (-1, 1): side((x + a * .64, z), (-a, 0))
+for z in (7.34, 8.19, 9.01, 11.01, 11.63, 12.54, 13.14, 15.33, 16.16, 17.0): side((-17.10, z), (-1, 0))
+for x in (-9.20, -8.44): side((x, 18.06), (0, 1)); side((x, 19.50), (0, -1))          # long table by the ramp
+host((-10.03, 18.77), (1, 0)); host((-7.69, 18.77), (-1, 0))
+for z, d in ((8.72, 1), (10.24, -1), (11.22, 1), (12.76, -1), (13.74, 1), (15.26, -1)): barrel((-5.42 if 9 < z < 15 else -5.55, z), (0, d))   # along the rail
+barrel((-6.16, 3.12), (0, 1)); barrel((-6.16, 4.80), (0, -1))
+for p in ((-10.21, 3.96), (-8.87, 3.96), (-10.21, 5.62), (-8.87, 5.62)): barrel(p, unit(p, (-9.54, 4.79)), k=1.2)
+for p in ((-4.76, 3.12), (-4.76, 4.78)): barrel(p, unit(p, (-5.0, 3.95)), 0)
+# Entry Lobby armchairs and side chairs had the same fault (chair style from lobby photo 22)
+LC = G(); px = lambda a, b: (a / 70 - 20, b / 70 + 4); old = 0; BC, keep_ = LC, BC
+for (a, b), t in (((1270, 318), (1296, 269)), ((1338, 302), (1296, 269)), ((1453, 302), (1497, 269)), ((1522, 318), (1497, 269)), ((1270, 800), (1296, 850)), ((1338, 816), (1296, 850)), ((1453, 816), (1497, 850)), ((1525, 798), (1497, 850)),
+                  ((1733, 247), (1748, 306)), ((1733, 366), (1748, 306)), ((1733, 752), (1748, 812)), ((1733, 870), (1748, 812))):
+    c = px(a, b); old += sum(len(take(n_, within((c[0] - .36, c[0] + .36, c[1] - .36, c[1] + .36)))) for n_ in (FAB, BAK, LEA) if n_ in M); u = unit(c, px(*t)); barrel((c[0] - .06 * u[0], c[1] - .06 * u[1]), u, 0, 1.12)
+BC = keep_
+for (a, b), u in (((1326, 431), (0, 1)), ((1466, 431), (0, 1)), ((1268, 489), (1, 0)), ((1525, 489), (-1, 0)), ((1268, 629), (1, 0)), ((1525, 629), (-1, 0)), ((1326, 688), (0, -1)), ((1466, 688), (0, -1))):
+    c = px(a, b); old += sum(len(take(n_, within((c[0] - .36, c[0] + .36, c[1] - .36, c[1] + .36)))) for n_ in (FAB, BAK) if n_ in M); side(c, u, 0)
+print('old lobby seat pieces', old); put('1F_Furniture_Lobby__Armchair_Fabric', LC, c=(.66, .54, .42), r=.7)
+for a, b in ((6.72, 9.63), (10.33, 13.65), (14.65, 17.67)):            # wall banquettes
+    SW.box(-18.70, -18.16, PF, PF + .12, a + .02, b - .02); SD.box(-18.72, -18.10, PF + .12, PF + .47, a, b)
+    n_ = round((b - a) / .6)
+    for k in range(n_): u, w = a + (b - a) * k / n_, a + (b - a) * (k + 1) / n_; hexa(SD, (-18.72, (u + w) / 2), (1, 0), [((u - w) / 2 + .006, .47, 0), ((w - u) / 2 - .006, .47, 0), ((w - u) / 2 - .006, .47, .17), ((u - w) / 2 + .006, .47, .17)], [((u - w) / 2 + .006, 1.02, 0), ((w - u) / 2 - .006, 1.02, 0), ((w - u) / 2 - .006, 1.02, .10), ((u - w) / 2 + .006, 1.02, .10)], PF)
+got = take(TAB, within((-9.8, -7.9, 18.2, 19.4))); print('long table pieces', len(got)); assert got
+SW.box(-9.71, -8.02, PF + .70, PF + .74, 18.36, 19.18)                # long table on two pedestals
+for x in (-9.32, -8.41): SW.box(x - .06, x + .06, PF + .04, PF + .70, 18.70, 18.84); SW.box(x - .07, x + .07, PF, PF + .05, 18.50, 19.04)
+for n_, g, c_, m_, r_ in (('Bar_Stool_Leather', ST, (.34, .15, .09), 0, .42), ('Bar_Stool_Bronze', SB, (.34, .24, .14), .6, .4), ('Dining_Taupe', SD, (.50, .45, .39), 0, .7), ('Dining_Frames', SW, (.13, .08, .06), 0, .4),
+                          ('Dining_Cream', HC, (.80, .73, .61), 0, .6), ('Barrel_Cognac', BC, (.50, .25, .13), 0, .45)): put('1F_Furniture_Parlour__' + n_, g, c=c_, m=m_, r=r_)
+
+# ---------- display case behind the Concierge (site description; bays from GA-100-01) ----------
+got = take('1F_Arch_Halls_Doors__White', within((13.9, 16.96, -3.2, -2.9))); assert len(got) == 4, len(got)
+v_ = M['1F_Walls_Interior_Public']['v'] = M['1F_Walls_Interior_Public']['v'].copy()   # solid block that filled the third bay
+q_ = (v_[:, 0] > 15.6) & (v_[:, 0] < 17) & (v_[:, 2] > -3.1) & (v_[:, 2] < -2.9); assert q_.any(); v_[q_, 2] = -2.638
+cw, cb, cg, cs, cl = (G() for _ in range(5)); FZ, BZ_ = -3.07, -2.64; BAYS = ((13.94, 14.78), (14.92, 15.76), (15.90, 16.74)); Y0, Y1 = .42, 2.26
+cw.box(16.93, 18.35, 0, 2.42, FZ, -2.98)                              # wall either side of the closet doors
+ed = [13.80] + [u for b in BAYS for u in b] + [16.93]
+for a, b in zip(ed[::2], ed[1::2]): cw.box(a, b, 0, 2.42, FZ, BZ_)
+for a, b in BAYS:
+    cw.box(a, b, 0, Y0, FZ, BZ_); cw.box(a, b, Y1, 2.42, FZ, BZ_); cs.box(a, b, Y0, Y1, BZ_ - .02, BZ_)
+    for w_, o in ((.045, .03), (.018, .045)): frame4(cb, 1, FZ, -1, a - .045 if o == .03 else a, b + .045 if o == .03 else b, Y0 - (.045 if o == .03 else 0), Y1 + (.045 if o == .03 else 0), w_, 0, o)
+    for k in range(1, 5): y = Y0 + (Y1 - Y0) * k / 5; cg.box(a + .01, b - .01, y - .006, y + .006, -3.01, BZ_ - .025); cb.box(a + .005, b - .005, y - .010, y + .010, -3.022, -3.01)
+    cg.quad((a + .02, Y0 + .02, FZ - .02), (a + .02, Y1 - .02, FZ - .02), (b - .02, Y1 - .02, FZ - .02), (b - .02, Y0 + .02, FZ - .02)); cl.box(a + .03, b - .03, Y1 - .02, Y1 - .005, -2.98, -2.94)
+    cb.box(b - .075, b - .055, 1.22, 1.38, FZ - .06, FZ - .045)
+put('1F_Arch_Display_Case__White', cw, '1F_Arch_Halls_Doors__White'); put('1F_Arch_Display_Case__Brass', cb, c=(.74, .56, .26), m=.7, r=.3); put('1F_Arch_Display_Case__Glass', cg, '1F_Windows_Glass')
+put('1F_Arch_Display_Case__Back', cs, c=(.86, .80, .68), r=.6); put('1F_Arch_Display_Case__Light', cl, c=(1, .88, .66), e=[.95, .75, .48])
+
+# ---------- Club Lounge (Club photos 01-14, positions from GA-100-01) ----------
+CF = .391; CP = lambda a, b: (a / 55 - 32, b / 55 + 3)
+KN = 'white brass dark wood glass mirror cream lead cogn navy taupe tan steel print canvas lampw green blackg book screen carp'.split()
+K_ = {k: G() for k in KN}; wall_c = G()
+CR = (-31, -18.95, 6.45, 29.6)
+print('old club seats', sum(len(take(n_, within(CR))) for n_ in (FAB, BAK, LEA) if n_ in M))
+print('old club tables', len(take(TAB, within((-24.7, -21.7, 25.6, 26.9), (-19.8, -19.05, 13.5, 15.6), (-19.8, -19.05, 26.0, 27.7), (-22.0, -20.9, 14.0, 15.2), (-24.7, -23.9, 17.5, 18.4)))))
+# end wall: exterior doors sit behind a papered wall; the storefront drawn east of them is solid wall on the plan
+for n_ in ('1F_Windows_Glass', '1F_Windows__Wall_Exterior', '1F_Windows__Window_Frame'): print(n_, len(take(n_, within((-21.4, -6.7, 30.2, 30.75)))))
+ew = G(); ew.add(M['1F_Walls_Exterior']['v'], M['1F_Walls_Exterior']['i'])
+for a, b, d in ((-21.17, -16.60, 30.48), (-15.30, -12.90, 30.48), (-12.90, -6.83, 30.30)): ew.box(a, b, 0, 4.5, 30.0, d)
+ew.box(-16.60, -15.30, 0, 1.15, 30.0, 30.48); ew.box(-16.60, -15.30, 3.60, 4.5, 30.0, 30.48); ew.box(-23.07, -21.15, 2.95, 4.5, 30.0, 30.48); ew.box(-23.07, -21.15, 0, .39, 29.68, 30.48)
+put('1F_Walls_Exterior', ew, '1F_Walls_Exterior')
+frame4(K_['dark'], 1, 30.42, 1, -16.60, -15.30, 1.15, 3.60, .06, -.08, 0); K_['dark'].box(-15.97, -15.93, 1.2, 3.55, 30.34, 30.42); K_['glass'].quad((-16.55, 1.2, 30.38), (-15.35, 1.2, 30.38), (-15.35, 3.55, 30.38), (-16.55, 3.55, 30.38))
+for a, b in ((-23.05, -22.12), (-22.10, -21.17)): K_['steel'].box(a, b, .40, 2.93, 30.28, 30.34); frame4(K_['steel'], 1, 30.34, 1, a + .12, b - .12, .55, 2.75, .05, 0, .015)
+wall_c.box(-24.60, -18.93, CF - .02, 4.5, 29.50, 29.67)
+# doors: closed white panelled leaves in place of the brown slabs
+take('1F_Doors__Wood_Door_BOH', within((-19.96, -19.03, 29.3, 29.6), (-29.9, -29.7, 22.1, 23.3))); take('1F_Doors__Bronze_BOH', within((-19.96, -19.03, 29.3, 29.6), (-29.9, -29.7, 22.1, 23.3)))
+keepW, keepB, keepD = wh, br2, dk2; wh, br2, dk2 = G(), G(), G()
+door2(0, -19.02, -1, 28.55, 29.42, 2.35, case=.08); door2(0, -24.57, 1, 28.48, 29.40, 2.35, case=.08); door2(0, -24.57, 1, 17.80, 18.56, 2.35, case=.08); door2(1, 22.09, -1, -29.76, -28.92, 2.35, case=.08)
+plaque(0, -24.55, 1, 28.22, 1.5, .16, .2); plaque(0, -30.4, 1, 17.32, 1.5)
+for g, k in ((wh, 'white'), (br2, 'brass'), (dk2, 'dark')): lift_(g, CF); K_[k].add(g.v, g.i)
+wh, br2, dk2 = keepW, keepB, keepD
+for a, b, c, d in ((-19.03, -18.92, 28.50, 29.52), (-24.72, -24.58, 28.38, 29.52), (-24.72, -24.58, 17.68, 18.70)): wall_c.box(a, b, CF + 2.43, 4.5, c, d)
+wall_c.box(-29.82, -28.88, CF + 2.43, 3.09, 22.10, 22.28)
+for a, b in ((17.55, 17.80), (18.56, 18.72)): wall_c.box(-24.72, -24.58, 0, 4.5, a, b)
+wall_c.box(-25.52, -24.60, 0, 4.5, 18.60, 18.72); wall_c.box(-25.32, -24.60, 0, 4.5, 17.40, 17.56)
+# French doors to the private dining room
+for a, b in ((-28.91, -28.06), (-28.05, -27.20)):
+    frame4(K_['white'], 1, 17.46, -1, a, b, CF + .01, CF + 2.42, .10, 0, .045); K_['white'].box(a + .1, b - .1, CF + .11, CF + .30, 17.42, 17.46)
+    w = (b - a - .2) / 3
+    for k in (1, 2): K_['white'].box(a + .1 + k * w - .01, a + .1 + k * w + .01, CF + .3, CF + 2.32, 17.425, 17.455)
+    for k in range(1, 6): y = CF + .3 + k * 2.02 / 6; K_['white'].box(a + .1, b - .1, y - .01, y + .01, 17.425, 17.455)
+    K_['glass'].quad((a + .1, CF + .3, 17.44), (b - .1, CF + .3, 17.44), (b - .1, CF + 2.32, 17.44), (a + .1, CF + 2.32, 17.44))
+for u in (-28.10, -28.01): K_['brass'].box(u - .015, u + .015, CF + .98, CF + 1.16, 17.40, 17.42)
+wall_c.box(-28.92, -27.19, CF + 2.42, 4.5, 17.42, 17.60)
+# three lit banquette niches on the street side: mirror, dark leather bench, white panelled base
+for z0, z1 in ((6.69, 9.41), (10.57, 13.43), (14.59, 17.19)):
+    wall_c.box(-30.62, -30.46, 0, 4.5, z0 - .05, z1 + .05); wall_c.box(-30.46, -29.93, CF + 2.42, 4.5, z0 - .05, z1 + .05); K_['white'].box(-30.46, -29.96, CF, CF + .38, z0, z1); frame4(K_['white'], 0, -29.96, 1, z0 + .1, (z0 + z1) / 2 - .05, CF + .08, CF + .32, .025, 0, .012); frame4(K_['white'], 0, -29.96, 1, (z0 + z1) / 2 + .05, z1 - .1, CF + .08, CF + .32, .025, 0, .012)
+    K_['lead'].box(-30.38, -29.92, CF + .38, CF + .48, z0 + .01, z1 - .01); n_ = 3
+    for k in range(n_):
+        u, w = z0 + .01 + (z1 - z0 - .02) * k / n_, z0 + .01 + (z1 - z0 - .02) * (k + 1) / n_; h_ = (w - u) / 2 - .006
+        hexa(K_['lead'], (-30.40, (u + w) / 2), (1, 0), [(-h_, .48, 0), (h_, .48, 0), (h_, .48, .13), (-h_, .48, .13)], [(-h_, .96, 0), (h_, .96, 0), (h_, .96, .07), (-h_, .96, .07)], CF)
+    K_['white'].box(-30.46, -30.36, CF + .97, CF + 1.0, z0, z1); K_['lampw'].box(-30.45, -30.42, CF + 1.0, CF + 1.03, z0 + .05, z1 - .05); K_['lampw'].box(-30.45, -30.42, CF + 2.38, CF + 2.41, z0 + .05, z1 - .05)
+    m_ = (z0 + z1) / 2; frame4(K_['dark'], 0, -30.46, 1, m_ - 1.08, m_ + 1.08, CF + 1.22, CF + 2.18, .09, 0, .05); K_['mirror'].box(-30.46, -30.445, CF + 1.31, CF + 2.09, m_ - .99, m_ + .99)
+# seats
+def dine(C, f, col='tan', w=.25):                                     # curved leather dining chair on dark legs (photo 12)
+    legs4(K_['dark'], C, f, CF, w - .02, -.2, .22, .30); bar_(K_['dark'], C, f, CF, -w, w, .30, .35, -.23, .25); bar_(K_[col], C, f, CF, -w, w, .35, .48, -.23, .25)
+    arc_(K_[col], (C[0] + .10 * f[0], C[1] + .10 * f[1]), f, CF, .31, .37, -44, 44, .40, lambda t: .90 - .05 * abs(t), 6, .05)
+def wingc(C, f, col, seat=None, k=1.0):                                # wing chair: tall back, wings running into the arms, nailhead edge
+    w = .37 * k; q = K_[col]; legs4(K_['dark'], C, f, CF, w - .03, -.30, .33, .20); bar_(q, C, f, CF, -w, w, .20, .34, -.34, .38); bar_(K_[seat or col], C, f, CF, -w + .09, w - .09, .34, .47, -.26, .38)
+    bar_(q, C, f, CF, -w, w, .34, 1.16, -.38, -.26, .08, .02)
+    for a0, a1 in ((-w, -w + .08), (w - .08, w)):
+        hexa(q, C, f, [(a0, .34, -.30), (a1, .34, -.30), (a1, .34, .36), (a0, .34, .36)], [(a0, .64, -.32), (a1, .64, -.32), (a1, .62, .30), (a0, .62, .30)], CF)
+        hexa(q, C, f, [(a0, .64, -.33), (a1, .64, -.33), (a1, .64, .12), (a0, .64, .12)], [(a0, 1.14, -.42), (a1, 1.14, -.42), (a1, 1.12, -.18), (a0, 1.12, -.18)], CF)
+def armc(C, f, col='lead'):                                            # low club chair with sloping arms (photo 11)
+    w = .36; q = K_[col]; legs4(K_['dark'], C, f, CF, w - .02, -.28, .32, .16); bar_(q, C, f, CF, -w, w, .16, .30, -.32, .36); bar_(q, C, f, CF, -w + .07, w - .07, .30, .45, -.24, .35); bar_(q, C, f, CF, -w, w, .30, .84, -.36, -.26, .05)
+    for a0, a1 in ((-w, -w + .06), (w - .06, w)): hexa(q, C, f, [(a0, .30, -.30), (a1, .30, -.30), (a1, .30, .35), (a0, .30, .35)], [(a0, .84, -.38), (a1, .84, -.38), (a1, .58, .33), (a0, .58, .33)], CF)
+def high(C, f):                                                        # counter-height leather chair (photo 11)
+    for a in (-.20, .16):
+        for d in (-.18, .16): bar_(K_['dark'], C, f, CF, a, a + .04, 0, .62, d, d + .04)
+    bar_(K_['dark'], C, f, CF, -.18, .18, .22, .25, .165, .19); bar_(K_['dark'], C, f, CF, -.18, .18, .30, .33, -.17, -.15); bar_(K_['lead'], C, f, CF, -.23, .23, .62, .74, -.21, .21)
+    arc_(K_['lead'], (C[0] + .06 * f[0], C[1] + .06 * f[1]), f, CF, .26, .31, -52, 52, .70, lambda t: 1.10 - .04 * abs(t), 6, .04)
+E_, W__, N__, S__ = (1, 0), (-1, 0), (0, -1), (0, 1)
+for b in (238, 308, 458, 528, 673, 744): dine((-28.80, b / 55 + 3), W__)
+for b in (371, 432, 494, 555, 617): dine((-27.74, b / 55 + 3), E_)
+K_['white'].box(-26.60, -26.02, CF, CF + .38, 9.12, 14.88); K_['lead'].box(-26.62, -26.02, CF + .38, CF + .48, 9.12, 14.88)      # banquette along the partition
+for k in range(6): u = 9.12 + .96 * k; K_['lead'].box(-26.16, -26.02, CF + .48, CF + .98, u + .006, u + .954)
+for a, z in ((235, 6.93), (381, 6.93), (297, 17.0)): dine((a / 55 - 32 - .03, z), E_); dine((a / 55 - 32 + 1.52, z), W__)
+for z, d in ((9.50, S__), (11.08, N__), (12.93, S__), (14.52, N__)): wingc((-24.62, z), d, 'lead')
+for b, a in ((0, 1), (60, 1), (120, 1), (180, 1), (240, 1), (300, 1)):   # private dining room, not photographed
+    t = np.radians(b + 30); dine((-27.83 + 1.22 * np.cos(t), 19.93 + 1.22 * np.sin(t)), (-np.cos(t), -np.sin(t)), 'taupe')
+# communal high table and the corner around it
+HX, HZ = -21.25, 15.45; K_['wood'].box(HX - .85, HX + .85, CF + .99, CF + 1.05, HZ - .52, HZ + .52); K_['wood'].box(HX - .72, HX + .72, CF + .90, CF + .99, HZ - .42, HZ + .42)
+for x in (HX - .74, HX + .66):
+    for z in (HZ - .44, HZ + .36): K_['wood'].box(x, x + .08, CF, CF + .9, z, z + .08)
+for x in (HX - .38, HX + .38): high((x, HZ - .70), S__); high((x, HZ + .70), N__)
+for z in (HZ - .26, HZ + .26): high((HX - 1.02, z), E_); high((HX + 1.02, z), W__)
+wingc((-22.22, 13.86), S__, 'navy'); wingc((-19.55, 13.90), (-.5, .866), 'navy')
+for p in ((-19.62, 16.10), (-19.62, 17.68)): armc(p, unit(p, (-20.45, 16.89)))
+# reception desk, mahogany back panel and credenza
+for n_ in ('1F_Millwork_Desks__Wood_Walnut', '1F_Millwork_Desks__Stone_Countertop'): got = take(n_, within((-23.9, -22.8, 18.5, 21.8), (-19.1, -17.8, 18.4, 19.2), (-19.1, -17.8, 20.9, 21.7))); print(n_, len(got)); assert len(got) == 3
+W_g = K_['wood']; W_g.box(-23.68, -23.04, CF, CF + .72, 18.76, 21.56); W_g.box(-23.76, -22.96, CF + .72, CF + .77, 18.69, 21.60); W_g.box(-23.10, -22.98, CF + .77, CF + .98, 18.75, 20.6); W_g.box(-23.16, -22.94, CF + .98, CF + 1.01, 18.72, 20.63)
+for k in range(5): u = 18.80 + k * .55; frame4(W_g, 0, -23.04, 1, u + .03, u + .52, CF + .10, CF + .66, .04, 0, .018)
+W_g.box(-25.32, -25.26, CF, CF + 2.75, 18.72, 21.60)
+for k in range(4): u = 18.74 + k * .715; frame4(W_g, 0, -25.26, 1, u + .03, u + .69, CF + .95, CF + 2.65, .04, 0, .018)
+W_g.box(-25.26, -24.72, CF, CF + .82, 18.74, 21.58); W_g.box(-25.26, -24.70, CF + .82, CF + .86, 18.73, 21.59)
+def lamp(x, z, y): lathe(K_['brass'], x, z, [(0, y + .03), (.08, y + .03), (.08, y), (.02, y + .05), (.02, y + .34), (0, y + .34)], 10); lathe(K_['cream'], x, z, [(.17, y + .30), (.14, y + .55)], 14)
+lamp(-23.35, 21.25, CF + .77); K_['blackg'].box(-23.30, -23.27, CF + .80, CF + 1.08, 19.3, 19.8); armc((-24.15, 20.2), E_)
+# bookcases with brass task lamps either side of the green doors
+for z0, z1, s in ((18.50, 18.98, 1), (21.14, 21.62, -1)):
+    bk, fr = (z0, z1) if s > 0 else (z1, z0); W_g.box(-18.96, -18.02, CF, CF + .10, z0, z1); W_g.box(-18.98, -18.0, CF + 1.22, CF + 1.26, z0 - .0, z1); W_g.box(-18.96, -18.02, CF + .1, CF + 1.22, *sorted((bk, bk + s * .03)))
+    for a in (-18.96, -18.06): W_g.box(a, a + .04, CF + .1, CF + 1.22, z0, z1)
+    for y in (.12, .68):
+        q = lambda x0, x1, y0, y1, a, b, t: hexa(K_['book'] if t else W_g, (0, 0), (0, 1), [(-x0, y0, a), (-x1, y0, a), (-x1, y0, a - s * .03), (-x0, y0, a - s * .03)], [(-x0, y1, b), (-x1, y1, b), (-x1, y1, b - s * .03), (-x0, y1, b - s * .03)], CF)
+        q(-18.92, -18.06, y, y + .46, fr - s * .04, bk + s * .10, 0); K_['brass'].box(-18.92, -18.06, CF + y + .05, CF + y + .07, *sorted((fr - s * .02, fr)))
+        for k in range(3): x = -18.88 + k * .28; q(x, x + .23, y + .04, y + .36, fr - s * .02, bk + s * .16, 1)
+    x = -18.49; m_ = (z0 + z1) / 2 - s * .10; lathe(K_['brass'], x, m_, [(0, CF + 1.29), (.08, CF + 1.28), (.08, CF + 1.26)], 10); K_['brass'].box(x - .01, x + .01, CF + 1.26, CF + 1.72, m_ - .01, m_ + .01); K_['brass'].box(x - .01, x + .01, CF + 1.70, CF + 1.72, *sorted((m_, m_ + s * .20))); lathe(K_['brass'], x, m_ + s * .20, [(.02, CF + 1.72), (.10, CF + 1.61)], 12); lathe(K_['lampw'], x, m_ + s * .20, [(.0, CF + 1.63), (.07, CF + 1.63)], 10)
+# south room: leather wing chairs, computer desks, joined tables, television
+for z, d in ((22.66, S__), (24.24, N__)): wingc((-19.72, z), d, 'lead'); wingc((-24.02, z), d, 'cogn'); wingc((-21.85, z - .05), d, 'lead', 'taupe')
+solid(K_['wood'], [(-21.85 + .3 * np.cos(t), 23.40 + .3 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 17)[:-1]][::-1], CF + .52, CF + .55); K_['dark'].box(-21.88, -21.82, CF + .02, CF + .52, 23.37, 23.43); K_['dark'].box(-22.03, -21.67, CF, CF + .02, 23.22, 23.58)
+for z0, z1 in ((24.92, 25.92), (26.72, 27.72)):
+    K_['dark'].box(-24.54, -23.96, CF + .70, CF + .75, z0, z1); m_ = (z0 + z1) / 2
+    for x in (-24.52, -24.02):
+        for z in (z0 + .02, z1 - .07): K_['dark'].box(x, x + .05, CF, CF + .7, z, z + .05)
+    K_['steel'].box(-24.36, -24.33, CF + .92, CF + 1.28, m_ - .28, m_ + .28); K_['screen'].box(-24.33, -24.325, CF + .96, CF + 1.26, m_ - .26, m_ + .26); K_['steel'].box(-24.40, -24.28, CF + .75, CF + .92, m_ - .05, m_ + .05); K_['white'].box(-24.20, -24.08, CF + .75, CF + .765, m_ - .2, m_ + .2)
+    c = (-23.66, m_ + .12); legs4(K_['dark'], c, W__, CF, .22, -.2, .22, .42); bar_(K_['cream'], c, W__, CF, -.22, .22, .42, .49, -.2, .23); bar_(K_['dark'], c, W__, CF, -.22, .22, .49, 1.02, -.235, -.21, .06); bar_(K_['taupe'], c, W__, CF, -.18, .18, .60, .98, -.225, -.185, .05)
+K_['dark'].box(-24.50, -24.02, CF + .46, CF + .50, 26.09, 26.55); K_['blackg'].box(-24.46, -24.08, CF + .50, CF + .80, 26.13, 26.51)
+for x in (-24.48, -24.08):
+    for z in (26.11, 26.49): K_['dark'].box(x, x + .04, CF, CF + .46, z, z + .04)
+for z in (25.95, 26.86):
+    K_['wood'].box(-22.02, -21.18, CF + .70, CF + .75, z - .45, z + .45); K_['dark'].box(-21.65, -21.55, CF + .05, CF + .7, z - .05, z + .05); K_['dark'].box(-21.86, -21.34, CF, CF + .05, z - .26, z + .26)
+def hostc(C, f):
+    global SW, HC
+    a, b = SW, HC; SW, HC = K_['dark'], K_['taupe']; host(C, f, CF); SW, HC = a, b
+for z in (25.93, 26.88): hostc((-22.32, z), E_); hostc((-20.88, z), W__)
+for p in ((-22.62, 28.72), (-20.84, 28.72)): wingc(p, unit(p, (-21.73, 27.9)), 'navy')
+K_['blackg'].box(-19.13, -19.06, CF + 1.35, CF + 2.12, 24.72, 26.08)
+K_['dark'].box(-19.46, -19.08, CF + .72, CF + .75, 25.12, 25.72); frame4(K_['dark'], 0, -19.08, -1, 25.12, 25.72, CF + .72, CF + .84, .015, 0, .015)
+for z in (25.16, 25.66): beam(K_['dark'], (-19.44, CF, z), (-19.10, CF + .72, z), .03, .03); beam(K_['dark'], (-19.10, CF, z), (-19.44, CF + .72, z), .03, .03)
+# pictures, picture lights, sconces
+def pic(ax, at, s, u, y, w, h, fr='dark', im='print', lit_=True, mat_=.07, ft=.04):
+    frame4(K_[fr], ax, at, s, u - w / 2, u + w / 2, CF + y - h / 2, CF + y + h / 2, ft, 0, .04); B(K_['cream' if im == 'print' else im], ax, at, s, u - w / 2 + ft, u + w / 2 - ft, CF + y - h / 2 + ft, CF + y + h / 2 - ft, 0, .015)
+    if im == 'print': k = ft + mat_; B(K_['print'], ax, at, s, u - w / 2 + k, u + w / 2 - k, CF + y - h / 2 + k, CF + y + h / 2 - k, .015, .018)
+    if lit_: B(K_['brass'], ax, at, s, u - .2, u + .2, CF + y + h / 2 + .10, CF + y + h / 2 + .14, .10, .16); B(K_['brass'], ax, at, s, u - .01, u + .01, CF + y + h / 2 + .10, CF + y + h / 2 + .12, 0, .10); B(K_['lampw'], ax, at, s, u - .18, u + .18, CF + y + h / 2 + .092, CF + y + h / 2 + .099, .11, .15)
+for z in (10.29, 13.72): pic(0, -25.21, 1, z, 1.75, 1.35, 1.0, 'brass', 'canvas', ft=.09)
+keepB, keepS, keepL = br2, shd, lit; br2, shd, lit = K_['brass'], K_['blackg'], K_['lampw']
+for z in (9.32, 12.0, 14.70): sconce2(0, -25.21, 1, z, CF + 1.75, two=False)
+br2, shd, lit = keepB, keepS, keepL
+for x, y, w, h, l in ((-24.95, 1.85, .85, .62, True), (-24.62, 1.18, .52, .36, True), (-23.95, 1.70, .36, .48, False), (-23.10, 1.75, .40, .36, False), (-22.35, 2.05, .78, .60, True), (-22.45, 1.22, .55, .42, True), (-21.65, 1.50, .24, .28, False), (-21.25, 1.80, .30, .34, False)): pic(1, 6.42, 1, x, y, w, h, lit_=l)
+lathe_c = [(-23.35 + .55 * np.cos(t), 6.44 + .38 * np.sin(t)) for t in np.linspace(0, np.pi, 11)]; solid(K_['wood'], lathe_c[::-1], CF + .12, CF + .84)
+for x in (-23.85, -22.9): K_['wood'].box(x, x + .05, CF, CF + .12, 6.46, 6.51)
+pic(0, -22.82, -1, 13.22, 1.65, .95, 1.75, lit_=False, mat_=.12, ft=.06)
+for x in (-21.95, -20.20): pic(1, 13.37, 1, x, 1.85, .82, .70, lit_=False, mat_=.10)
+pic(0, -19.04, -1, 15.35, 1.85, 1.05, 1.45, 'brass', lit_=False, mat_=.12, ft=.05)
+pic(1, 17.35, -1, -25.75, 1.62, .72, .92, 'brass', 'canvas', ft=.08)
+# vestibule: lantern, chest and mirror
+LX, LZ = -15.75, 20.05; K_['brass'].box(LX - .008, LX + .008, 3.10, 4.48, LZ - .008, LZ + .008); lathe(K_['brass'], LX, LZ, [(.02, 3.14), (.10, 3.06), (.19, 3.02), (.19, 2.98), (0, 2.98)], 16); lathe(K_['brass'], LX, LZ, [(.19, 2.60), (.19, 2.56), (.10, 2.54), (0, 2.50)], 16); lathe(K_['glass'], LX, LZ, [(.18, 2.60), (.18, 2.98)], 16)
+for t in np.arange(6) * np.pi / 3: x, z = LX + .185 * np.cos(t), LZ + .185 * np.sin(t); K_['brass'].box(x - .008, x + .008, 2.58, 3.0, z - .008, z + .008)
+for t in np.arange(4) * np.pi / 2: x, z = LX + .07 * np.cos(t), LZ + .07 * np.sin(t); K_['cream'].box(x - .012, x + .012, 2.62, 2.76, z - .012, z + .012); lathe(K_['lampw'], x, z, [(.0, 2.76), (.018, 2.79), (0, 2.84)], 8)
+CH = [(-15.45 + .72 * np.cos(t), 18.47 + .52 * np.sin(t)) for t in np.linspace(0, np.pi, 13)]; solid(K_['wood'], CH[::-1], CF + .12, CF + .88); solid(K_['wood'], [(-15.45 + 1.04 * (a + 15.45), 18.47 + 1.04 * (b - 18.47)) for a, b in CH][::-1], CF + .88, CF + .91)
+for a, b in ((-16.05, 18.50), (-14.91, 18.50), (-15.75, 18.86), (-15.21, 18.86)): K_['wood'].box(a, a + .06, CF, CF + .12, b, b + .06)
+frame4(K_['wood'], 1, 18.45, 1, -15.95, -14.95, CF + 1.15, CF + 2.25, .09, 0, .05); K_['mirror'].box(-15.86, -15.04, CF + 1.24, CF + 2.16, 18.455, 18.475)
+# chandeliers have near-black shades
+sh_ = M['1F_Arch_Club_Chandelier_Shades']; sh_['mat']['c'][:3] = srgb((.10, .10, .13)); sh_['mat']['e'] = [0, 0, 0]
+for x, z in ((-21.9, 24.0), (-21.9, 27.4), (-22.2, 16.6)):
+    for t in np.arange(6) * np.pi / 3: lathe(K_['lampw'], x + .42 * np.cos(t), z + .42 * np.sin(t), [(0, 3.075), (.085, 3.075)], 10)
+put('1F_Walls_Club_Lounge', wall_c, '1F_Walls_Interior_Public')
+CM = dict(white=dict(c=(.90, .87, .80), r=.45), brass=dict(c=(.66, .50, .25), m=.65, r=.35), dark=dict(c=(.12, .08, .06), r=.4), wood=dict(c=(.24, .125, .08), r=.35), cream=dict(c=(.88, .83, .72), r=.8), lead=dict(c=(.15, .09, .07), r=.42),
+          cogn=dict(c=(.62, .36, .15), r=.45), navy=dict(c=(.12, .135, .165), r=.5), taupe=dict(c=(.60, .51, .44), r=.75), tan=dict(c=(.60, .37, .19), r=.5), steel=dict(c=(.55, .56, .57), m=.4, r=.4), print=dict(c=(.42, .40, .36), r=.7), canvas=dict(c=(.32, .30, .20), r=.6),
+          lampw=dict(c=(1, .90, .72), e=[.95, .78, .50]), blackg=dict(c=(.04, .04, .05), r=.2), book=dict(c=(.62, .50, .38), r=.6), screen=dict(c=(.30, .62, .80), e=[.12, .30, .42]))
+CN = dict(white='Trim__White', brass='Fixtures__Brass', dark='Furniture__Dark_Wood', wood='Millwork__Mahogany', cream='Textile__Cream', lead='Seating__Dark_Leather', cogn='Seating__Cognac_Leather', navy='Seating__Navy_Tufted', taupe='Seating__Taupe', tan='Seating__Tan_Leather', steel='Doors_and_Metal__Steel',
+          print='Art__Prints', canvas='Art__Oil_Paintings', lampw='Lights', blackg='Screens__Black', book='Bookcases__Books', screen='Computers__Screen')
+for k, g in K_.items():
+    if k in CM and len(g.i): put('1F_Arch_Club_' + CN[k], g, **CM[k])
+put('1F_Arch_Club_Glass', K_['glass'], '1F_Windows_Glass'); put('1F_Arch_Club_Mirrors', K_['mirror'], 'MZ_Arch_Grand_Ballroom_Details__Mirrors')
+
 # ---------- write ----------
 def weld(v, i):
     q = np.round(v * SCALE).astype('<i2'); u, inv = np.unique(q, axis=0, return_inverse=True); i = inv.reshape(-1)[i]

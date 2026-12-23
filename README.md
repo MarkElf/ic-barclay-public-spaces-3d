@@ -11,6 +11,10 @@ Live: https://markelf.github.io/ic-barclay-public-spaces-3d/
 - **Mezzanine outside wall.** 23 missing pieces between windows are filled, including at Astor and Vanderbilt.
 - **Grand and Empire Ballroom doors.** Taupe pilasters, carved frieze and cornices replace a plain box on both the ballroom and hallway sides. Exit signs hang from the ceiling.
 - **Grand stair rails and steps.** Railing bars land on each marble tread instead of cutting through the steps. The wall-side handrail stands on its two iron posts. Overlapping surfaces that flickered are gone, and the first riser is carpeted.
+- **Parlour, bar and lobby chairs.** Rebuilt as real chair shapes at their GA-100-01 positions: swivel bar stools, dining side chairs, cream host chairs, barrel chairs, wall banquettes. Styles come from the Club and Lobby photos where visible; the rest are assumed to match.
+- **Display case behind the Concierge.** Three glazed bays with gold trim and shelves, from a site description and the plan. Shelf count and heights are estimates.
+- **Lobby floor damage.** Notes for the cracked access cover, the cracked tile beside it, and the most visible scratches. Pins are approximate.
+- **Club Lounge** modeled from its 14 photos: papered walls, reception desk, bookcases, three lit banquette niches with mirrors, high table, wing chairs, computer desks, TV, pictures, French doors, and the green-door vestibule. The gap in the end wall is closed; the storefront glass drawn beside it is now solid wall with one window, as on GA-100-01. The private dining room and buffet counters are not photographed.
 - **Views.** Added Entrance, Salon hall and Elevators.
 
 ## What changed in v13
