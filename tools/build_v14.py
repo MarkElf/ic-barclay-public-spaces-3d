@@ -567,7 +567,7 @@ def bench(x0, x1, z0, z1, y):
         for z in (z0 + .04, z1 - .10): leg2.box(x, x + .06, y, y + .30, z, z + .06)
 bench(-20.7, -19.2, -4.86, -4.36, F); bench(-19.0, -17.5, -4.86, -4.36, F); bench(-20.9, -20.4, -6.45, -5.15, F)
 fr2.box(-20.91, -20.86, F + 1.25, F + 2.45, -6.25, -5.35); cv2.box(-20.87, -20.84, F + 1.37, F + 2.33, -6.13, -5.47)
-W1 = 1.61
+W1 = 1.63
 con.box(-20.47, -20.05, W1 + .80, W1 + .86, -5.75, -4.35)
 for z in (-5.72, -4.44): con.box(-20.45, -20.09, W1, W1 + .80, z, z + .06)
 bench(-12.2, -10.6, -3.42, -2.92, W1)
@@ -639,10 +639,12 @@ for y in sorted(lv):
     else: continue
     steps += 1
 put('1F_New_Carpet__Stair_Nose_Strips', g, c=(.36, .35, .34), layer='new'); print('stair strips', steps)
-# west elevator hall: same carpet as the stair landing it runs into
+# west elevator hall, corridor, landing and first riser: one level run of carpet, no seams or gaps
+got = take('1F_Arch_Grand_Stair_Runner__Carpet', within((-9.6, -9.4, -4.9, -4.6), (-5.36, -5.30, -3.45, -3.30), (-4.4, -4.2, -6.5, -6.2))); assert len(got) == 3, len(got)
 g = G(); g.add(M['1F_Arch_Grand_Stair_Runner__Carpet']['v'], M['1F_Arch_Grand_Stair_Runner__Carpet']['i'])
 for r_ in P1['raised']:
-    if r_['y'] > 1.5: prism(g, r_['polys'], 0, 1.612)
+    if r_['y'] > 1.5: prism(g, r_['polys'], 0, 1.63)
+g.box(-13.62, -5.42, 1.6, 1.63, -3.01, -2.87); g.box(-5.43, -3.18, 1.6, 1.63, -9.10, -3.60); g.box(-3.19, -3.0, 1.6, 1.63, -8.74, -7.08)
 put('1F_Arch_Grand_Stair_Runner__Carpet', g, '1F_Arch_Grand_Stair_Runner__Carpet')
 
 # ---------- grand stair ceiling: oval dome rebuilt from the Dec 22 photos ----------
@@ -763,7 +765,7 @@ def sconce2(ax, at, s, u, y=1.75, two=True):
         B(br2, ax, at, s, min(u, u + d) - .01, max(u, u + d) + .01, y - .02, y, .03, .10); c_ = at + s * .10
         x, z = (c_, u + d) if ax == 0 else (u + d, c_); lathe(shd, x, z, [(.075, y + .04), (.05, y + .18)], 10); lathe(lit, x, z, [(.045, y + .17), (0, y + .17)], 10)
 def plaque(ax, at, s, u, y, w=.16, h=.22): B(dk2, ax, at, s, u - w / 2, u + w / 2, y - h / 2, y + h / 2, 0, .015)
-def cabinet(ax, at, s, u): frame4(br2, ax, at, s, u - .19, u + .19, 1.02, 1.72, .06, 0, .02); B(red2, ax, at, s, u - .06, u + .06, 1.10, 1.52, 0, .012)   # extinguisher cabinet
+def cabinet(ax, at, s, u, y=1.02): frame4(br2, ax, at, s, u - .19, u + .19, y, y + .70, .06, 0, .02); B(red2, ax, at, s, u - .06, u + .06, y + .08, y + .50, 0, .012)   # extinguisher cabinet
 def wing(x, z, f):                                                   # tufted wing chair, f = (dx, dz) it faces
     fx, fz = f
     def q(g, a0, a1, y0, y1, d0, d1):
@@ -840,11 +842,20 @@ for u in (-25.83, -22.30, -18.55): sconce2(0, 9.86, 1, u, 1.85, two=False)
 cabinet(0, 12.97, -1, -13.35); plaque(0, 12.97, -1, -14.1, 1.5); plaque(0, 12.97, -1, -18.3, 1.5)
 wing(10.35, -13.65, (1, 0)); wing(10.35, -15.20, (1, 0)); wing(12.42, -8.60, (-1, 0))
 # restroom vestibule at the west end, and the fountain niche beside it
-door2(0, -3.27, 1, -11.14, -10.34, 2.35, kick=True, knob=-1); door2(1, -12.66, 1, -2.95, -2.08, 2.35, kick=True)
-wall_.box(-3.42, -3.27, 2.35, 4.5, -11.25, -10.2); wall_.box(-3.0, -2.0, 2.35, 4.5, -12.79, -12.66); wall_.box(-1.52, -1.36, 2.45, 4.5, -12.25, -10.65)
-for u in (-12.12, -10.78): B(wh, 0, -1.36, 1, u - .05, u + .05, 0, 2.5, -.17, .02)
-B(wh, 0, -1.36, 1, -12.17, -10.73, 2.45, 2.55, -.17, .02); plaque(0, -3.27, 1, -11.55, 1.6, .15, .18); plaque(0, -3.27, 1, -11.55, 1.38, .26, .14); cabinet(0, -1.37, 1, -10.35)
-steel = G(); steel.box(-.75, -.30, .72, 1.02, -9.62 - .34, -9.60); steel.box(-.72, -.33, 1.02, 1.55, -9.70, -9.60); dk2.box(-.95, -.05, .012, .02, -10.75, -9.75)
+VST = within((-3.6, -3.1, -11.3, -10.1), (-3.1, -1.9, -12.9, -12.4))   # old door heads sat a foot above the new doors
+for n_ in ('1F_Doors__Bronze', '1F_Doors__Bronze_BOH', '1F_Door_Headers', '1F_Door_Headers_BOH'): print('vestibule', n_, len(take(n_, VST)))
+door2(0, -3.24, 1, -11.14, -10.34, 2.35, kick=True, knob=-1); door2(1, -12.50, 1, -2.95, -2.08, 2.35, kick=True)
+wall_.box(-3.36, -3.23, 2.35, 4.5, -11.17, -10.255); wall_.box(-2.955, -2.045, 2.35, 4.5, -12.65, -12.49); wall_.box(-1.528, -1.398, 2.45, 4.5, -12.11, -10.65)
+for a in (-12.19, -10.67): B(wh, 0, -1.395, 1, a, a + .10, 0, 2.45, -.155, .03)       # cased opening, tight to the wall ends
+B(wh, 0, -1.395, 1, -12.19, -10.57, 2.45, 2.55, -.155, .03); plaque(0, -3.23, 1, -11.55, 1.6, .15, .18); plaque(0, -3.23, 1, -11.55, 1.38, .26, .14); cabinet(0, -1.395, 1, -10.17, .72)
+steel, ss, bl = G(), G(), G(); ZF = -9.425                            # wall-mounted stainless bottle filler, vent and mat (Lobby photo 32; sizes scaled from it)
+B(ss, 1, ZF, -1, -1.06, -.64, .60, 1.52, 0, .012); PR = [(.010, .72), (.11, .82), (.11, 1.32), (.010, 1.42)]
+for (d0, y0), (d1, y1) in zip(PR, PR[1:]): ss.quad((-1.02, y0, ZF - d0), (-.68, y0, ZF - d0), (-.68, y1, ZF - d1), (-1.02, y1, ZF - d1))
+for x in (-1.02, -.68): ss.quad(*[(x, y, ZF - d) for d, y in PR])
+frame4(ss, 1, ZF, -1, -.98, -.72, .90, 1.26, .02, .11, .122); B(bl, 1, ZF, -1, -.96, -.74, .92, 1.24, .11, .114); B(ss, 1, ZF, -1, -.88, -.82, 1.18, 1.22, .114, .14)
+B(ss, 1, ZF, -1, -.96, -.74, .40, .50, 0, .008)
+for k in range(4): B(dk2, 1, ZF, -1, -.945, -.755, .412 + .022 * k, .422 + .022 * k, .008, .010)
+dk2.box(-1.38, -.40, .012, .02, -10.43, -9.44); put('1F_Arch_Halls_Bottle_Filler__Steel', ss, c=(.62, .63, .63), m=.5, r=.35); put('1F_Arch_Halls_Bottle_Filler__Light', bl, c=(.10, .22, .75), e=[.05, .16, .75])
 # east elevator hall
 ZL = -7.225
 for a, b in ((14.375, 15.545), (16.765, 17.935), (19.205, 20.375)):
@@ -943,6 +954,7 @@ for n_, g_, kw in (('', ds, dict(c=(.84, .81, .75), r=.6)), ('__Ornament', orn, 
 GS = '1F_Arch_Grand_Stair_'; IRN, BRS = GS + 'Filigree__Wrought_Iron.002', GS + 'Filigree__Brass_Handrail.001'
 # the first riser is carpeted; the black strip in front of it shared a plane with the marble tread and flickered
 assert len(take(GS + 'Spandrel__Base', within((-1.70, -1.66, -1.4, -1.1)))) == 1
+assert len(take(GS + 'Spandrel__Base', within((-10, -9, -6.5, -6.2), (-10, -9, -3.3, -3.0)))) == 2   # hall strips stood 10 in. off the walls, which carry the base already
 # the plaster core under each step was level with the top of the marble tread: sink it 20 mm so only the marble shows
 tm = M[GS + 'Marble']['v'][M[GS + 'Marble']['i']]; tops = np.unique(np.round(tm[(np.ptp(tm[:, :, 1], axis=1) < .001)][:, 0, 1], 3))
 v_ = M[GS + 'Spandrel__Cream']['v'] = M[GS + 'Spandrel__Cream']['v'].copy(); lv_ = v_[:, 1] > .1
@@ -1021,12 +1033,13 @@ def side(C, f, fl=PF, w=.24):
     legs4(SW, C, f, fl, w, -.23, .23, .36); bar_(SW, C, f, fl, -w, w, .36, .41, -.23, .23); bar_(SD, C, f, fl, -w + .01, w - .01, .41, .48, -.19, .225)
     bar_(SW, C, f, fl, -w, w, .41, .93, -.235, -.21, .07); bar_(SD, C, f, fl, -w + .02, w - .02, .47, .91, -.21, -.165, .06)
 def host(C, f, fl=PF, w=.28):                                         # winged, button-back chair with a ring on the back
-    legs4(SW, C, f, fl, w - .03, -.22, .25, .33); bar_(HC, C, f, fl, -w, w, .33, .49, -.24, .28); bar_(HC, C, f, fl, -w, w, .49, 1.03, -.30, -.20, .06, -.02)
+    legs4(SW, C, f, fl, w - .03, -.22, .25, .33); bar_(HC, C, f, fl, -w, w, .33, .49, -.24, .28); bar_(HC, C, f, fl, -w + .01, w - .01, .49, 1.03, -.30, -.20, .06)
     for a0, a1 in ((-w, -w + .05), (w - .05, w)): hexa(HC, C, f, [(a0, .49, -.20), (a1, .49, -.20), (a1, .49, .04), (a0, .49, .04)], [(a0, 1.01, -.26), (a1, 1.01, -.26), (a1, 1.01, -.16), (a0, 1.01, -.16)], fl)
 def barrel(C, f, fl=PF, k=1.0):
-    legs4(SW, C, f, fl, .22 * k, -.2 * k, .24 * k, .26); disc_(BC, C, fl, .25 * k, .26, .46); bar_(BC, C, f, fl, -.25 * k, .25 * k, .26, .46, 0, .27 * k)
+    legs4(SW, C, f, fl, .22 * k, -.2 * k, .24 * k, .26); P_ = [(.25 * np.cos(t), -.25 * np.sin(t)) for t in np.linspace(0, np.pi, 11)] + [(-.25, .27), (.25, .27)]   # one-piece D seat
+    solid(BC, [(C[0] - f[1] * a * k + f[0] * d * k, C[1] + f[0] * a * k + f[1] * d * k) for a, d in P_][::-1], fl + .26, fl + .46)
     arc_(BC, C, f, fl, .25 * k, .31 * k, -105, 105, .26, lambda t: .64 + .24 * max(0, np.cos(t * .85)) ** 1.5, 14, .02)
-    for a0, a1 in ((-.31 * k, -.25 * k), (.25 * k, .31 * k)): bar_(BC, C, f, fl, a0, a1, .26, .645, .05, .22 * k)
+    for a0, a1 in ((-.31 * k, -.25 * k), (.25 * k, .31 * k)): bar_(BC, C, f, fl, a0, a1, .26, .645, .07 * k, .22 * k)
 unit = lambda a, b: tuple(np.array([b[0] - a[0], b[1] - a[1]]) / np.hypot(b[0] - a[0], b[1] - a[1]))
 SEATS = [(-19, -13.3, 6.5, 18.7), (-12.9, -6.5, 7.4, 17.2), (-10.6, -7.1, 17.5, 20.0), (-11.0, -8.2, 2.5, 6.6), (-6.5, -4.95, 7.9, 16.0), (-6.9, -4.2, 2.5, 5.4)]
 print('old seat pieces', sum(len(take(n_, within(*SEATS))) for n_ in (FAB, BAK, LEA) if n_ in M))
@@ -1133,12 +1146,13 @@ def dine(C, f, col='tan', w=.25):                                     # curved l
     arc_(K_[col], (C[0] + .10 * f[0], C[1] + .10 * f[1]), f, CF, .31, .37, -44, 44, .40, lambda t: .90 - .05 * abs(t), 6, .05)
 def wingc(C, f, col, seat=None, k=1.0):                                # wing chair: tall back, wings running into the arms, nailhead edge
     w = .37 * k; q = K_[col]; legs4(K_['dark'], C, f, CF, w - .03, -.30, .33, .20); bar_(q, C, f, CF, -w, w, .20, .34, -.34, .38); bar_(K_[seat or col], C, f, CF, -w + .09, w - .09, .34, .47, -.26, .38)
-    bar_(q, C, f, CF, -w, w, .34, 1.16, -.38, -.26, .08, .02)
+    bar_(q, C, f, CF, -w + .012, w - .012, .34, 1.16, -.38, -.26, .08, .01)
     for a0, a1 in ((-w, -w + .08), (w - .08, w)):
         hexa(q, C, f, [(a0, .34, -.30), (a1, .34, -.30), (a1, .34, .36), (a0, .34, .36)], [(a0, .64, -.32), (a1, .64, -.32), (a1, .62, .30), (a0, .62, .30)], CF)
-        hexa(q, C, f, [(a0, .64, -.33), (a1, .64, -.33), (a1, .64, .12), (a0, .64, .12)], [(a0, 1.14, -.42), (a1, 1.14, -.42), (a1, 1.12, -.18), (a0, 1.12, -.18)], CF)
+        a0, a1 = a0 + .006 * (a0 < 0), a1 - .006 * (a1 > 0)
+        hexa(q, C, f, [(a0, .60, -.33), (a1, .60, -.33), (a1, .60, .12), (a0, .60, .12)], [(a0, 1.14, -.42), (a1, 1.14, -.42), (a1, 1.12, -.18), (a0, 1.12, -.18)], CF)
 def armc(C, f, col='lead'):                                            # low club chair with sloping arms (photo 11)
-    w = .36; q = K_[col]; legs4(K_['dark'], C, f, CF, w - .02, -.28, .32, .16); bar_(q, C, f, CF, -w, w, .16, .30, -.32, .36); bar_(q, C, f, CF, -w + .07, w - .07, .30, .45, -.24, .35); bar_(q, C, f, CF, -w, w, .30, .84, -.36, -.26, .05)
+    w = .36; q = K_[col]; legs4(K_['dark'], C, f, CF, w - .02, -.28, .32, .16); bar_(q, C, f, CF, -w, w, .16, .30, -.32, .36); bar_(q, C, f, CF, -w + .07, w - .07, .30, .45, -.24, .35); bar_(q, C, f, CF, -w + .012, w - .012, .30, .85, -.36, -.26, .05)
     for a0, a1 in ((-w, -w + .06), (w - .06, w)): hexa(q, C, f, [(a0, .30, -.30), (a1, .30, -.30), (a1, .30, .35), (a0, .30, .35)], [(a0, .84, -.38), (a1, .84, -.38), (a1, .58, .33), (a0, .58, .33)], CF)
 def high(C, f):                                                        # counter-height leather chair (photo 11)
     for a in (-.20, .16):
@@ -1238,6 +1252,16 @@ CN = dict(white='Trim__White', brass='Fixtures__Brass', dark='Furniture__Dark_Wo
 for k, g in K_.items():
     if k in CM and len(g.i): put('1F_Arch_Club_' + CN[k], g, **CM[k])
 put('1F_Arch_Club_Glass', K_['glass'], '1F_Windows_Glass'); put('1F_Arch_Club_Mirrors', K_['mirror'], 'MZ_Arch_Grand_Ballroom_Details__Mirrors')
+
+# ---------- space between the Grand Ballroom entrances: no connecting doors on site (GA-200-01 draws one at each end) ----------
+CD = within((-7.15, -6.0, .8, 1.8), (2.1, 3.2, .8, 1.8))
+for n_ in ('MZ_Doors__Wood_Door', 'MZ_Doors__Bronze', 'MZ_Door_Headers'): got = take(n_, CD); assert len(got) == 2, (n_, len(got))
+g = G(); g.add(M['MZ_Walls_Interior_Public']['v'], M['MZ_Walls_Interior_Public']['i'])
+g.box(-6.24, -6.11, MZ, 8.8, .84, 1.74); g.box(2.15, 2.28, MZ, 8.8, .84, 1.71); put('MZ_Walls_Interior_Public', g, 'MZ_Walls_Interior_Public')
+
+g = G(); g.add(M[GS + 'Marble']['v'], M[GS + 'Marble']['i'])          # four short steps: marble runs to the wall pier
+for y, a, b in ((1.07, -2.705, -2.365), (1.245, -3.005, -2.665), (1.425, -3.305, -2.965), (1.605, -3.605, -3.265)): g.box(-5.41, -5.28, .89, y, a, b)
+g.box(-5.43, -5.405, 1.40, 1.635, -3.28, -2.95); put(GS + 'Marble', g, GS + 'Marble')
 
 # ---------- write ----------
 def weld(v, i):

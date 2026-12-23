@@ -15,6 +15,7 @@ Live: https://markelf.github.io/ic-barclay-public-spaces-3d/
 - **Display case behind the Concierge.** Three glazed bays with gold trim and shelves, from a site description and the plan. Shelf count and heights are estimates.
 - **Lobby floor damage.** Notes for the cracked access cover, the cracked tile beside it, and the most visible scratches. Pins are approximate.
 - **Club Lounge** modeled from its 14 photos: papered walls, reception desk, bookcases, three lit banquette niches with mirrors, high table, wing chairs, computer desks, TV, pictures, French doors, and the green-door vestibule. The gap in the end wall is closed; the storefront glass drawn beside it is now solid wall with one window, as on GA-100-01. The private dining room and buffet counters are not photographed.
+- **Corrections.** Stair landing, corridor and first riser are one run of carpet; corridor baseboards sit on the walls; restroom vestibule door frames fit their walls; one-piece barrel chair seats (no flicker); the doors GA-200-01 draws between the Grand Ballroom entrances are left out (site comment).
 - **Views.** Added Entrance, Salon hall and Elevators.
 
 ## What changed in v13
